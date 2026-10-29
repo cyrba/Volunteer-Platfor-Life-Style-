@@ -25,12 +25,12 @@ public class AuthService {
         this.jwtService = jwtService;
     }
     public ResponseEntity<ResponseAlarm> registerUser(RegisterRequest request){
-
-        if (userRepository.existsByEmail(request.getEmail()))
+        //Метод регистрации пользователя и внесение его в базу
+        if (userRepository.existsByEmail(request.getEmail())) //Не может быть одинаковых Email
     {
         throw new EmailAlreadyExistsException("Email уже зарегистрирован");
         }
-        String hashPassword = passwordEncoder.encode(request.getPassword());
+        String hashPassword = passwordEncoder.encode(request.getPassword());//Хэширование пароля
         User user = new User(
                 request.getName(),
                 request.getSurname(),
@@ -47,12 +47,15 @@ public class AuthService {
 
     }
     public LoginResponse loginUser(LoginRequest request){
+        //Метод входа пользователя
        User user = userRepository.findByEmail(request.getEmail()).
                orElseThrow(()  -> new RuntimeException("Неверный Email или пароль"));
        if (!passwordEncoder.matches(request.getPassword(), user.getPasswordHash())){
            throw new RuntimeException("Неверный Email или пароль");
+           //Проверка пароля через .matches
        }
        String token = jwtService.generateToken(user);
+       //Генерируем Jwt по информации из базы данных
         return new LoginResponse(token);
     }
 }
