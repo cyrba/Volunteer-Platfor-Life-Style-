@@ -10,7 +10,7 @@ public class User {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    private String group;
+    private String groupUser;
     private String school;
     private String degree;
     private String direction;
@@ -18,6 +18,7 @@ public class User {
     private String surname;
     private String email;
     private String passwordHash;
+    private String phoneNumber;
     private String role;
 
     public User(String name, String surname, String email, String passwordHash, String role) {
@@ -27,6 +28,7 @@ public class User {
         this.passwordHash = passwordHash;
         this.role = role;
     }
+
 
     public User() {
     }
