@@ -23,11 +23,11 @@ public class AuthController {
         this.userRepository = userRepository;
     }
 
-    @PostMapping("/register")
+    @PostMapping("/register") //Обработка запроса на регистрация
     public void register(@Valid @RequestBody RegisterRequest request) {
         authService.registerUser(request);
     }
-    @PostMapping("/login")
+    @PostMapping("/login") //Обработка запроса на вход
     public LoginResponse login(@Valid @RequestBody LoginRequest request){
         return  authService.loginUser(request);
     }
