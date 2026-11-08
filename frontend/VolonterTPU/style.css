@@ -1,0 +1,599 @@
+/*ограничивает ширину содержимого до 1440px*/
+.container {
+    max-width: 1440px;
+    width: 100%;
+    margin: 0 auto;
+    box-sizing: border-box; /*включает внутренние отступы в заданные размеры элемента*/
+}
+/*общие настройки, фон текст и тд*/
+body {
+    position: relative;
+    min-height: 100vh; /*растягивает страницу минимум на высоту окна браузера*/
+    margin: 0;
+    font-family: "ALS Sirius";
+    background:
+        linear-gradient(202.44deg,
+            rgba(255, 210, 161, 0.2) 50.69%,
+            rgba(247, 126, 22, 0.2) 89.39%),
+        radial-gradient(69.6% 47.79% at 68.85% 2.89%,
+            #FFD2A1 0%,
+            #FDF6ED 100%);
+    background-repeat: no-repeat;
+    background-size: cover;
+}
+/*задает динамическое масштабирование для шапки*/
+:root {
+    --header-scale: min(1, calc(100vw / 1440));
+}
+/*#region шапка*/
+.header-vector {
+    position: absolute; /*позволяет самостоятельно задавать положение элемента*/
+    top: 30px; /*размещает линию на 30 пикселей ниже верхнего края шапки*/
+    left: 50%; 
+    transform: translateX(-50%);
+    width: min(1346px, 100%); /*задаёт ширину не более 1346 пикселей*/
+    height: 1px;
+    background-color: #E2E2E2;
+}
+.header-inner {
+    display: flex;
+    padding-top: 30px;
+    align-items: center;
+    width: 1440px;
+    margin: 0 auto;
+    /*тут все для масштабирования*/
+    justify-content: space-between; /*равномерно распределяет элементы по главной оси*/
+    transform-origin: top left; /*устанавливает точку отсчета (опорную точку) в верхний левый угол экрана*/
+    box-sizing: border-box; /*вжимает отступы и рамки внутрь заданной ширины*/
+    transform: scale(var(--header-scale)); /*функция, которая увеличивает или уменьшает элемент согласно заданому масштабу*/
+}
+header {
+    background-color: white;
+    box-sizing: border-box;
+    box-shadow: 0px 1px 25px rgba(0, 0, 0, 0.25);
+    position: relative; /*позволяет позиционировать дочерние элементы с position: absolute относительно шапки*/
+    width: 100%;
+    position: fixed; /*закрепляет шапку относительно окна браузера*/
+    top: 0;
+    left: 0;
+    z-index: 1000; /*Поднимает шапку выше остальных элементов*/
+}
+nav {
+    display: flex;
+    gap: clamp(16px, 3vw, 69px);
+    align-items: center;
+    margin-left: auto;
+    margin-right: auto;
+    font-size: 18px;
+}
+nav a {
+    text-decoration: none;
+    color: black;
+    white-space: nowrap;
+}
+.logo-group {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+}
+.logo-mini-group {
+    letter-spacing: 0.1em;
+    margin: 0;
+}
+header img {
+    width: 48px;
+    margin: 32px;
+}
+header p {
+    color: #28BE46;
+    font-size: 9.37px;
+    margin: 0;
+    font-weight: bold;
+}
+header h1 {
+    color: #000000;
+    font-size: 22.48px;
+    margin: 0 0 6px;
+}
+.header-buttons {
+    display: flex;
+    align-items: center;
+    gap: clamp(12px, 2vw, 35px);
+    font-size: 17.15px;
+    margin-right: 32px;
+}
+.btn-profile {
+    padding: 10px 12px;
+    border-radius: 2.5px;
+    background-color: #009E49;
+    text-decoration: none;
+    color: #FFFFFF;
+    font-weight: bold;
+}
+.btn-applications {
+    border: 2px solid #009E49;
+    padding: 8px;
+    border-radius: 2.5px;
+    text-decoration: none;
+    color: #009E49;
+    font-weight: bold;
+    white-space: nowrap;
+}
+/*#endregion*/
+/*#region главная страница*/
+.main-content1{
+    display: flex;
+}
+.main {
+    padding-top: 50px;
+}
+.orange {
+    width: 588px;
+    height: auto;
+    margin-left: 238px;
+    margin-top: 58.11px;
+}
+.main-title {
+    color: #000000;
+    font-size: 60px;
+    margin-top: 58.11px;
+    margin-left: 66px;
+    white-space: nowrap;
+}
+.main-text {
+    color: #000000;
+    font-size: 20.47px;
+    margin-top: 20px;
+    margin-left: 66px;
+    white-space: nowrap;
+}
+.main-button {
+    display: inline-block;
+    padding: 12px 36px;
+    border-radius: 0.85px;
+    text-decoration: none;
+    background-color: #FF7729;
+    font-size: 21px;
+    font-weight: bold;
+    color: #FFFFFF;
+    margin-left: 66px;
+    margin-top: 79px;
+    white-space: nowrap;
+}
+.TPU-text {
+    color: #FF7729;
+    font-weight: bold;
+    white-space: nowrap;
+}
+/*#endregion*/
+/*#region страница мероприятий*/
+.event-title2 {
+    color: #000000;
+    margin: 63px 28px 55px 66px;
+    font-size: 53px;
+    white-space: nowrap;
+    line-height: 1.2;
+}
+.event-title1 {
+    display: flex;
+    align-items: center;
+}
+.arrow {
+    width: 60px;
+    height: auto;
+    transform: translateY(8px);
+}
+.event-list {
+    display: flex;
+    gap: 18px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    margin: 0px 0px 120px;
+    padding: 0px;
+    scrollbar-width: none;
+    scroll-behavior: smooth;
+}
+.event-list::-webkit-scrollbar {
+    display: none;
+}
+/*#region отдельная страница мероприятий*/
+.all-events{
+    margin-top: 143px;
+}
+.events-title{
+    font-size: 60px;
+    margin: 11px 50px 0;
+    
+}
+.main-events-return {
+    display: flex;
+    align-items: center;
+    margin: 0 50px;
+    padding-top: 58px;
+}
+.main-return{
+    text-decoration: none;
+    color: black;
+    white-space: nowrap;
+    margin: 0 10px 0 0;
+}
+.events-return{
+    margin: 0 0 0 10px;
+    padding: 0;
+}
+/*#endregion*/
+/*#region карточка мероприятия*/
+.event-card{
+    flex-shrink: 0;
+    width: 340px;
+    height: 450px;
+    background-color: #FFFFFF;
+    border-radius: 13.06px;
+    overflow: hidden;
+    box-shadow: 0px 0px 3.48225px rgba(0, 0, 0, 0.25);
+    scroll-snap-align: start;
+}
+.event-date{
+    font-size: 12.19px;
+    margin: 7px 15px 3.76px; 
+}
+.event-description{
+    font-size: 12.19px;
+    margin: 7px 15px 15px; 
+    color: #9D9D9D;
+}
+.event-vector{
+    width: 279.89px;
+    height: 1px;
+    background-color: #E2E2E2;
+    margin: 9px auto;
+}
+.event-adress{
+    display: flex;
+    margin: 0px 15px;
+    font-size: 12.19px;
+}
+.event-adress p {
+    margin: auto 5px;
+}
+.event-button{
+    display: block;
+    margin: 15px auto;
+    padding: 10px 89px;
+    border-radius: 8.71px;
+    font-size: 20px;
+    font-weight: bold;
+    color: #FFFFFF;
+    background-color: #FF7729;
+    border: none;
+    outline: none;
+    font-family: "ALS Sirius";
+}
+.event-card h3 {
+    font-size: 19.15px;
+    text-align: center;
+    margin: 0;
+}
+.png1{
+    width: 100%;
+    height: 220px;
+    object-fit: cover;
+    display: block;
+}
+/*#endregion*/
+/*#region это для прокрутки мероприятий с затуханием краев*/
+/*градиент затухает только справа*/
+.event-wrapper {
+    position: relative;
+    margin: 0 66px;
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(
+        to right,
+        black 0,
+        black calc(100% - 25px),
+        transparent 100%
+    );
+    mask-image: linear-gradient(
+        to right,
+        black 0,
+        black calc(100% - 25px),
+        transparent 100%
+    );
+}
+/*затухают оба края*/
+.event-wrapper.scrolled {
+    margin: 0 50px;
+    -webkit-mask-image: linear-gradient(
+        to right,
+        transparent 0,
+        black 25px,
+        black calc(100% - 25px),
+        transparent 100%
+    );
+    mask-image: linear-gradient(
+        to right,
+        transparent 0,
+        black 25px,
+        black calc(100% - 25px),
+        transparent 100%
+    );
+}
+/*слева затухание сохраняется, справа исчезает*/
+.event-wrapper.scrolled.at-end {
+    -webkit-mask-image: linear-gradient(
+        to right,
+        transparent 0,
+        black 25px,
+        black 100%
+    );
+    mask-image: linear-gradient(
+        to right,
+        transparent 0,
+        black 25px,
+        black 100%
+    );
+}
+/*#endregion*/
+/*#region корочи это все для норм масштабирования, не трогать*/
+@media (max-width: 900px) {
+
+    /*Если ширина экрана устройства становится 900 пикселей или меньше применяютмя следующие параметры:*/
+    nav {
+        display: none;
+        /*Меню навигации полностью скрывается*/
+    }
+
+    .header-inner {
+        width: 100%;
+        /*Контейнер шапки растягивается на всю ширину экрана*/
+        transform: none;
+    }
+
+    .logo-group {
+        flex-shrink: 1;
+        /*Блоку с логотипом разрешается сжиматься*/
+    }
+
+    .header-buttons {
+        margin-left: 40px;
+        /*Получают фиксированный отступ слева в 40px*/
+        flex-shrink: 0;
+    }
+}
+/*#endregion*/
+/*#region  анимация прокручивания шапки*/
+header {
+    transition: padding 0.5s ease;
+}
+.header-inner {
+    transition: padding-top 0.5s ease-in-out;
+}
+header.scrolled .header-inner {
+    padding-top: 0;
+}
+.header-vector {
+    transition: top 0.5s ease-in-out;
+}
+header.scrolled .header-vector {
+    top: 0;
+}
+/*#endregion*/
+
+
+
+/* ЭТО ПОИСК МЕРОПРИЯТИЙ НА СТРАНИЦЕ 
+МЕРОПРИЯТИЙ и жалкие попытки оцентрировать этот самый поиск*/
+
+.events-search {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 12px;
+    gap: 10px;
+    width: 100%;
+    max-width: 1340px;
+    box-sizing: border-box;
+    min-height: 36px;
+    margin: 40px auto;
+    background: linear-gradient(90deg, #FFF5EC 100%, #FFEBD1 100%);
+    border-radius: 5px;
+    color: #7A7A7A;
+    font-family: "ALS Sirius";
+}
+
+.search-icon {
+    width: 25px;
+    height: 25px;
+    object-fit: contain;
+    flex-shrink: 0;
+    margin-left: auto; 
+}
+
+
+.events-search input {
+    flex-grow: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    font-family: inherit;
+    font-size: 16px; 
+    color: inherit;
+    padding: 0;
+}
+
+.events-search input::placeholder {
+    color: #7A7A7A;
+    opacity: 1;
+}
+
+
+.search-submit-btn {
+    background: transparent;
+    border: none;
+    padding: 0;
+    margin: 0;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    margin-left: auto; 
+}
+
+/* сетка для 4 карточек в ряд */
+.events-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 310px); 
+  gap: 22px;
+  max-width: 1310px;
+  width: 100%;
+  margin: 42px auto 0 auto;
+}
+
+/* сама карточка */
+.event-card2 {
+  display: flex;
+  flex-direction: column; 
+  background: #FFFFFF;
+  box-shadow: 0px 0px 3.17px rgba(0, 0, 0, 0.25);
+  border-radius: 12px;
+  overflow: hidden; 
+  
+}
+
+/*регулировка фото*/
+.card-image-wrap {
+  position: relative; 
+  width: 100%;
+  height: 200px; /*высота фоток в карточке*/
+  flex-shrink: 0;
+}
+
+/*фото 2.1*/
+.png2 {
+  width: 100%;
+  height: 100%;
+  object-fit: cover; 
+}
+
+.card-date2 { 
+  font-size: 12px;          
+  font-weight: 400;         
+  color: #000000;          
+  
+  margin-top: 5px;          
+  margin-bottom: 8px;       
+  
+  display: block;           
+  margin-left: 17px;  
+
+}
+
+.card-content {
+  padding: 10px 15px 25px 15px;
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1; 
+  
+}
+
+/* заголовок */
+.card-title {
+  
+  font-size: 17.5px;
+  font-weight: bold;
+  margin: 17px 0 7px 0;
+  color: #000;
+
+  text-align: center;
+}
+
+/* описание */
+.card-text {
+  font-size: 13px;
+  line-height: 1.4;
+  margin: 0 0 10px 7px;
+   color: #9D9D9D;
+  flex-grow: 1; 
+}
+
+/* адрес */
+.card-geo{
+  font-size: 13px;
+  color: #0a0a0a;
+  margin-bottom: 17px; /* отступ до кнопки */
+  margin-left: 9px;  ;
+}
+
+.geo-icon {
+  width: 22px;            
+  height: 22px;            
+  object-fit: contain;     
+  flex-shrink: 0;    
+  transform: translateY(7px);      
+}
+
+.card-btn {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #FF7729;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 700;
+  width: 256px;       
+  height: 42px; 
+  font-size: 17px;           
+  font-weight: 550;          
+  letter-spacing: 0.7px;  
+  font-family: 'ALS Sirius', sans-serif;    
+  margin: 0 auto; 
+}
+
+
+/* нижние кнопке */
+/* круг право */
+.buttun-rigth{
+box-sizing: border-box;
+position: absolute;
+width: 55.69px;
+height: 55.69px;
+left: 572px;
+top: 1234px;
+background: #FFF5EC;
+border: 1px solid #F29443;
+}
+
+/* круг1 */
+.buttun-krug{
+box-sizing: border-box;
+
+position: absolute;
+width: 72.64px;
+height: 58.11px;
+left: 642.22px;
+top: 1234px;
+
+background: linear-gradient(52.43deg, #FFF5EC -15.31%, #FFCC96 95.29%);
+border: 1px solid #F29443;
+border-radius: 60px;
+}
+
+/* круг лево */
+.bottun-levo {
+
+box-sizing: border-box;
+
+position: absolute;
+width: 55.69px;
+height: 55.69px;
+left: 811.71px;
+top: 1234px;
+
+background: #FFF5EC;
+border: 1px solid #F29443;
+
+}
+
+
