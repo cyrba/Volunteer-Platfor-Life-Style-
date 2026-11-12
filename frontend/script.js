@@ -129,7 +129,7 @@ if (eventsGrid) {
     function changePage(page) {
 
         const totalPages = Math.max(
-            2,
+            1,
             Math.ceil(filteredCards.length / cardsPerPage)
         );
 
@@ -167,10 +167,7 @@ if (eventsGrid) {
         updateCards();
         calculatePageHeight();
 
-        const totalPages = Math.max(
-            2,
-            Math.ceil(filteredCards.length / cardsPerPage)
-        );
+        const totalPages = Math.max(1, Math.ceil(filteredCards.length / cardsPerPage));
 
         if (currentPage > totalPages) {
             currentPage = totalPages;
@@ -228,7 +225,63 @@ const createButton = document.querySelector('.create-event-btn');
 const modal = document.querySelector('.event-modal-overlay');
 const modalWindow = document.querySelector('.event-modal');
 
-createButton.addEventListener('click', function() {
+createButton.addEventListener('click', function () {
     modal.classList.add('active');
     modalWindow.classList.add('active');
+});
+
+const eventForm = document.querySelector('#eventForm');
+
+eventForm.addEventListener('submit', function (event) {
+    event.preventDefault();
+
+    const date = document.querySelector('#date').value;
+    const time = document.querySelector('#time').value;
+    document.querySelector('#dateTime').value = `${date}T${time}`;
+    const formData = new FormData(eventForm);
+
+    fetch('/api/events', {
+        method: 'POST',
+        body: formData
+    })
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('Ошибка при создании мероприятия');
+            }
+            return response.json();
+        })
+        .then(data => {
+            console.log('Мероприятие создано:', data);
+            modal.classList.remove('active');
+            modalWindow.classList.remove('active');
+            eventForm.reset();
+        })
+        .catch(error => {
+            console.error(error);
+        });
+
+});
+
+ //ЗАКРЫТИЕ ФОРМЫ НА КРЕСТИК
+
+const closeButton = document.querySelector('.modal-close');
+
+if (closeButton && modal && modalWindow) {
+    closeButton.addEventListener('click', function () {
+        modal.classList.remove('active');
+        modalWindow.classList.remove('active');
+    });
+}
+
+//ЗАГРУЗКА ФОТОГРАФИИ
+
+const photoInput = document.querySelector('#photo');
+const previewPhoto = document.querySelector('#previewPhoto');
+
+photoInput.addEventListener('change', function () {
+    const file = this.files[0];
+
+    if (file) {
+        previewPhoto.src = URL.createObjectURL(file);
+    }
 });

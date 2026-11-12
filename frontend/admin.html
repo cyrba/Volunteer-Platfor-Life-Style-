@@ -217,23 +217,58 @@
         <img src="images/cross.svg" alt="Крест">
       </button>
       <div class="modal-form">
+        <h2>Добавить мероприятие</h2>
         <form id="eventForm" enctype="multipart/form-data">
           <label for="title">Название</label>
           <input type="text" id="title" name="title" required>
           <label for="description">Описание</label>
           <textarea id="description" name="description" required></textarea>
-          <label for="date">Дата</label>
-          <input type="date" id="date">
-          <label for="time">Время</label>
-          <input type="time" id="time">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="date">Дата</label>
+              <input type="date" id="date" required>
+            </div>
+            <div class="form-group">
+              <label for="time">Время</label>
+              <input type="time" id="time" required>
+            </div>
+          </div>
           <input type="hidden" name="dateTime" id="dateTime">
           <label for="maxParticipants">Количество участников</label>
           <input type="number" id="maxParticipants" name="maxParticipants" min="1" required>
+          <label for="location">Адрес проведения</label>
+          <input type="text" id="location" name="location" required>
+          <input type="file" id="photo" name="photo" accept="image/jpeg,image/png,image/webp" required class="photo-input">
+
         </form>
       </div>
-
       <div class="modal-preview">
-        <h3>Предпросмотр</h3>
+        <h4>Предпросмотр</h4>
+        <div class="event-card3">
+          <div class="card-image-wrap">
+            <img src="images/img_0.svg" alt="" class="png2" id="previewPhoto">
+            <span class="card-date" id="previewDate">15.10</span>
+          </div>
+          <div class="card-content">
+            <h3 class="card-title" id="previewTitle">Название мероприятия</h3>
+            <p class="card-text" id="previewDescription">
+              Здесь будет описание мероприятия.
+            </p>
+            <img src="images/palocha.svg" alt="">
+            <div class="card-geo">
+              <img src="images/geolock.svg" alt="" class="geo-icon">
+              <span id="previewLocation">Адрес проведения</span>
+            </div>
+            <button class="card-btn" type="button">Подробнее</button>
+          </div>
+        </div>
+        <button type="submit" class="submit-event-btn">
+          Создать мероприятие
+        </button>
+        <label for="photo" class="photo-label">
+          <img src="images/folder.svg" alt="">
+          Прикрепить фотографию
+        </label>
       </div>
     </div>
   </div>

@@ -582,6 +582,7 @@ header.scrolled .header-vector {
     gap: 12px;
     z-index: 10;
 }
+
 /*Кнопки переключения страниц*/
 .page-arrow {
     box-sizing: border-box;
@@ -627,7 +628,7 @@ header.scrolled .header-vector {
 }
 
 /*АДМИНСКАЯ ЧАСТЬ*/
-/* Кнопка создания мероприятия */
+/*Кнопка создания мероприятия */
 .create-event-btn {
     position: absolute;
     right: 0;
@@ -654,6 +655,8 @@ header.scrolled .header-vector {
     color: #000;
     cursor: pointer;
 }
+
+/*Окно создания мероприятия*/
 .event-modal-overlay {
     display: none;
     position: fixed;
@@ -683,21 +686,18 @@ header.scrolled .header-vector {
     display: grid;
 }
 
+/*левий столбец (ДОБАВИТЬ МЕРОПРИЯТИЕ)*/
 .modal-form {
     padding: 47px 20px 0;
 }
 
-.modal-preview {
-    padding: 50px 20px 0;
-    background: #f5f5f5;
-    color: #3E3E3E;
-}
-
-.modal-form h2,
-.modal-preview h3 {
+.modal-form h2{
     margin: 0;
+    padding: 0;
+    line-height: 1;
 }
 
+/*крестик*/
 .modal-close {
     position: absolute;
     top: 10px;
@@ -706,4 +706,122 @@ header.scrolled .header-vector {
     background: none;
     font-size: 24px;
     cursor: pointer;
+}
+
+/*все поля для заполнения*/
+.modal-form form {
+    display: flex;
+    flex-direction: column;
+    margin-top: 15px;
+}
+
+.modal-form input{
+    width: 100%;
+    height: 35.72px;
+    box-sizing: border-box;
+    border: 0.71px solid #FF8945;
+    border-radius: 3.57px;
+    background: rgba(255, 235, 209, 0.15);
+    font-family: Arial, sans-serif;
+    padding: 10px;
+    font-size: 14px;
+}
+.modal-form textarea {
+    width: 100%;
+    height: 86.52px;
+    box-sizing: border-box;
+    border: 0.71px solid #FF8945;
+    border-radius: 3.57px;
+    background: rgba(255, 235, 209, 0.15);
+    font-family: Arial, sans-serif;
+    padding: 10px;
+    font-size: 14px;
+}
+
+/*все заголовки для заполнения*/
+.modal-form label {
+    font-size: 15.71px;
+    font-weight: bold;
+    margin-top: 10px;
+    margin-bottom: 9px;
+    padding: 0;
+    line-height: 1;
+}
+
+/*дата и время поля*/
+.form-row{
+    display: flex;
+    gap: 22.85px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+
+/* Убираем значок календаря */
+input[type="date"]::-webkit-calendar-picker-indicator {
+    display: none;
+}
+
+/* Убираем значок часов */
+input[type="time"]::-webkit-calendar-picker-indicator {
+    display: none;
+}
+
+/*поле для вставки фото*/
+.photo-input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.photo-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #ff792e;
+    font-size: 16px;
+    font-weight: 600;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.photo-label img {
+    width: 20px;
+    height: 20px;
+}
+
+/*правий столбец (ПРЕДПРОСМОТР)*/
+.modal-preview {
+    padding: 50px 20px 0;
+    background: #f5f5f5;
+}
+
+.modal-preview h4 {
+    margin: 0;
+    padding: 0;
+    line-height: 1;
+    color: #3E3E3E;
+    font-size: 19.28px;
+}
+
+.event-card3{
+    transform: scale(0.9);
+    transform-origin: top center;
+    margin-top: 50px;
+    display: flex;
+    flex-direction: column; 
+    background: #FFFFFF;
+    box-shadow: 0px 0px 2.9px rgba(0, 0, 0, 0.39);
+    border-radius: 12px;
+    overflow: hidden;
+    width: 100%;
+    height: 390px;
+    box-sizing: border-box;
+    overflow: hidden;
 }
