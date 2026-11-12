@@ -1,8 +1,4 @@
-
-// ==============================
-// ШАПКА САЙТА
-// ==============================
-
+//ШАПКА САЙТА
 const header = document.querySelector('header');
 
 if (header) {
@@ -11,11 +7,7 @@ if (header) {
     });
 }
 
-
-// ==============================
-// ПРОКРУТКА КАРТОЧЕК НА ГЛАВНОЙ
-// ==============================
-
+//ПРОКРУТКА КАРТОЧЕК НА ГЛАВНОЙ
 const eventList = document.querySelector('.event-list');
 const eventWrapper = document.querySelector('.event-wrapper');
 
@@ -45,10 +37,7 @@ if (eventList && eventWrapper) {
     updateGradient();
 }
 
-
-// ==============================
-// ПОИСК И ПАГИНАЦИЯ МЕРОПРИЯТИЙ
-// ==============================
+//ПОИСК И ПАГИНАЦИЯ МЕРОПРИЯТИЙ
 
 const eventsGrid = document.querySelector('.events-grid');
 
@@ -232,3 +221,14 @@ if (eventsGrid) {
     // Первый запуск
     refreshEvents();
 }
+
+//ЗАТЕМНЕНИЕ СТРАНИЦЫ И ОТКРЫТИЕ ФОРМЫ
+
+const createButton = document.querySelector('.create-event-btn');
+const modal = document.querySelector('.event-modal-overlay');
+const modalWindow = document.querySelector('.event-modal');
+
+createButton.addEventListener('click', function() {
+    modal.classList.add('active');
+    modalWindow.classList.add('active');
+});

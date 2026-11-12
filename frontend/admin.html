@@ -194,16 +194,47 @@
       </div>
     </div>
     <div class="pagination">
-        <div class="pagination-controls">
-            <button class="page-arrow" id="prevPage">
-                <img src="images/left-arrow.svg" alt="Назад">
-            </button>
-            <button class="page-number active" data-page="1">1</button>
-            <button class="page-number" data-page="2">2</button>
-            <button class="page-arrow" id="nextPage">
-                <img src="images/right-arrow.svg" alt="Вперёд">
-            </button>
-        </div>
+
+      <div class="pagination-controls">
+        <button class="page-arrow" id="prevPage">
+          <img src="images/left-arrow.svg" alt="Назад">
+        </button>
+        <button class="page-number active" data-page="1">1</button>
+        <button class="page-number" data-page="2">2</button>
+        <button class="page-arrow" id="nextPage">
+          <img src="images/right-arrow.svg" alt="Вперёд">
+        </button>
+      </div>
+      <button class="create-event-btn">
+        <img src="images/plus.svg" alt="Плюс">
+        <span>Создать мероприятие</span>
+      </button>
+    </div>
+  </div>
+  <div class="event-modal-overlay">
+    <div class="event-modal">
+      <button class="modal-close">
+        <img src="images/cross.svg" alt="Крест">
+      </button>
+      <div class="modal-form">
+        <form id="eventForm" enctype="multipart/form-data">
+          <label for="title">Название</label>
+          <input type="text" id="title" name="title" required>
+          <label for="description">Описание</label>
+          <textarea id="description" name="description" required></textarea>
+          <label for="date">Дата</label>
+          <input type="date" id="date">
+          <label for="time">Время</label>
+          <input type="time" id="time">
+          <input type="hidden" name="dateTime" id="dateTime">
+          <label for="maxParticipants">Количество участников</label>
+          <input type="number" id="maxParticipants" name="maxParticipants" min="1" required>
+        </form>
+      </div>
+
+      <div class="modal-preview">
+        <h3>Предпросмотр</h3>
+      </div>
     </div>
   </div>
   <script src="script.js"></script>
