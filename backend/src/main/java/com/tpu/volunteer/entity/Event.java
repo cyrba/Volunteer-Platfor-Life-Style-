@@ -11,6 +11,11 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @Table(name = "events")
 public class Event {
+    public enum EventStatus {
+        ACTIVE,
+        STARTED,
+        COMPLETED
+    }
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -18,15 +23,30 @@ public class Event {
     private String description;
     private LocalDateTime dateTime;
     private Integer maxParticipants;
-    private Integer points;
+    private Double durationHours;
     private String photoPath;
     private String location;
-    public Event(String title, String description, LocalDateTime dateTime, String location, Integer maxParticipants , Integer points, String photoPath){
+    private LocalDateTime createdAt;
+    private LocalDateTime updatedAt;
+    @Enumerated(EnumType.STRING)
+    private EventStatus status = EventStatus.ACTIVE;
+    @PrePersist
+    protected void onCreate() {
+        createdAt = LocalDateTime.now();
+        updatedAt = LocalDateTime.now();
+    }
+
+    @PreUpdate
+    protected void onUpdate() {
+        updatedAt = LocalDateTime.now();
+    }
+    public Event(String title, String description, LocalDateTime dateTime, String location,
+                 Integer maxParticipants , Double durationHours, String photoPath){
         this.title = title;
         this.description = description;
         this.dateTime = dateTime;
         this.maxParticipants = maxParticipants;
-        this.points = points;
+        this.durationHours = durationHours;
         this.photoPath = photoPath;
         this.location = location;
     }
