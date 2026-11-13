@@ -1,6 +1,7 @@
 package com.tpu.volunteer.controller;
 
 import com.tpu.volunteer.DTO.CreateEventRequest;
+import com.tpu.volunteer.DTO.EventResponse;
 import com.tpu.volunteer.entity.Event;
 import com.tpu.volunteer.repository.EventRepository;
 import com.tpu.volunteer.service.EventService;
@@ -25,6 +26,10 @@ public class EventsConroller {
     public List<Event> getAllEvents(){
         return eventService.getAllEvents();
     }
+    @GetMapping("/{id}")
+    public EventResponse getEventById(@PathVariable Long id) {
+        return eventService.getEventById(id);
+    }
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @ResponseStatus(HttpStatus.CREATED)
@@ -32,4 +37,15 @@ public class EventsConroller {
                              @RequestParam("photo") MultipartFile photo){
         return eventService.createEvent(request, photo);
     }
+    @PostMapping("/{id}/join")
+    @ResponseStatus(HttpStatus.CREATED)
+    public void joinEvent(@PathVariable Long id) {
+        eventService.joinEvent(id);
+    }
+    @DeleteMapping("/{id}/join")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void cancelJoinEvent(@PathVariable Long id) {
+        eventService.cancelJoinEvent(id);
+    }
+
 }

@@ -36,24 +36,23 @@ public class SecurityConfig {
                 )
 
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(
-                                HttpMethod.POST,
-                                "/api/events"
-                        ).hasRole("ORGANIZER")
+                        .requestMatchers(HttpMethod.POST, "/api/events")
+                        .hasRole("ORGANIZER")
 
-                        .requestMatchers(
-                                HttpMethod.PUT,
-                                "/api/events/**"
-                        ).hasRole("ORGANIZER")
+                        .requestMatchers(HttpMethod.PUT, "/api/events/**")
+                        .hasRole("ORGANIZER")
 
-                        .requestMatchers(
-                                HttpMethod.DELETE,
-                                "/api/events/**"
-                        ).hasRole("ORGANIZER")
+                        .requestMatchers(HttpMethod.DELETE, "/api/events/*/join")
+                        .hasRole("VOLUNTEER")
+
+                        .requestMatchers(HttpMethod.DELETE, "/api/events/**")
+                        .hasRole("ORGANIZER")
+
+                        .requestMatchers(HttpMethod.POST, "/api/events/*/join")
+                        .hasRole("VOLUNTEER")
 
                         .anyRequest().permitAll()
                 )
-
                 .addFilterBefore(
                         jwtFilter,
                         org.springframework.security.web.authentication
