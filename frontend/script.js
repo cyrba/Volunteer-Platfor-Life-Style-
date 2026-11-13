@@ -221,53 +221,72 @@ if (eventsGrid) {
 
 //ЗАТЕМНЕНИЕ СТРАНИЦЫ И ОТКРЫТИЕ ФОРМЫ
 
+//Получение элементов HTML
 const createButton = document.querySelector('.create-event-btn');
 const modal = document.querySelector('.event-modal-overlay');
 const modalWindow = document.querySelector('.event-modal');
 
-createButton.addEventListener('click', function () {
-    modal.classList.add('active');
-    modalWindow.classList.add('active');
-});
+//Открытие модального окна (формы создвния мероприятий)
+if (createButton && modal && modalWindow) {
+    createButton.addEventListener('click', function () {
+        modal.classList.add('active');
+        modalWindow.classList.add('active');
+    });
+}
 
+//Получение формы
 const eventForm = document.querySelector('#eventForm');
 
-eventForm.addEventListener('submit', function (event) {
-    event.preventDefault();
+if (eventForm) {
+    eventForm.addEventListener('submit', async function (event) {
+        event.preventDefault();
+        //Получаем значения из полей даты и времени
+        const date = document.querySelector('#date').value;
+        const time = document.querySelector('#time').value;
 
-    const date = document.querySelector('#date').value;
-    const time = document.querySelector('#time').value;
-    document.querySelector('#dateTime').value = `${date}T${time}`;
-    const formData = new FormData(eventForm);
+        document.querySelector('#dateTime').value = `${date}T${time}`;
+        //сбор данных формы
+        const formData = new FormData(eventForm);
 
-    fetch('/api/events', {
-        method: 'POST',
-        body: formData
-    })
-        .then(response => {
+        try {
+            //Отправка данных на сервер
+            const response = await fetch('/api/events', {
+                method: 'POST',
+                body: formData
+            });
+            //Проверка ответа сервера
             if (!response.ok) {
-                throw new Error('Ошибка при создании мероприятия');
+                const errorText = await response.text();
+                throw new Error(errorText || 'Ошибка создания мероприятия');
             }
-            return response.json();
-        })
-        .then(data => {
+            //Преобразуем JSON-ответ сервера в JavaScript-объект
+            const data = await response.json();
+            //Добавление новой карточки
             console.log('Мероприятие создано:', data);
+
+            addEventCard(data);
+
             modal.classList.remove('active');
             modalWindow.classList.remove('active');
+
             eventForm.reset();
-        })
-        .catch(error => {
-            console.error(error);
-        });
+            previewPhoto.src = 'images/img_0.svg';
 
-});
+            alert('Мероприятие успешно создано!');
 
- //ЗАКРЫТИЕ ФОРМЫ НА КРЕСТИК
+        } catch (error) {
+            console.error('Ошибка:', error);
+            alert('Не удалось создать мероприятие. Проверь консоль.');
+        }
+    });
+}
 
+// ЗАКРЫТИЕ ФОРМЫ НА КРЕСТИК
 const closeButton = document.querySelector('.modal-close');
 
 if (closeButton && modal && modalWindow) {
     closeButton.addEventListener('click', function () {
+        //Закрытие и очистка формы
         modal.classList.remove('active');
         modalWindow.classList.remove('active');
     });
@@ -278,10 +297,77 @@ if (closeButton && modal && modalWindow) {
 const photoInput = document.querySelector('#photo');
 const previewPhoto = document.querySelector('#previewPhoto');
 
-photoInput.addEventListener('change', function () {
-    const file = this.files[0];
+if (photoInput && previewPhoto) {
+    photoInput.addEventListener('change', function () {
+        const file = this.files[0];
 
-    if (file) {
-        previewPhoto.src = URL.createObjectURL(file);
-    }
-});
+        if (file) {
+            previewPhoto.src = URL.createObjectURL(file);
+        }
+    });
+}
+
+function addEventCard(data) {
+    //Создаём новый HTML-элемент
+    const card = document.createElement('div');
+    card.className = 'event-card2';
+
+    const imageWrap = document.createElement('div');
+    imageWrap.className = 'card-image-wrap';
+    //Добавление фотографии
+    const image = document.createElement('img');
+    image.className = 'png2';
+    image.src = data.photoPath
+    ? '/' + data.photoPath
+    : 'images/img_0.svg';
+    image.alt = data.title;
+
+    const dateLabel = document.createElement('span');
+    dateLabel.className = 'card-date2';
+    dateLabel.textContent = data.dateTime
+        ? new Date(data.dateTime).toLocaleDateString('ru-RU', {
+            day: '2-digit',
+            month: '2-digit'
+        }).slice(0, 5)
+        : '';
+
+    imageWrap.append(image, dateLabel);
+
+    const content = document.createElement('div');
+    content.className = 'card-content';
+    //Добавление текста
+    const title = document.createElement('h3');
+    title.className = 'card-title';
+    title.textContent = data.title;
+
+    const description = document.createElement('p');
+    description.className = 'card-text';
+    description.textContent = data.description;
+
+    const separator = document.createElement('img');
+    separator.src = 'images/palocha.svg';
+    separator.alt = '';
+
+    const geo = document.createElement('div');
+    geo.className = 'card-geo';
+
+    const geoIcon = document.createElement('img');
+    geoIcon.src = 'images/geolock.svg';
+    geoIcon.alt = '';
+    geoIcon.className = 'geo-icon';
+
+    const address = document.createElement('span');
+    address.textContent = data.location;
+
+    geo.append(geoIcon, address);
+
+    const button = document.createElement('button');
+    button.className = 'card-btn';
+    button.type = 'button';
+    button.textContent = 'Подробнее';
+    //Сборка карточки
+    content.append(title, description, separator, geo, button);
+    card.append(imageWrap, content);
+
+    eventsGrid.prepend(card);
+}

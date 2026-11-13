@@ -381,7 +381,7 @@ header.scrolled .header-vector {
 
 
 
-/*#region ЭТО ПОИСК МЕРОПРИЯТИЙ НА СТРАНИЦЕ МЕРОПРИЯТИЙ и жалкие попытки оцентрировать этот самый поиск*/
+/*#region ПОИСК МЕРОПРИЯТИЙ НА СТРАНИЦЕ МЕРОПРИЯТИЙ*/
 .events-search {
     display: flex;
     flex-direction: row;
@@ -736,6 +736,7 @@ header.scrolled .header-vector {
     font-family: Arial, sans-serif;
     padding: 10px;
     font-size: 14px;
+    resize: none;
 }
 
 /*все заголовки для заполнения*/
@@ -783,14 +784,15 @@ input[type="time"]::-webkit-calendar-picker-indicator {
 .photo-label {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 0px;
     color: #ff792e;
     font-size: 16px;
     font-weight: 600;
     text-decoration: underline;
     cursor: pointer;
+    padding: 0;
+    margin: 20px 0 0 !important;
 }
-
 .photo-label img {
     width: 20px;
     height: 20px;
@@ -824,4 +826,29 @@ input[type="time"]::-webkit-calendar-picker-indicator {
     height: 390px;
     box-sizing: border-box;
     overflow: hidden;
+}
+
+.submit-event-btn {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    gap: 5px;
+    width: 220px;
+    height: 38px;
+    margin: -9px auto 0;
+    background: rgba(255, 235, 209, 0.15);
+    border: 1px solid #FF7729;
+    border-radius: 30px;
+    font-family: 'ALS Sirius', sans-serif;
+    font-size: 14px;
+    font-weight: bold;
+    color: #FF7729;
+    cursor: pointer;
+}
+
+.plus-icon {
+    width: 2px;
+    height: 2px;
 }
