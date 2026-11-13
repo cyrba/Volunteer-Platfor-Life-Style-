@@ -250,14 +250,19 @@ if (eventForm) {
 
         try {
             //Отправка данных на сервер
-            const response = await fetch('/api/events', {
+            console.log('Данные формы:');
+            for (const [key, value] of formData.entries()) {
+                console.log(key, value);
+            }
+            const response = await fetch('http://localhost:8080/api/events', {
                 method: 'POST',
                 body: formData
             });
             //Проверка ответа сервера
             if (!response.ok) {
                 const errorText = await response.text();
-                throw new Error(errorText || 'Ошибка создания мероприятия');
+                console.log('Ответ сервера:', response.status, errorText);
+                throw new Error(errorText);
             }
             //Преобразуем JSON-ответ сервера в JavaScript-объект
             const data = await response.json();
@@ -265,12 +270,13 @@ if (eventForm) {
             console.log('Мероприятие создано:', data);
 
             addEventCard(data);
-
+            console.log('Дата из базы:', data.dateTime);
             modal.classList.remove('active');
             modalWindow.classList.remove('active');
 
             eventForm.reset();
             previewPhoto.src = 'images/img_0.svg';
+            previewDate.textContent = 'дд.мм.гггг';
 
             alert('Мероприятие успешно создано!');
 
@@ -297,6 +303,39 @@ if (closeButton && modal && modalWindow) {
 const photoInput = document.querySelector('#photo');
 const previewPhoto = document.querySelector('#previewPhoto');
 
+// ОБНОВЛЕНИЕ ДАТЫ В ПРЕДПРОСМОТРЕ
+
+// ОБНОВЛЕНИЕ ДАТЫ В ПРЕДПРОСМОТРЕ
+const dateInput = document.querySelector('#date');
+const previewDate = document.querySelector('#previewDate');
+
+function updatePreviewDate() {
+    if (!dateInput || !previewDate) return;
+
+    if (dateInput.value) {
+        const [year, month, day] = dateInput.value.split('-');
+        previewDate.textContent = `${day}.${month}.${year}`;
+    } else {
+        previewDate.textContent = '15.10';
+    }
+}
+
+if (dateInput) {
+    dateInput.addEventListener('input', updatePreviewDate);
+    dateInput.addEventListener('change', updatePreviewDate);
+}
+
+if (dateInput && previewDate) {
+    dateInput.addEventListener('input', function () {
+        if (this.value) {
+            const parts = this.value.split('-');
+            previewDate.textContent = `${parts[2]}.${parts[1]}.${parts[0]}`;
+        } else {
+            previewDate.textContent = '';
+        }
+    });
+}
+
 if (photoInput && previewPhoto) {
     photoInput.addEventListener('change', function () {
         const file = this.files[0];
@@ -307,47 +346,85 @@ if (photoInput && previewPhoto) {
     });
 }
 
+function truncateDescription(element, text, maxLines = 2) {
+    element.textContent = text;
+
+    element.style.height = '36.4px';
+    element.style.overflow = 'hidden';
+
+    requestAnimationFrame(() => {
+        const lineHeight = parseFloat(getComputedStyle(element).lineHeight);
+        const maxHeight = lineHeight * maxLines;
+
+        element.style.height = maxHeight + 'px';
+
+        if (element.scrollHeight <= maxHeight) return;
+
+        let left = 0;
+        let right = text.length;
+        let best = '...';
+
+        while (left <= right) {
+            const middle = Math.floor((left + right) / 2);
+            const candidate = text.slice(0, middle).trimEnd() + '...';
+
+            element.textContent = candidate;
+
+            if (element.scrollHeight <= maxHeight) {
+                best = candidate;
+                left = middle + 1;
+            } else {
+                right = middle - 1;
+            }
+        }
+
+        element.textContent = best;
+    });
+}
 function addEventCard(data) {
-    //Создаём новый HTML-элемент
+    // Создаём карточку
     const card = document.createElement('div');
     card.className = 'event-card2';
 
+    // Блок фотографии
     const imageWrap = document.createElement('div');
     imageWrap.className = 'card-image-wrap';
-    //Добавление фотографии
+
     const image = document.createElement('img');
     image.className = 'png2';
     image.src = data.photoPath
-    ? '/' + data.photoPath
-    : 'images/img_0.svg';
+        ? `http://localhost:8080/${data.photoPath}`
+        : 'images/img_0.svg';
     image.alt = data.title;
 
+    imageWrap.append(image);
+
+    // Блок содержимого
+    const content = document.createElement('div');
+    content.className = 'card-content';
+
+    // Дата
     const dateLabel = document.createElement('span');
     dateLabel.className = 'card-date2';
     dateLabel.textContent = data.dateTime
-        ? new Date(data.dateTime).toLocaleDateString('ru-RU', {
-            day: '2-digit',
-            month: '2-digit'
-        }).slice(0, 5)
+        ? data.dateTime.split('T')[0].split('-').reverse().join('.')
         : '';
 
-    imageWrap.append(image, dateLabel);
-
-    const content = document.createElement('div');
-    content.className = 'card-content';
-    //Добавление текста
+    // Название
     const title = document.createElement('h3');
     title.className = 'card-title';
     title.textContent = data.title;
 
+    // Описание
     const description = document.createElement('p');
     description.className = 'card-text';
-    description.textContent = data.description;
+    description.textContent = data.description || '';
 
-    const separator = document.createElement('img');
-    separator.src = 'images/palocha.svg';
-    separator.alt = '';
+    // Разделительная палочка
+    const separator = document.createElement('div');
+    separator.className = 'card-separator';
 
+    // Адрес
     const geo = document.createElement('div');
     geo.className = 'card-geo';
 
@@ -361,13 +438,45 @@ function addEventCard(data) {
 
     geo.append(geoIcon, address);
 
+    // Кнопка
     const button = document.createElement('button');
     button.className = 'card-btn';
     button.type = 'button';
     button.textContent = 'Подробнее';
-    //Сборка карточки
-    content.append(title, description, separator, geo, button);
+
+    // Собираем содержимое
+    content.append(dateLabel, title, description, separator, geo, button);
+
+    // Собираем карточку
     card.append(imageWrap, content);
 
     eventsGrid.prepend(card);
+    truncateDescription(description, data.description || '', 2);
 }
+
+// ЗАГРУЗКА МЕРОПРИЯТИЙ ИЗ БАЗЫ ДАННЫХ
+
+async function loadEvents() {
+    if (!eventsGrid) return;
+
+    try {
+        const response = await fetch('http://localhost:8080/api/events');
+
+        if (!response.ok) {
+            throw new Error('Не удалось загрузить мероприятия');
+        }
+
+        const events = await response.json();
+
+        eventsGrid.innerHTML = '';
+
+        events.reverse().forEach(event => {
+            addEventCard(event);
+        });
+
+    } catch (error) {
+        console.error('Ошибка загрузки мероприятий:', error);
+    }
+}
+
+loadEvents();
