@@ -1,9 +1,6 @@
 package com.tpu.volunteer.controller;
 
-import com.tpu.volunteer.DTO.LoginRequest;
-import com.tpu.volunteer.DTO.LoginResponse;
-import com.tpu.volunteer.DTO.ProfileResponse;
-import com.tpu.volunteer.DTO.RegisterRequest;
+import com.tpu.volunteer.DTO.*;
 import com.tpu.volunteer.repository.UserRepository;
 import com.tpu.volunteer.service.AuthService;
 import jakarta.validation.Valid;
@@ -34,4 +31,7 @@ public class AuthController {
     public ProfileResponse getProfile() {
         return authService.getProfile();
     }
+    @PatchMapping("/me")
+    public ProfileResponse updateProfile(@Valid @RequestBody UpdateProfileRequest request){return authService.updateProfile(request);}
+
 }

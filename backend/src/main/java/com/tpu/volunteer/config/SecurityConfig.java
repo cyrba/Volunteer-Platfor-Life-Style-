@@ -41,6 +41,8 @@ public class SecurityConfig {
 
                         .requestMatchers(HttpMethod.PUT, "/api/events/**")
                         .hasRole("ORGANIZER")
+                        .requestMatchers(HttpMethod.PATCH, "/api/events/**")
+                        .hasRole("ORGANIZER")
 
                         .requestMatchers(HttpMethod.DELETE, "/api/events/*/join")
                         .hasRole("VOLUNTEER")

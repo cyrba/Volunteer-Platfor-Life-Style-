@@ -17,6 +17,7 @@ public interface EventParticipantRepository extends JpaRepository<EventParticipa
     List<EventParticipant> findAllByUserId(Long userId);
 
     void deleteByEventIdAndUserId(Long eventId, Long userId);
+    void deleteAllByEventId(Long eventId);
 
 
 }

@@ -78,12 +78,18 @@ public class AuthService {
     @Transactional(readOnly = true)
     public ProfileResponse getProfile() {
         User user = getCurrentUser();
-        List<ProfileEventResponse> myEvents =
-                eventParticipantRepository.findAllByUserId(user.getId())
-                        .stream()
-                        .map(participant -> new ProfileEventResponse(participant.getEvent()))
-                        .toList();
-
-        return new ProfileResponse(user, myEvents);
+        return new ProfileResponse(user, getMyEvents(user.getId()));
+    }
+    @Transactional
+    public ProfileResponse updateProfile(UpdateProfileRequest request) {
+        User user = getCurrentUser();
+        user.updateProfile(request);
+        return new ProfileResponse(user, getMyEvents(user.getId()));
+    }
+    private List<ProfileEventResponse> getMyEvents(Long userId) {
+        return eventParticipantRepository.findAllByUserId(userId)
+                .stream()
+                .map(participant -> new ProfileEventResponse(participant.getEvent()))
+                .toList();
     }
 }
