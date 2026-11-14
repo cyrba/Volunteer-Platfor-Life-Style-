@@ -1,8 +1,10 @@
 package com.tpu.volunteer.entity;
 
+import com.tpu.volunteer.DTO.UpdateEventRequest;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 
@@ -16,10 +18,39 @@ public class Event {
         STARTED,
         COMPLETED
     }
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     private String title;
+
+    public void setTitle(String title) {
+        this.title = title;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public void setDateTime(LocalDateTime dateTime) {
+        this.dateTime = dateTime;
+    }
+
+    public void setMaxParticipants(Integer maxParticipants) {
+        this.maxParticipants = maxParticipants;
+    }
+
+    public void setDurationHours(Double durationHours) {
+        this.durationHours = durationHours;
+    }
+
+    public void setLocation(String location) {
+        this.location = location;
+    }
+    public void setPhotoPath(String photoPath) {
+        this.photoPath = photoPath;
+    }
+
     private String description;
     private LocalDateTime dateTime;
     private Integer maxParticipants;
@@ -30,6 +61,7 @@ public class Event {
     private LocalDateTime updatedAt;
     @Enumerated(EnumType.STRING)
     private EventStatus status = EventStatus.ACTIVE;
+
     @PrePersist
     protected void onCreate() {
         createdAt = LocalDateTime.now();
@@ -40,8 +72,9 @@ public class Event {
     protected void onUpdate() {
         updatedAt = LocalDateTime.now();
     }
+
     public Event(String title, String description, LocalDateTime dateTime, String location,
-                 Integer maxParticipants , Double durationHours, String photoPath){
+                 Integer maxParticipants, Double durationHours, String photoPath) {
         this.title = title;
         this.description = description;
         this.dateTime = dateTime;
@@ -50,6 +83,28 @@ public class Event {
         this.photoPath = photoPath;
         this.location = location;
     }
+
+    public void updateEvent(UpdateEventRequest request) {
+        if (request.getTitle() != null) {
+            this.title = request.getTitle();
+        }
+        if (request.getDescription() != null) {
+            this.description = request.getDescription();
+        }
+        if (request.getDateTime() != null) {
+            this.dateTime = request.getDateTime();
+        }
+        if (request.getMaxParticipants() != null) {
+            this.maxParticipants = request.getMaxParticipants();
+        }
+        if (request.getDurationHours() != null) {
+            this.durationHours = request.getDurationHours();
+        }
+        if (request.getLocation() != null) {
+            this.location = request.getLocation();
+        }
+    }
+
 
 
 }
