@@ -13,6 +13,9 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -22,12 +25,14 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
     private final EventParticipantRepository eventParticipantRepository;
+    private final FileStorageService fileStorageService;
 
-    public AuthService(UserRepository userRepository, SecurityConfig securityConfig, PasswordEncoder passwordEncoder, JwtService jwtService, EventParticipantRepository eventParticipantRepository) {
+    public AuthService(UserRepository userRepository, SecurityConfig securityConfig, PasswordEncoder passwordEncoder, JwtService jwtService, EventParticipantRepository eventParticipantRepository, FileStorageService fileStorageService) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
         this.eventParticipantRepository = eventParticipantRepository;
+        this.fileStorageService = fileStorageService;
     }
 
     public ResponseEntity<ResponseAlarm> registerUser(RegisterRequest request) {
@@ -81,9 +86,27 @@ public class AuthService {
         return new ProfileResponse(user, getMyEvents(user.getId()));
     }
     @Transactional
-    public ProfileResponse updateProfile(UpdateProfileRequest request) {
+    public ProfileResponse updateProfile(UpdateProfileRequest request, MultipartFile photo) {
         User user = getCurrentUser();
         user.updateProfile(request);
+        if (photo != null && !photo.isEmpty()) {
+            String oldPhotoPath = user.getPhotoPath();
+
+            String newPhotoPath = fileStorageService.saveProfileImage(photo);
+
+            user.setPhotoPath(newPhotoPath);
+
+            if (oldPhotoPath != null) {
+                TransactionSynchronizationManager.registerSynchronization(
+                        new TransactionSynchronization() {
+                            @Override
+                            public void afterCommit() {
+                                fileStorageService.deleteImage(oldPhotoPath);
+                            }
+                        }
+                );
+            }
+        }
         return new ProfileResponse(user, getMyEvents(user.getId()));
     }
     private List<ProfileEventResponse> getMyEvents(Long userId) {
