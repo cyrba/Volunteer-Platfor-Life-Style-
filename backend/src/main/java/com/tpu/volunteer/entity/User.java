@@ -1,12 +1,13 @@
+
 package com.tpu.volunteer.entity;
 
 import com.tpu.volunteer.DTO.UpdateProfileRequest;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import lombok.Setter;
 
 import java.time.LocalDate;
+
 @Getter
 @Entity
 @NoArgsConstructor
@@ -16,6 +17,7 @@ public class User {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
     private String groupUser;
     private String school;
     private String degree;
@@ -29,6 +31,7 @@ public class User {
     private Integer totalPoints;
     private LocalDate birthDate;
     private LocalDate registeredDate;
+    private String photoPath;
 
     public User(String name, String surname, String email, String passwordHash, String role) {
         this.name = name;
@@ -41,6 +44,9 @@ public class User {
 
     public void setGroupUser(String groupUser) {
         this.groupUser = groupUser;
+    }
+    public void setPhotoPath(String photoPath) {
+        this.photoPath = photoPath;
     }
 
     public void setSchool(String school) {
@@ -72,40 +78,37 @@ public class User {
     }
 
     @PrePersist
-    protected void onCreate(){
+    protected void onCreate() {
         registeredDate = LocalDate.now();
-        if(totalPoints == null){ totalPoints = 0;}
+        if (totalPoints == null) {
+            totalPoints = 0;
+        }
     }
 
-    public void updateProfile(UpdateProfileRequest request){
-        if (request.getName().isPresent()) {
-            setName(request.getName().get());
+    public void updateProfile(UpdateProfileRequest request) {
+        if (request.getName() != null) {
+            setName(request.getName());
         }
-        if (request.getGroupUser().isPresent()) {
-            setGroupUser(request.getGroupUser().get());
+        if (request.getGroupUser() != null) {
+            setGroupUser(request.getGroupUser());
         }
-        if (request.getSchool().isPresent()) {
-            setSchool(request.getSchool().get());
+        if (request.getSchool() != null) {
+            setSchool(request.getSchool());
         }
-        if (request.getDegree().isPresent()) {
-            setDegree(request.getDegree().get());
+        if (request.getDegree() != null) {
+            setDegree(request.getDegree());
         }
-        if (request.getDirection().isPresent()) {
-            setDirection(request.getDirection().get());
+        if (request.getDirection() != null) {
+            setDirection(request.getDirection());
         }
-        if (request.getSurname().isPresent()) {
-            setSurname(request.getSurname().get());
+        if (request.getSurname() != null) {
+            setSurname(request.getSurname());
         }
-        if (request.getPhoneNumber().isPresent()) {
-            setPhoneNumber(request.getPhoneNumber().get());
+        if (request.getPhoneNumber() != null) {
+            setPhoneNumber(request.getPhoneNumber());
         }
-        if (request.getBirthDate().isPresent()) {
-            setBirthDate(request.getBirthDate().get());
+        if (request.getBirthDate() != null) {
+            setBirthDate(request.getBirthDate());
         }
-
     }
-
-
-
-
 }
