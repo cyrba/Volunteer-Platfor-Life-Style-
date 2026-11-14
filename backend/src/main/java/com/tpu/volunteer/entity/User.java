@@ -111,4 +111,7 @@ public class User {
             setBirthDate(request.getBirthDate());
         }
     }
+    public void addPoints(int points) {
+        this.totalPoints += points;
+    }
 }
