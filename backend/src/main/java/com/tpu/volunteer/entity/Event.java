@@ -40,6 +40,10 @@ public class Event {
         this.maxParticipants = maxParticipants;
     }
 
+    public void setStatus(EventStatus status) {
+        this.status = status;
+    }
+
     public void setDurationHours(Double durationHours) {
         this.durationHours = durationHours;
     }
