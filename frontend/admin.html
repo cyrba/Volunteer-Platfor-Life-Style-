@@ -74,8 +74,9 @@
         <img src="images/cross.svg" alt="Крест">
       </button>
       <div class="modal-form">
-        <h2>Добавить мероприятие</h2>
+        <h2 id="modalTitle">Добавить мероприятие</h2>
         <form id="eventForm" enctype="multipart/form-data">
+          <input type="hidden" id="eventId" name="id">
           <label for="title">Название</label>
           <input type="text" id="title" name="title" required>
           <label for="description">Описание</label>
@@ -123,9 +124,9 @@
             <button class="card-btn" type="button">Подробнее</button>
           </div>
         </div>
-        <button type="submit" form="eventForm" class="submit-event-btn">
-          <img src="images/plus1.svg" alt="Плюс">
-          <span>Создать мероприятие</span>
+        <button type="submit" form="eventForm" class="submit-event-btn" id="modalSubmit">
+          <img src="images/plus1.svg" alt="Плюс" id="modalSubmitIcon">
+          <span id="modalSubmitText">Создать мероприятие</span>
         </button>
       </div>
     </div>

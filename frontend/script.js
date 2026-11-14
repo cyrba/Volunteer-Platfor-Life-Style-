@@ -226,6 +226,47 @@ const createButton = document.querySelector('.create-event-btn');
 const modal = document.querySelector('.event-modal-overlay');
 const modalWindow = document.querySelector('.event-modal');
 
+// Элементы окна просмотра мероприятия
+const viewEventModal = document.querySelector('#viewEventModal');
+const viewEventWindow = viewEventModal?.querySelector('.event-modal');
+
+const viewTitle = document.querySelector('#viewTitle');
+const viewDescription = document.querySelector('#viewDescription');
+const viewDate = document.querySelector('#viewDate');
+const viewTime = document.querySelector('#viewTime');
+const viewMaxParticipants = document.querySelector('#viewMaxParticipants');
+const viewLocation = document.querySelector('#viewLocation');
+const viewPhoto = document.querySelector('#viewPhoto');
+
+// Открытие окна просмотра мероприятия
+function openEventView(data) {
+
+    if (!viewEventModal || !viewEventWindow) return;
+
+    viewTitle.value = data.title || '';
+    viewDescription.value = data.description || '';
+    viewLocation.value = data.location || '';
+    viewMaxParticipants.value = data.maxParticipants || '';
+
+    if (data.dateTime) {
+        const [date, time] = data.dateTime.split('T');
+
+        viewDate.value = date || '';
+        viewTime.value = time ? time.slice(0, 5) : '';
+    }
+    document.querySelector('#viewPreviewDate').textContent =
+    data.dateTime
+        ? data.dateTime.split('T')[0].split('-').reverse().join('.')
+        : 'Дата не указана';
+
+    viewPhoto.src = data.photoPath
+        ? `http://localhost:8080/${data.photoPath}`
+        : 'images/img_0.svg';
+
+    viewEventModal.classList.add('active');
+    viewEventWindow.classList.add('active');
+}
+
 //Открытие модального окна (формы создвния мероприятий)
 if (createButton && modal && modalWindow) {
     createButton.addEventListener('click', function () {
@@ -275,8 +316,13 @@ if (eventForm) {
             modalWindow.classList.remove('active');
 
             eventForm.reset();
-            previewPhoto.src = 'images/img_0.svg';
-            previewDate.textContent = 'дд.мм.гггг';
+            if (previewPhoto) {
+                previewPhoto.src = 'images/img_0.svg';
+            }
+
+            if (previewDate) {
+                previewDate.textContent = 'дд.мм.гггг';
+            }
 
             alert('Мероприятие успешно создано!');
 
@@ -316,7 +362,7 @@ function updatePreviewDate() {
         const [year, month, day] = dateInput.value.split('-');
         previewDate.textContent = `${day}.${month}.${year}`;
     } else {
-        previewDate.textContent = '15.10';
+        previewDate.textContent = 'дд.мм.гггг';
     }
 }
 
@@ -325,16 +371,6 @@ if (dateInput) {
     dateInput.addEventListener('change', updatePreviewDate);
 }
 
-if (dateInput && previewDate) {
-    dateInput.addEventListener('input', function () {
-        if (this.value) {
-            const parts = this.value.split('-');
-            previewDate.textContent = `${parts[2]}.${parts[1]}.${parts[0]}`;
-        } else {
-            previewDate.textContent = '';
-        }
-    });
-}
 
 if (photoInput && previewPhoto) {
     photoInput.addEventListener('change', function () {
@@ -399,6 +435,18 @@ function addEventCard(data) {
 
     imageWrap.append(image);
 
+    // Кнопка редактирования
+    const editButton = document.createElement('button');
+    editButton.className = 'card-edit-btn';
+    editButton.type = 'button';
+
+    const editIcon = document.createElement('img');
+    editIcon.src = 'images/pencil.svg'; // путь к твоему карандашику
+    editIcon.alt = 'Редактировать';
+
+    editButton.append(editIcon);
+    imageWrap.append(editButton);
+
     // Блок содержимого
     const content = document.createElement('div');
     content.className = 'card-content';
@@ -443,6 +491,9 @@ function addEventCard(data) {
     button.className = 'card-btn';
     button.type = 'button';
     button.textContent = 'Подробнее';
+    button.addEventListener('click', function () {
+        openEventView(data);
+    });
 
     // Собираем содержимое
     content.append(dateLabel, title, description, separator, geo, button);
@@ -454,6 +505,111 @@ function addEventCard(data) {
     truncateDescription(description, data.description || '', 2);
 }
 
+// СОЗДАНИЕ КАРТОЧКИ ДЛЯ ГЛАВНОЙ СТРАНИЦЫ
+
+function addMainEventCard(data) {
+
+    const card = document.createElement('div');
+    card.className = 'event-card';
+
+    // Фотография
+    const image = document.createElement('img');
+    image.className = 'png1';
+    image.src = data.photoPath
+        ? `http://localhost:8080/${data.photoPath}`
+        : 'images/img_0.svg';
+    image.alt = data.title || 'Мероприятие';
+
+    // Блок информации
+    const info = document.createElement('div');
+    info.className = 'event-info';
+
+    // Дата
+    const date = document.createElement('p');
+    date.className = 'event-date';
+
+    if (data.dateTime) {
+        const dateParts = data.dateTime.split('T')[0].split('-');
+        date.textContent = `${dateParts[2]}.${dateParts[1]}`;
+    }
+
+    // Название
+    const title = document.createElement('h3');
+    title.textContent = data.title || '';
+
+    // Описание
+    const description = document.createElement('p');
+    description.className = 'event-description';
+    description.textContent = data.description || '';
+
+    // Разделительная линия
+    const vector = document.createElement('div');
+    vector.className = 'event-vector';
+
+    // Адрес
+    const addressBlock = document.createElement('div');
+    addressBlock.className = 'event-adress';
+
+    const geoIcon = document.createElement('img');
+    geoIcon.src = 'images/geolock.svg';
+    geoIcon.alt = 'Геолокация';
+
+    const address = document.createElement('p');
+    address.className = 'event-adress-text';
+    address.textContent = data.location || '';
+
+    addressBlock.append(geoIcon, address);
+
+    // Собираем блок информации
+    info.append(date, title, description, vector, addressBlock);
+
+    // Кнопка Подробнее
+    const button = document.createElement('button');
+    button.className = 'event-button';
+    button.type = 'button';
+    button.textContent = 'Подробнее';
+
+    // Собираем карточку
+    card.append(image, info, button);
+
+    // Добавляем карточку в список
+    const mainEventList = document.querySelector('#mainEventList');
+
+    if (mainEventList) {
+        mainEventList.append(card);
+    }
+}
+
+// ЗАГРУЗКА МЕРОПРИЯТИЙ НА ГЛАВНУЮ СТРАНИЦУ
+
+async function loadMainEvents() {
+
+    const mainEventList = document.querySelector('#mainEventList');
+
+    if (!mainEventList) return;
+
+    try {
+        const response = await fetch('http://localhost:8080/api/events');
+
+        if (!response.ok) {
+            throw new Error('Не удалось загрузить мероприятия');
+        }
+
+        const events = await response.json();
+
+        mainEventList.innerHTML = '';
+
+        // Сначала показываем последние добавленные мероприятия
+        events.reverse().forEach(event => {
+            addMainEventCard(event);
+        });
+
+    } catch (error) {
+        console.error('Ошибка загрузки мероприятий на главной:', error);
+    }
+}
+
+loadMainEvents();
 // ЗАГРУЗКА МЕРОПРИЯТИЙ ИЗ БАЗЫ ДАННЫХ
 
 async function loadEvents() {
@@ -480,3 +636,33 @@ async function loadEvents() {
 }
 
 loadEvents();
+
+// Получаем поля формы
+const titleInput = document.querySelector('#title');
+const descriptionInput = document.querySelector('#description');
+const locationInput = document.querySelector('#location');
+
+// Получаем элементы предпросмотра
+const previewTitle = document.querySelector('#previewTitle');
+const previewDescription = document.querySelector('#previewDescription');
+const previewLocation = document.querySelector('#previewLocation');
+
+if (titleInput && previewTitle) {
+    titleInput.addEventListener('input', function() {
+        previewTitle.textContent = titleInput.value || 'Название мероприятия';
+    });
+}
+
+if (descriptionInput && previewDescription) {
+    descriptionInput.addEventListener('input', function() {
+        previewDescription.textContent =
+            descriptionInput.value || 'Описание мероприятия';
+    });
+}
+
+if (locationInput && previewLocation) {
+    locationInput.addEventListener('input', function() {
+        previewLocation.textContent =
+            locationInput.value || 'Адрес мероприятия';
+    });
+}

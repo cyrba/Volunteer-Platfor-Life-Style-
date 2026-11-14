@@ -447,24 +447,34 @@ header.scrolled .header-vector {
     width: 100%;
     margin: 42px auto 0 auto;
 }
+
 /*сама карточка*/
 .event-card2 {
-  display: flex;
-  flex-direction: column; 
-  background: #FFFFFF;
-  box-shadow: 0px 0px 3.17px rgba(0, 0, 0, 0.25);
-  border-radius: 12px;
-  overflow: hidden;
-  width: 100%;
-  height: 390px;
-  box-sizing: border-box;
-  overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    background: #FFFFFF;
+    box-shadow: 0px 0px 3.17px rgba(0, 0, 0, 0.25);
+    border-radius: 12px;
+    overflow: hidden;
+    width: 290px;
+    height: 390px;
+    min-width: 290px;
+    max-width: 290px;
+    min-height: 390px;
+    max-height: 390px;
+    box-sizing: border-box;
+    flex-shrink: 0;
 }
+
 /*регулировка фото*/
 .card-image-wrap {
+    position: relative;
     width: 100%;
-    height: auto;
-    overflow: visible;
+    height: 190px;
+    min-height: 190px;
+    max-height: 190px;
+    flex-shrink: 0;
+    overflow: hidden;
 }
 
 .png2 {
@@ -475,12 +485,35 @@ header.scrolled .header-vector {
     display: block;
 }
 
+.card-edit-btn {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    width: 36px;
+    height: 36px;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+}
+
+.card-edit-btn img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
 .card-date2 {
     display: block;
+    min-height: 16px;
+    margin: -3px 0 6px 7px;
     font-size: 13px;
     font-weight: 400;
     color: #000000;
-    margin: -3px 0 6px 7px;
+    font-family: 'ALS Sirius', sans-serif;
 }
 
 .card-content {
@@ -488,7 +521,10 @@ header.scrolled .header-vector {
     display: flex;
     flex-direction: column;
     flex-grow: 1;
+    min-height: 0;
     position: relative;
+    overflow: hidden;
+    box-sizing: border-box;
 }
 
 .card-separator {
@@ -511,6 +547,18 @@ header.scrolled .header-vector {
   text-align: center;
 }
 
+#previewTitle,
+#viewPreviewTitle {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 1;
+    overflow: hidden;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: normal;
+    line-height: 1.2;
+}
+
 /* описание */
 .card-text {
     font-size: 13px;
@@ -530,6 +578,18 @@ header.scrolled .header-vector {
     flex-shrink: 0;
 }
 
+#previewDescription,
+#viewPreviewDescription{
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: normal;
+    line-height: 1.4;
+}
+
 /* адрес */
 .card-geo {
     display: flex;
@@ -542,6 +602,22 @@ header.scrolled .header-vector {
     bottom: 70px;
     margin: 0;
     
+}
+
+#previewLocation,
+#viewPreviewLocation{
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 1;
+    overflow: hidden;
+
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: normal;
+    line-height: 1.4;
+
+    padding-right: 18px;
+    box-sizing: border-box;
 }
 
 .geo-icon {

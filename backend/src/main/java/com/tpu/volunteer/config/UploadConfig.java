@@ -1,4 +1,3 @@
-
 package com.tpu.volunteer.config;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -9,13 +8,13 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 
-@Configuration
+@id117141452 (@Configuration)
 public class UploadConfig implements WebMvcConfigurer {
 
-    @Value("${app.upload.dir}")
+    "${app.upload.dir}"
     private String uploadDirectory;
 
-    @Override
+    @id86240433 (@Override)
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
 
         Path uploadPath = Paths.get(uploadDirectory)
@@ -25,4 +24,3 @@ public class UploadConfig implements WebMvcConfigurer {
         registry.addResourceHandler("/uploads/events/**")
                 .addResourceLocations(uploadPath.toUri().toString());
     }
-}
