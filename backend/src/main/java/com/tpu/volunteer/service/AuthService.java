@@ -1,34 +1,40 @@
 package com.tpu.volunteer.service;
 
-import com.tpu.volunteer.DTO.LoginRequest;
-import com.tpu.volunteer.DTO.LoginResponse;
-import com.tpu.volunteer.DTO.RegisterRequest;
-import com.tpu.volunteer.DTO.ResponseAlarm;
+import com.tpu.volunteer.DTO.*;
 import com.tpu.volunteer.config.SecurityConfig;
 import com.tpu.volunteer.entity.User;
 import com.tpu.volunteer.exception.EmailAlreadyExistsException;
+import com.tpu.volunteer.repository.EventParticipantRepository;
 import com.tpu.volunteer.repository.UserRepository;
 import com.tpu.volunteer.security.JwtService;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
 
 @Service
 public class AuthService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
+    private final EventParticipantRepository eventParticipantRepository;
 
-    public AuthService(UserRepository userRepository, SecurityConfig securityConfig, PasswordEncoder passwordEncoder, JwtService jwtService) {
+    public AuthService(UserRepository userRepository, SecurityConfig securityConfig, PasswordEncoder passwordEncoder, JwtService jwtService, EventParticipantRepository eventParticipantRepository) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
+        this.eventParticipantRepository = eventParticipantRepository;
     }
-    public ResponseEntity<ResponseAlarm> registerUser(RegisterRequest request){
+
+    public ResponseEntity<ResponseAlarm> registerUser(RegisterRequest request) {
         //Метод регистрации пользователя и внесение его в базу
         if (userRepository.existsByEmail(request.getEmail())) //Не может быть одинаковых Email
-    {
-        throw new EmailAlreadyExistsException("Email уже зарегистрирован");
+        {
+            throw new EmailAlreadyExistsException("Email уже зарегистрирован");
         }
         String hashPassword = passwordEncoder.encode(request.getPassword());//Хэширование пароля
         User user = new User(
@@ -46,16 +52,44 @@ public class AuthService {
 
 
     }
-    public LoginResponse loginUser(LoginRequest request){
+
+    public LoginResponse loginUser(LoginRequest request) {
         //Метод входа пользователя
-       User user = userRepository.findByEmail(request.getEmail()).
-               orElseThrow(()  -> new RuntimeException("Неверный Email или пароль"));
-       if (!passwordEncoder.matches(request.getPassword(), user.getPasswordHash())){
-           throw new RuntimeException("Неверный Email или пароль");
-           //Проверка пароля через .matches
-       }
-       String token = jwtService.generateToken(user);
-       //Генерируем Jwt по информации из базы данных
+        User user = userRepository.findByEmail(request.getEmail()).
+                orElseThrow(() -> new RuntimeException("Неверный Email или пароль"));
+        if (!passwordEncoder.matches(request.getPassword(), user.getPasswordHash())) {
+            throw new RuntimeException("Неверный Email или пароль");
+            //Проверка пароля через .matches
+        }
+        String token = jwtService.generateToken(user);
+        //Генерируем Jwt по информации из базы данных
         return new LoginResponse(token);
+    }
+
+    private User getCurrentUser() {
+        Authentication authentication =
+                SecurityContextHolder.getContext().getAuthentication();
+
+        String email = authentication.getName();
+
+        return userRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("Пользователь не найден"));
+    }
+    @Transactional(readOnly = true)
+    public ProfileResponse getProfile() {
+        User user = getCurrentUser();
+        return new ProfileResponse(user, getMyEvents(user.getId()));
+    }
+    @Transactional
+    public ProfileResponse updateProfile(UpdateProfileRequest request) {
+        User user = getCurrentUser();
+        user.updateProfile(request);
+        return new ProfileResponse(user, getMyEvents(user.getId()));
+    }
+    private List<ProfileEventResponse> getMyEvents(Long userId) {
+        return eventParticipantRepository.findAllByUserId(userId)
+                .stream()
+                .map(participant -> new ProfileEventResponse(participant.getEvent()))
+                .toList();
     }
 }

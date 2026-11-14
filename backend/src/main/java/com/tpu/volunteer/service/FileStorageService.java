@@ -56,4 +56,24 @@ public class FileStorageService {
             throw new RuntimeException("Неудалось загрузить файл", e);
         }
     }
+    public void deleteImage(String photoPath) {
+        if (photoPath == null || photoPath.isBlank()) {
+            return;
+        }
+
+        try {
+            String fileName = Paths.get(photoPath).getFileName().toString();
+
+            Path filePath = uploadDirectory.resolve(fileName).normalize();
+
+            if (!filePath.startsWith(uploadDirectory)) {
+                throw new IllegalArgumentException("Недопустимый путь");
+            }
+
+            Files.deleteIfExists(filePath);
+
+        } catch (IOException e) {
+            throw new RuntimeException("Не удалось удалить фотографию", e);
+        }
+    }
 }

@@ -12,6 +12,6 @@ public class CreateEventRequest {
     private String description;
     private LocalDateTime dateTime;
     private Integer maxParticipants;
-    private Integer points;
     private String location;
+    private Double durationHours;
 }
