@@ -1,6 +1,7 @@
 package com.tpu.volunteer.repository;
 
 import com.tpu.volunteer.entity.EventParticipant;
+import com.tpu.volunteer.entity.User;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
@@ -15,7 +16,7 @@ public interface EventParticipantRepository extends JpaRepository<EventParticipa
     Optional<EventParticipant> findByEventIdAndUserId(Long eventId, Long userId);
 
     List<EventParticipant> findAllByUserId(Long userId);
-
+    List<EventParticipant> findAllByEventId(Long eventId);
     void deleteByEventIdAndUserId(Long eventId, Long userId);
     void deleteAllByEventId(Long eventId);
 

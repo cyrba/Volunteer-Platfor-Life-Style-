@@ -4,7 +4,10 @@ import com.tpu.volunteer.DTO.*;
 import com.tpu.volunteer.repository.UserRepository;
 import com.tpu.volunteer.service.AuthService;
 import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -31,7 +34,12 @@ public class AuthController {
     public ProfileResponse getProfile() {
         return authService.getProfile();
     }
-    @PatchMapping("/me")
-    public ProfileResponse updateProfile(@Valid @RequestBody UpdateProfileRequest request){return authService.updateProfile(request);}
+    @PatchMapping(value = "/me", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @ResponseStatus(HttpStatus.OK)
+    public ProfileResponse updateProfile(
+            @ModelAttribute UpdateProfileRequest request,
+            @RequestParam(value = "photo", required = false) MultipartFile photo) {
+        return authService.updateProfile(request, photo);
+    }
 
 }
