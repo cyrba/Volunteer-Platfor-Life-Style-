@@ -315,7 +315,7 @@ function openEventView(data) {
 
     // Загружаем фотографию
     viewPhoto.src = data.photoPath
-        ? `http://localhost:8080/${data.photoPath}`
+        ? `http://5.145.176.206/${data.photoPath}`
         : 'images/img_0.svg';
 
     // Открываем окно
@@ -352,7 +352,7 @@ function openEventEdit(data, card) {
 
     // Показываем текущую фотографию
     previewPhoto.src = data.photoPath
-        ? `http://localhost:8080/${data.photoPath}`
+        ? `http://5.145.176.206/${data.photoPath}`
         : 'images/img_0.svg';
 
     // Обновляем предпросмотр
@@ -406,7 +406,7 @@ if (deleteEventBtn) {
 
         try {
             const response = await fetch(
-                `http://localhost:8080/api/events/${editingEventId}`,
+                `http://5.145.176.206/api/events/${editingEventId}`,
                 {
                     method: 'DELETE'
                 }
@@ -480,8 +480,8 @@ if (eventForm) {
 
         try {
             const url = isEditing
-                ? `http://localhost:8080/api/events/${editingEventId}`
-                : 'http://localhost:8080/api/events';
+                ? `http://5.145.176.206/api/events/${editingEventId}`
+                : 'http://5.145.176.206/api/events';
 
             const response = await fetch(url, {
                 method: isEditing ? 'PATCH' : 'POST',
@@ -629,7 +629,7 @@ function addEventCard(data) {
     const image = document.createElement('img');
     image.className = 'png2';
     image.src = data.photoPath
-        ? `http://localhost:8080/${data.photoPath}`
+        ? `http://5.145.176.206/${data.photoPath}`
         : 'images/img_0.svg';
     image.alt = data.title;
 
@@ -750,7 +750,7 @@ function addMainEventCard(data) {
     const image = document.createElement('img');
     image.className = 'png1';
     image.src = data.photoPath
-        ? `http://localhost:8080/${data.photoPath}`
+        ? `http://5.145.176.206/${data.photoPath}`
         : 'images/img_0.svg';
     image.alt = data.title || 'Мероприятие';
 
@@ -835,7 +835,7 @@ async function loadMainEvents() {
     if (!mainEventList) return;
 
     try {
-        const response = await fetch('http://localhost:8080/api/events');
+        const response = await fetch('http://5.145.176.206/api/events');
 
         if (!response.ok) {
             throw new Error('Не удалось загрузить мероприятия');
@@ -862,7 +862,7 @@ async function loadEvents() {
     if (!eventsGrid) return;
 
     try {
-        const response = await fetch('http://localhost:8080/api/events');
+        const response = await fetch('http://5.145.176.206/api/events');
 
         if (!response.ok) {
             throw new Error('Не удалось загрузить мероприятия');
