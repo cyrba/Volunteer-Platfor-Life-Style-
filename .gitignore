@@ -1,6 +1,8 @@
 .idea/
 *.iml
-
+.env
+uploads/
+target/
 target/
 .classpath
 .project
