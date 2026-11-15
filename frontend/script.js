@@ -40,6 +40,7 @@ if (eventList && eventWrapper) {
 //ПОИСК И ПАГИНАЦИЯ МЕРОПРИЯТИЙ
 
 const eventsGrid = document.querySelector('.events-grid');
+const mainEventList = document.querySelector('#mainEventList');
 
 if (eventsGrid) {
 
@@ -358,14 +359,33 @@ if (eventForm) {
     eventForm.addEventListener('submit', async function (event) {
         event.preventDefault();
 
+        const isEditing = editingEventId !== null;
+        const photoInput = document.querySelector('#photo');
+
+        // Проверяем, добавлена ли фотография при создании
+        if (!isEditing && photoInput.files.length === 0) {
+            alert('Пожалуйста, добавьте фотографию мероприятия!');
+            photoInput.focus();
+            return;
+        }
+
+        // Проверяем формат фотографии
+        if (photoInput.files.length > 0) {
+            const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+
+            if (!allowedTypes.includes(photoInput.files[0].type)) {
+                alert('Можно загрузить только JPG, PNG или WEBP.');
+                photoInput.value = '';
+                return;
+            }
+        }
+
         const date = document.querySelector('#date').value;
         const time = document.querySelector('#time').value;
 
         document.querySelector('#dateTime').value = `${date}T${time}`;
 
         const formData = new FormData(eventForm);
-
-        const isEditing = editingEventId !== null;
 
         try {
             const url = isEditing
@@ -398,17 +418,14 @@ if (eventForm) {
                 alert('Мероприятие успешно создано!');
             }
 
-            // Закрываем окно
             modal.classList.remove('active');
             modalWindow.classList.remove('active');
 
-            // Сбрасываем форму
             eventForm.reset();
 
             previewPhoto.src = 'images/img_0.svg';
             previewDate.textContent = 'дд.мм.гггг';
 
-            // Возвращаем режим создания
             editingEventId = null;
             editingCard = null;
 
@@ -507,6 +524,7 @@ function truncateDescription(element, text, maxLines = 2) {
         element.textContent = best;
     });
 }
+
 function addEventCard(data) {
     // Создаём карточку
     const card = document.createElement('div');
@@ -600,13 +618,14 @@ if (createButton && modal && modalWindow) {
     // Собираем карточку
     card.append(imageWrap, content);
 
-    truncateDescription(description, data.description || '', 2);
 
     if (editingCard && editingEventId == data.id) {
         editingCard.replaceWith(card);
         editingCard = card;
-    } else {
+    } else if (eventsGrid) {
         eventsGrid.prepend(card);
+    } else if (mainEventList) {
+        mainEventList.append(card);
     }
 
     return card;
@@ -708,8 +727,8 @@ async function loadMainEvents() {
         mainEventList.innerHTML = '';
 
         // Сначала показываем последние добавленные мероприятия
-        events.reverse().forEach(event => {
-            addMainEventCard(event);
+        events.forEach(event => {
+            addEventCard(event);
         });
 
     } catch (error) {
