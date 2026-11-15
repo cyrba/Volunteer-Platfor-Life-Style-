@@ -226,6 +226,13 @@ const createButton = document.querySelector('.create-event-btn');
 const modal = document.querySelector('.event-modal-overlay');
 const modalWindow = document.querySelector('.event-modal');
 
+let editingEventId = null;
+let editingCard = null;
+
+const modalTitle = document.querySelector('#modalTitle');
+const modalSubmitText = document.querySelector('#modalSubmitText');
+const modalSubmitIcon = document.querySelector('#modalSubmitIcon');
+
 // Элементы окна просмотра мероприятия
 const viewEventModal = document.querySelector('#viewEventModal');
 const viewEventWindow = viewEventModal?.querySelector('.event-modal');
@@ -243,33 +250,102 @@ function openEventView(data) {
 
     if (!viewEventModal || !viewEventWindow) return;
 
+    // Заполняем поля слева
     viewTitle.value = data.title || '';
     viewDescription.value = data.description || '';
     viewLocation.value = data.location || '';
     viewMaxParticipants.value = data.maxParticipants || '';
 
+    // Заполняем дату и время
     if (data.dateTime) {
         const [date, time] = data.dateTime.split('T');
 
         viewDate.value = date || '';
         viewTime.value = time ? time.slice(0, 5) : '';
-    }
-    document.querySelector('#viewPreviewDate').textContent =
-    data.dateTime
-        ? data.dateTime.split('T')[0].split('-').reverse().join('.')
-        : 'Дата не указана';
 
+        document.querySelector('#viewPreviewDate').textContent =
+            date ? date.split('-').reverse().join('.') : '';
+    }
+
+    // Заполняем карточку предпросмотра
+    document.querySelector('#viewPreviewTitle').textContent =
+        data.title || 'Название мероприятия';
+
+    document.querySelector('#viewPreviewDescription').textContent =
+        data.description || 'Здесь будет описание мероприятия.';
+
+    document.querySelector('#viewPreviewLocation').textContent =
+        data.location || 'Адрес проведения';
+
+    // Загружаем фотографию
     viewPhoto.src = data.photoPath
         ? `http://localhost:8080/${data.photoPath}`
         : 'images/img_0.svg';
 
+    // Открываем окно
     viewEventModal.classList.add('active');
     viewEventWindow.classList.add('active');
+}
+
+// ОТКРЫТИЕ ОКНА РЕДАКТИРОВАНИЯ
+function openEventEdit(data, card) {
+
+    editingEventId = data.id;
+    editingCard = card;
+
+    // Меняем заголовок и кнопку
+    modalTitle.textContent = 'Редактировать мероприятие';
+    modalSubmitText.textContent = 'Сохранить изменения';
+    modalSubmitIcon.style.display = 'none';
+
+    // Заполняем поля
+    document.querySelector('#eventId').value = data.id;
+    document.querySelector('#title').value = data.title || '';
+    document.querySelector('#description').value = data.description || '';
+    document.querySelector('#maxParticipants').value = data.maxParticipants || '';
+    document.querySelector('#location').value = data.location || '';
+
+    // Заполняем дату и время
+    if (data.dateTime) {
+        const [date, time] = data.dateTime.split('T');
+
+        document.querySelector('#date').value = date || '';
+        document.querySelector('#time').value = time ? time.slice(0, 5) : '';
+    }
+
+    // Показываем текущую фотографию
+    previewPhoto.src = data.photoPath
+        ? `http://localhost:8080/${data.photoPath}`
+        : 'images/img_0.svg';
+
+    // Обновляем предпросмотр
+    updatePreviewDate();
+
+    previewTitle.textContent = data.title || 'Название мероприятия';
+    previewDescription.textContent = data.description || 'Описание мероприятия';
+    previewLocation.textContent = data.location || 'Адрес проведения';
+
+    // Открываем окно
+    modal.classList.add('active');
+    modalWindow.classList.add('active');
 }
 
 //Открытие модального окна (формы создвния мероприятий)
 if (createButton && modal && modalWindow) {
     createButton.addEventListener('click', function () {
+
+        editingEventId = null;
+        editingCard = null;
+
+        eventForm.reset();
+
+        previewPhoto.src = 'images/img_0.svg';
+        previewDate.textContent = 'дд.мм.гггг';
+
+        modalTitle.textContent = 'Добавить мероприятие';
+        modalSubmitText.textContent = 'Создать мероприятие';
+        modalSubmitIcon.style.display = '';
+
         modal.classList.add('active');
         modalWindow.classList.add('active');
     });
@@ -281,54 +357,68 @@ const eventForm = document.querySelector('#eventForm');
 if (eventForm) {
     eventForm.addEventListener('submit', async function (event) {
         event.preventDefault();
-        //Получаем значения из полей даты и времени
+
         const date = document.querySelector('#date').value;
         const time = document.querySelector('#time').value;
 
         document.querySelector('#dateTime').value = `${date}T${time}`;
-        //сбор данных формы
+
         const formData = new FormData(eventForm);
 
+        const isEditing = editingEventId !== null;
+
         try {
-            //Отправка данных на сервер
-            console.log('Данные формы:');
-            for (const [key, value] of formData.entries()) {
-                console.log(key, value);
-            }
-            const response = await fetch('http://localhost:8080/api/events', {
-                method: 'POST',
+            const url = isEditing
+                ? `http://localhost:8080/api/events/${editingEventId}`
+                : 'http://localhost:8080/api/events';
+
+            const response = await fetch(url, {
+                method: isEditing ? 'PATCH' : 'POST',
                 body: formData
             });
-            //Проверка ответа сервера
+
             if (!response.ok) {
                 const errorText = await response.text();
-                console.log('Ответ сервера:', response.status, errorText);
                 throw new Error(errorText);
             }
-            //Преобразуем JSON-ответ сервера в JavaScript-объект
-            const data = await response.json();
-            //Добавление новой карточки
-            console.log('Мероприятие создано:', data);
 
-            addEventCard(data);
-            console.log('Дата из базы:', data.dateTime);
+            const data = await response.json();
+
+            if (isEditing) {
+                const updatedCard = addEventCard(data);
+
+                if (editingCard) {
+                    editingCard.replaceWith(updatedCard);
+                    editingCard = updatedCard;
+                }
+
+                alert('Изменения успешно сохранены!');
+            } else {
+                addEventCard(data);
+                alert('Мероприятие успешно создано!');
+            }
+
+            // Закрываем окно
             modal.classList.remove('active');
             modalWindow.classList.remove('active');
 
+            // Сбрасываем форму
             eventForm.reset();
-            if (previewPhoto) {
-                previewPhoto.src = 'images/img_0.svg';
-            }
 
-            if (previewDate) {
-                previewDate.textContent = 'дд.мм.гггг';
-            }
+            previewPhoto.src = 'images/img_0.svg';
+            previewDate.textContent = 'дд.мм.гггг';
 
-            alert('Мероприятие успешно создано!');
+            // Возвращаем режим создания
+            editingEventId = null;
+            editingCard = null;
+
+            modalTitle.textContent = 'Добавить мероприятие';
+            modalSubmitText.textContent = 'Создать мероприятие';
+            modalSubmitIcon.style.display = '';
 
         } catch (error) {
             console.error('Ошибка:', error);
-            alert('Не удалось создать мероприятие. Проверь консоль.');
+            alert('Не удалось сохранить мероприятие. Проверь консоль.');
         }
     });
 }
@@ -421,6 +511,7 @@ function addEventCard(data) {
     // Создаём карточку
     const card = document.createElement('div');
     card.className = 'event-card2';
+    card.dataset.eventId = data.id;
 
     // Блок фотографии
     const imageWrap = document.createElement('div');
@@ -436,16 +527,24 @@ function addEventCard(data) {
     imageWrap.append(image);
 
     // Кнопка редактирования
+    // Кнопка редактирования только на административной странице
+if (createButton && modal && modalWindow) {
     const editButton = document.createElement('button');
     editButton.className = 'card-edit-btn';
     editButton.type = 'button';
 
     const editIcon = document.createElement('img');
-    editIcon.src = 'images/pencil.svg'; // путь к твоему карандашику
+    editIcon.src = 'images/pencil.svg';
     editIcon.alt = 'Редактировать';
 
     editButton.append(editIcon);
     imageWrap.append(editButton);
+
+    editButton.addEventListener('click', function () {
+        console.log('Нажат карандаш!', data);
+        openEventEdit(data, card);
+    });
+}
 
     // Блок содержимого
     const content = document.createElement('div');
@@ -501,8 +600,16 @@ function addEventCard(data) {
     // Собираем карточку
     card.append(imageWrap, content);
 
-    eventsGrid.prepend(card);
     truncateDescription(description, data.description || '', 2);
+
+    if (editingCard && editingEventId == data.id) {
+        editingCard.replaceWith(card);
+        editingCard = card;
+    } else {
+        eventsGrid.prepend(card);
+    }
+
+    return card;
 }
 
 // СОЗДАНИЕ КАРТОЧКИ ДЛЯ ГЛАВНОЙ СТРАНИЦЫ
@@ -530,9 +637,8 @@ function addMainEventCard(data) {
 
     if (data.dateTime) {
         const dateParts = data.dateTime.split('T')[0].split('-');
-        date.textContent = `${dateParts[2]}.${dateParts[1]}`;
+        date.textContent = `${dateParts[2]}.${dateParts[1]}.${dateParts[0]}`;
     }
-
     // Название
     const title = document.createElement('h3');
     title.textContent = data.title || '';
@@ -569,9 +675,11 @@ function addMainEventCard(data) {
     button.type = 'button';
     button.textContent = 'Подробнее';
 
-    // Собираем карточку
-    card.append(image, info, button);
+    // Добавляем кнопку внутрь блока информации
+    info.append(button);
 
+    // Собираем карточку
+    card.append(image, info);
     // Добавляем карточку в список
     const mainEventList = document.querySelector('#mainEventList');
 

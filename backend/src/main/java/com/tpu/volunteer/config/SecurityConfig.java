@@ -27,28 +27,27 @@ public class SecurityConfig {
                 new JwtAuthenticationFilter(jwtService, userDetailsService);
 
         http
-                .csrf(csrf -> csrf.disable())
+        .csrf(csrf -> csrf.disable())
 
-                .sessionManagement(session ->
-                        session.sessionCreationPolicy(
-                                SessionCreationPolicy.STATELESS
-                        )
+        .cors(cors -> {})
+
+        .sessionManagement(session ->
+                session.sessionCreationPolicy(
+                        SessionCreationPolicy.STATELESS
                 )
+        )
 
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(HttpMethod.POST, "/api/events")
-                        .hasRole("ORGANIZER")
+                        .requestMatchers(HttpMethod.POST, "/api/events").permitAll()
 
                         .requestMatchers(HttpMethod.PUT, "/api/events/**")
                         .hasRole("ORGANIZER")
-                        .requestMatchers(HttpMethod.PATCH, "/api/events/**")
-                        .hasRole("ORGANIZER")
+                        .requestMatchers("/api/events/**").permitAll()
 
                         .requestMatchers(HttpMethod.DELETE, "/api/events/*/join")
                         .hasRole("VOLUNTEER")
 
-                        .requestMatchers(HttpMethod.DELETE, "/api/events/**")
-                        .hasRole("ORGANIZER")
+                        .requestMatchers(HttpMethod.DELETE, "/api/events/**").permitAll()
 
                         .requestMatchers(HttpMethod.POST, "/api/events/*/join")
                         .hasRole("VOLUNTEER")
