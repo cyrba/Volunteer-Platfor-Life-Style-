@@ -25,7 +25,36 @@ body {
 :root {
     --header-scale: min(1, calc(100vw / 1440));
 }
-/*#region шапка*/
+
+/*#region корочи это все для норм масштабирования, не трогать*/
+@media (max-width: 900px) {
+
+    /*Если ширина экрана устройства становится 900 пикселей или меньше применяютмя следующие параметры:*/
+    nav {
+        display: none;
+        /*Меню навигации полностью скрывается*/
+    }
+
+    .header-inner {
+        width: 100%;
+        /*Контейнер шапки растягивается на всю ширину экрана*/
+        transform: none;
+    }
+
+    .logo-group {
+        flex-shrink: 1;
+        /*Блоку с логотипом разрешается сжиматься*/
+    }
+
+    .header-buttons {
+        margin-left: 40px;
+        /*Получают фиксированный отступ слева в 40px*/
+        flex-shrink: 0;
+    }
+}
+/*#endregion*/
+
+/*#region ШАПКА*/
 .header-vector {
     position: absolute; /*позволяет самостоятельно задавать положение элемента*/
     top: 30px; /*размещает линию на 30 пикселей ниже верхнего края шапки*/
@@ -120,7 +149,26 @@ header h1 {
     white-space: nowrap;
 }
 /*#endregion*/
-/*#region главная страница*/
+
+/*#region анимация прокручивания шапки*/
+header {
+    transition: padding 0.5s ease;
+}
+.header-inner {
+    transition: padding-top 0.5s ease-in-out;
+}
+header.scrolled .header-inner {
+    padding-top: 0;
+}
+.header-vector {
+    transition: top 0.5s ease-in-out;
+}
+header.scrolled .header-vector {
+    top: 0;
+}
+/*#endregion*/
+
+/*#region ГЛАВНАЯ СТРАНИЦА*/
 .main-content1{
     display: flex;
 }
@@ -149,7 +197,7 @@ header h1 {
 }
 .main-button {
     display: inline-block;
-    padding: 12px 36px;
+    padding: 15px 60px;
     border-radius: 0.85px;
     text-decoration: none;
     background-color: #FF7729;
@@ -166,23 +214,29 @@ header h1 {
     white-space: nowrap;
 }
 /*#endregion*/
-/*#region страница мероприятий*/
+
+/*#region МЕРОПРИЯТИЯ*/
+.event-title1 {
+    display: flex;
+    align-items: center;
+    margin: 93px 28px 45px 66px;
+}
+
 .event-title2 {
     color: #000000;
-    margin: 63px 28px 55px 66px;
+    margin: 0;
     font-size: 53px;
     white-space: nowrap;
     line-height: 1.2;
 }
-.event-title1 {
-    display: flex;
-    align-items: center;
-}
+
 .arrow {
-    width: 60px;
+    width: 65px;
     height: auto;
-    transform: translateY(8px);
+    margin-left: 20px;
+    display: block;
 }
+
 .event-list {
     display: flex;
     gap: 18px;
@@ -196,32 +250,8 @@ header h1 {
 .event-list::-webkit-scrollbar {
     display: none;
 }
-/*#region отдельная страница мероприятий*/
-.all-events{
-    margin-top: 143px;
-}
-.events-title{
-    font-size: 60px;
-    margin: 11px 50px 0px;
-    padding: 0;
-}
-.main-events-return {
-    display: flex;
-    align-items: center;
-    margin: 0 50px;
-    padding-top: 52px;
-}
-.main-return{
-    text-decoration: none;
-    color: black;
-    white-space: nowrap;
-    margin: 0 10px 0 0;
-}
-.events-return{
-    margin: 0 0 0 10px;
-    padding: 0;
-}
 /*#endregion*/
+
 /*#region карточка мероприятия*/
 .event-card {
     display: flex;
@@ -349,7 +379,13 @@ header h1 {
     cursor: pointer;
     flex-shrink: 0;
 }
+
+#mainEventList {
+    gap: 15px;
+    padding: 10px 20px;
+}
 /*#endregion*/
+
 /*#region это для прокрутки мероприятий с затуханием краев*/
 /*градиент затухает только справа*/
 .event-wrapper {
@@ -403,52 +439,237 @@ header h1 {
     );
 }
 /*#endregion*/
-/*#region корочи это все для норм масштабирования, не трогать*/
-@media (max-width: 900px) {
 
-    /*Если ширина экрана устройства становится 900 пикселей или меньше применяютмя следующие параметры:*/
-    nav {
-        display: none;
-        /*Меню навигации полностью скрывается*/
-    }
+/*#region О НАС*/
+.about-us {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
 
-    .header-inner {
-        width: 100%;
-        /*Контейнер шапки растягивается на всю ширину экрана*/
-        transform: none;
-    }
+    position: relative;
+    width: 100%;
+    box-sizing: border-box;
 
-    .logo-group {
-        flex-shrink: 1;
-        /*Блоку с логотипом разрешается сжиматься*/
-    }
+    min-height: 627px;
+    padding: 30px 70px 60px 0;
+}
 
-    .header-buttons {
-        margin-left: 40px;
-        /*Получают фиксированный отступ слева в 40px*/
-        flex-shrink: 0;
-    }
+.about-us-column {
+    width: 727px;
+    flex-shrink: 0;
+    margin-left: 66px;
+    transform: translateY(-35px);
+}
+
+.about-title{
+    color: #000000;
+    font-size: 53px;
+    white-space: nowrap;
+    line-height: 1.2;
+}
+
+.about-text1{
+    color: #000000;
+    font-size: 32px;
+    margin-top: 40px;
+    white-space: nowrap;
+    font-size: 35px;
+}
+
+.about-text2{
+    margin-top: 35px;
+    font-size: 27px;
+}
+
+.about-button{
+    display: inline-block;
+    padding: 15px 60px;
+    border-radius: 0.85px;
+    text-decoration: none;
+    background-color: #FF7729;
+    font-size: 21px;
+    font-weight: bold;
+    color: #FFFFFF;
+    margin-top: 50px;
+    white-space: nowrap;
+}
+
+.about-img {
+    position: static;
+    display: block;
+    width: 507px;
+    height: 507px;
+    flex-shrink: 0;
+    object-fit: cover;
+    border-radius: 20px;  
 }
 /*#endregion*/
-/*#region анимация прокручивания шапки*/
-header {
-    transition: padding 0.5s ease;
+
+/*#region ПРЕИМУЩЕСТВА*/
+.advantages {
+    position: relative;
+    width: 100%;
+    box-sizing: border-box;
+    min-height: 535px;
+    padding: 45px 4.2% 40px;
 }
-.header-inner {
-    transition: padding-top 0.5s ease-in-out;
+
+.advantages-title {
+    color: #000;
+    font-size: 53px;
+    font-weight: 700;
+    margin: 0 0 40px;
+    line-height: 1.2;
 }
-header.scrolled .header-inner {
-    padding-top: 0;
+
+.advantages-text1 {
+    color: #000;
+    font-size: 30px;
+    font-weight: 700;
+
+    margin: 0 0 40px;
+    line-height: 1.2;
 }
-.header-vector {
-    transition: top 0.5s ease-in-out;
+
+/* Сетка преимуществ */
+.advantages-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    width: 100%;
 }
-header.scrolled .header-vector {
-    top: 0;
+
+/* Строки */
+.advantages-row {
+    display: grid;
+    align-items: center;
+    gap: 3.5%;
+    width: 100%;
+}
+
+/* Индивидуальные пропорции строк */
+.row-1 {
+    grid-template-columns: 28% 1fr;
+}
+
+.row-2 {
+    grid-template-columns: 60% 1fr;
+}
+
+.row-3 {
+    grid-template-columns: 58% 1fr;
+}
+
+.advantage-item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 60px;
+    padding: 8px 15px;
+    gap: 10px;
+    border-radius: 25px;
+    font-size: 23px;
+    color: #000;
+    text-align: center;
+    white-space: nowrap;
+}
+
+/* Точки перед текстом */
+.advantage-item::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    min-width: 8px;
+    border-radius: 50%;
+}
+
+.row-1 .advantage-item:first-child::before,
+.row-2 .advantage-item:last-child::before,
+.row-3 .advantage-item:first-child::before {
+    background: #BE6838;
+}
+
+.row-1 .advantage-item:last-child::before,
+.row-2 .advantage-item:first-child::before,
+.row-3 .advantage-item:last-child::before {
+    background: #D9A670;
+}
+
+.row-1 .advantage-item:first-child,
+.row-2 .advantage-item:last-child,
+.row-3 .advantage-item:first-child {
+    background: #FF9860;
+}
+
+.row-1 .advantage-item:last-child,
+.row-2 .advantage-item:first-child,
+.row-3 .advantage-item:last-child {
+    background: #FFCC96;
+}
+
+.advantages-bottom-title {
+    color: #000;
+    font-size: 30px;
+    font-weight: bold;
+    margin: 40px 0 40px;
+}
+
+.advantages-button {
+    display: inline-block;
+    padding: 15px 60px;
+    border-radius: 0.85px;
+    text-decoration: none;
+    background-color: #FF7729;
+    font-size: 21px;
+    font-weight: bold;
+    color: #FFFFFF;
+    white-space: nowrap;
+    margin-bottom: 35px;
 }
 /*#endregion*/
 
 
+#event,
+#about-us,
+#advantages {
+    scroll-margin-top: 190px;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+#event-title {
+    scroll-margin-top: 250px !important;
+}
+
+/*#region ОТДЕЛЬНАЯ СТРАНИЦА МЕРОПРИЯТИЙ*/
+.all-events{
+    margin-top: 143px;
+}
+.events-title{
+    font-size: 60px;
+    margin: 11px 50px 0px;
+    padding: 0;
+}
+.main-events-return {
+    display: flex;
+    align-items: center;
+    margin: 0 50px;
+    padding-top: 52px;
+}
+.main-return{
+    text-decoration: none;
+    color: black;
+    white-space: nowrap;
+    margin: 0 10px 0 0;
+}
+.events-return{
+    margin: 0 0 0 10px;
+    padding: 0;
+}
 
 /*#region ПОИСК МЕРОПРИЯТИЙ НА СТРАНИЦЕ МЕРОПРИЯТИЙ*/
 .events-search {
@@ -504,6 +725,7 @@ header.scrolled .header-vector {
     margin-left: auto; 
 }
 /*#endregion*/
+
 /*#region КАРТОЧКИИИ АЛО МАША ПОДПИСЫВАААЙ БЛОКИ КОДА*/
 /*сетка для 4 карточек в ряд*/
 .events-grid {
@@ -731,10 +953,8 @@ header.scrolled .header-vector {
     transform: translateX(-50%);
 }
 /*#endregion*/
-/*нижние кнопке*/
-/*круг право*/
 
-
+/*#region КНОПКИ ПЕРЕКЛЮЧЕНИЯ СТРАНИЦ*/
 /* Переключение страниц */
 .pagination {
     position: relative;
@@ -760,7 +980,7 @@ header.scrolled .header-vector {
     z-index: 10;
 }
 
-/*Кнопки переключения страниц*/
+/*Кнопки*/
 .page-arrow {
     box-sizing: border-box;
     width: 55.69px;
@@ -803,8 +1023,10 @@ header.scrolled .header-vector {
         #FFCC96 95.29%
     );
 }
+/*#endregion*/
+/*#endregion*/
 
-/*АДМИНСКАЯ ЧАСТЬ*/
+/*#regionАДМИНСКАЯ ЧАСТЬ*/
 /*Кнопка создания мероприятия */
 .create-event-btn {
     position: absolute;
@@ -872,17 +1094,6 @@ header.scrolled .header-vector {
     margin: 0;
     padding: 0;
     line-height: 1;
-}
-
-/*крестик*/
-.modal-close {
-    position: absolute;
-    top: 10px;
-    right: 10px;
-    border: none;
-    background: none;
-    font-size: 24px;
-    cursor: pointer;
 }
 
 /*все поля для заполнения*/
@@ -979,6 +1190,9 @@ input[type="time"]::-webkit-calendar-picker-indicator {
 .modal-preview {
     padding: 50px 20px 0;
     background: #f5f5f5;
+    position: relative;
+    padding: 50px 20px 0;
+    background: #f5f5f5;
 }
 
 .modal-preview h4 {
@@ -1005,8 +1219,6 @@ input[type="time"]::-webkit-calendar-picker-indicator {
     overflow: hidden;
 }
 
-
-
 .submit-event-btn {
     box-sizing: border-box;
     display: flex;
@@ -1030,4 +1242,52 @@ input[type="time"]::-webkit-calendar-picker-indicator {
 .plus-icon {
     width: 2px;
     height: 2px;
+}
+
+/*крестик*/
+.modal-close {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    border: none;
+    background: none;
+    font-size: 24px;
+    cursor: pointer;
+}
+
+
+/* Кнопка удаления мероприятия */
+.delete-event-btn {
+    display: none;
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+
+    width: 30px;
+    height: 30px;
+    padding: 5px;
+
+    background: transparent;
+    border: none;
+    cursor: pointer;
+}
+
+.delete-event-btn img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+/*#endregion*/
+
+/* Анимация загрузки фотографий */
+.event-card .png1,
+.event-card2 .png2 {
+    opacity: 0;
+    transition: opacity 0.5s ease;
+}
+
+.event-card .png1.loaded,
+.event-card2 .png2.loaded {
+    opacity: 1;
 }

@@ -1,4 +1,5 @@
 //ШАПКА САЙТА
+
 const header = document.querySelector('header');
 
 if (header) {
@@ -7,7 +8,40 @@ if (header) {
     });
 }
 
+// ПЕРЕХОД К РАЗДЕЛАМ С ДРУГОЙ СТРАНИЦЫ
+
+window.addEventListener('load', function () {
+    const hash = window.location.hash;
+
+    if (!hash) return;
+
+    const target = document.querySelector(hash);
+
+    if (target) {
+        setTimeout(() => {
+            target.scrollIntoView({
+                behavior: 'smooth',
+                block: 'start'
+            });
+        }, 300);
+    }
+});
+
+loadMainEvents().then(() => {
+    if (!window.location.hash) return;
+
+    const target = document.querySelector(window.location.hash);
+
+    if (target) {
+        target.scrollIntoView({
+            behavior: 'smooth',
+            block: 'start'
+        });
+    }
+});
+
 //ПРОКРУТКА КАРТОЧЕК НА ГЛАВНОЙ
+
 const eventList = document.querySelector('.event-list');
 const eventWrapper = document.querySelector('.event-wrapper');
 
@@ -226,6 +260,7 @@ if (eventsGrid) {
 const createButton = document.querySelector('.create-event-btn');
 const modal = document.querySelector('.event-modal-overlay');
 const modalWindow = document.querySelector('.event-modal');
+const deleteEventBtn = document.querySelector('#deleteEventBtn');
 
 let editingEventId = null;
 let editingCard = null;
@@ -293,6 +328,7 @@ function openEventEdit(data, card) {
 
     editingEventId = data.id;
     editingCard = card;
+    deleteEventBtn.style.display = 'block';
 
     // Меняем заголовок и кнопку
     modalTitle.textContent = 'Редактировать мероприятие';
@@ -337,6 +373,7 @@ if (createButton && modal && modalWindow) {
 
         editingEventId = null;
         editingCard = null;
+        deleteEventBtn.style.display = 'none';
 
         eventForm.reset();
 
@@ -349,6 +386,60 @@ if (createButton && modal && modalWindow) {
 
         modal.classList.add('active');
         modalWindow.classList.add('active');
+    });
+}
+
+// Удаление мероприятия
+if (deleteEventBtn) {
+    deleteEventBtn.addEventListener('click', async function () {
+
+        if (!editingEventId) {
+            return;
+        }
+
+        // Подтверждение удаления
+        const confirmed = confirm('Вы действительно хотите удалить это мероприятие?');
+
+        if (!confirmed) {
+            return;
+        }
+
+        try {
+            const response = await fetch(
+                `http://localhost:8080/api/events/${editingEventId}`,
+                {
+                    method: 'DELETE'
+                }
+            );
+
+            if (!response.ok) {
+                throw new Error('Не удалось удалить мероприятие');
+            }
+
+            // Удаляем карточку со страницы
+            if (editingCard) {
+                editingCard.remove();
+            }
+
+            // Закрываем модальное окно
+            modal.classList.remove('active');
+            modalWindow.classList.remove('active');
+
+            // Сбрасываем форму
+            eventForm.reset();
+
+            // Сбрасываем режим редактирования
+            editingEventId = null;
+            editingCard = null;
+
+            deleteEventBtn.style.display = 'none';
+
+            alert('Мероприятие успешно удалено!');
+
+        } catch (error) {
+            console.error('Ошибка удаления:', error);
+            alert('Не удалось удалить мероприятие. Проверь консоль.');
+        }
     });
 }
 
@@ -612,11 +703,25 @@ if (createButton && modal && modalWindow) {
         openEventView(data);
     });
 
+    if (createButton && modal && modalWindow) {
+        button.addEventListener('click', function () {
+            openEventEdit(data, card);
+        });
+    }
+
     // Собираем содержимое
     content.append(dateLabel, title, description, separator, geo, button);
 
     // Собираем карточку
     card.append(imageWrap, content);
+
+    image.addEventListener('load', () => {
+        image.classList.add('loaded');
+    }, { once: true });
+
+    if (image.complete && image.naturalWidth > 0) {
+        image.classList.add('loaded');
+    }
 
 
     if (editingCard && editingEventId == data.id) {
@@ -637,6 +742,9 @@ function addMainEventCard(data) {
 
     const card = document.createElement('div');
     card.className = 'event-card';
+
+    card.style.transform = 'scale(1)';
+    card.style.transformOrigin = 'center center';
 
     // Фотография
     const image = document.createElement('img');
@@ -694,11 +802,22 @@ function addMainEventCard(data) {
     button.type = 'button';
     button.textContent = 'Подробнее';
 
+    button.addEventListener('click', function () {
+        openEventView(data);
+    });
+
     // Добавляем кнопку внутрь блока информации
     info.append(button);
 
     // Собираем карточку
     card.append(image, info);
+    image.addEventListener('load', () => {
+        image.classList.add('loaded');
+    }, { once: true });
+
+    if (image.complete && image.naturalWidth > 0) {
+        image.classList.add('loaded');
+    }
     // Добавляем карточку в список
     const mainEventList = document.querySelector('#mainEventList');
 
@@ -728,7 +847,7 @@ async function loadMainEvents() {
 
         // Сначала показываем последние добавленные мероприятия
         events.forEach(event => {
-            addEventCard(event);
+            addMainEventCard(event);
         });
 
     } catch (error) {

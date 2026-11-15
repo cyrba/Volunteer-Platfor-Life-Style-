@@ -6,6 +6,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Сайт волонтера</title>
     <link rel="stylesheet" href="style.css">
+    <script>
+        if (window.location.hash) {
+            history.scrollRestoration = 'manual';
+            window.scrollTo(0, 0);
+        }
+    </script>
 </head>
 
 <body>
@@ -20,13 +26,13 @@
                     <p>ТОМСКИЙ ПОЛИТЕХ</p>
                 </div>
             </div>
-
             <nav>
                 <a href="#">Главная</a>
-                <a href="#">Мероприятия</a>
-                <a href="#">О нас</a>
-                <a href="#">Преимущества</a>
+                <a href="#event">Мероприятия</a>
+                <a href="#about-us">О нас</a>
+                <a href="#advantages">Преимущества</a>
             </nav>
+        
             <div class="header-buttons">
                 <a href="#" class="btn-applications">Мои заявки</a>
                 <a href="#" class="btn-profile">Профиль</a>
@@ -45,20 +51,108 @@
                         Волонтерство — не просто <br>
                         помощь, это <span class="TPU-text">стиль жизни!</span>
                     </p>
-                    <a href="#" class="main-button">Записаться на мероприятие</a>
+                    <a href="events.html" class="main-button">Записаться на мероприятие</a>
                 </div>
                 <img src="images/orange.svg" alt="Апельсин" class="orange">
             </div>
         </div>
         <div class="event">
             <div class="event-title1">
-                <h2 class="event-title2">Мероприятия</h2>
+                <h2 class="event-title2" id="event">Мероприятия</h2>
                 <a href="events.html" class="arrow-link">
                     <img class="arrow" src="images/arrow.svg" alt="Мероприятия">
                 </a>
             </div>
             <div class="event-wrapper">
                 <div class="event-list" id="mainEventList"></div>
+            </div>
+        </div>
+        <div class="about-us">
+            <div class="about-us-column">
+                <h2 class="about-title" id="about-us">О нас</h2>
+                <h2 class="about-text1">ВО <span class="TPU-text">«Стиль Жизни»</span> | ТПУ</h2>
+                <p class="about-text2">Волонтёрство — это твой Стиль Жизни? Тогда тебе <br>
+                    к нам! С нами ты сможешь реализовать себя в <br>
+                    любом направлении: от помощи животным до <br>
+                    организации мероприятий, от экологических акций <br>
+                    до продвижения ЗОЖ и социальных проектов! 🍊</p>
+                <a href="https://vk.ru/votpu" class="about-button" target="_blank" rel="noopener noreferrer">Перейти на страницу волонтеров</a>
+            </div>
+            <img class="about-img" src="images/about.jpg" alt="О нас">
+        </div>
+        <div class="advantages">
+            <h2 class="advantages-title" id="advantages">Преимущества</h2>
+            <h2 class="advantages-text1">Что даёт волонтерство?</h2>
+            <div class="advantages-grid">
+                <div class="advantages-row row-1">
+                    <div class="advantage-item">Баллы ТПУ</div>
+                    <div class="advantage-item">Новые знакомства, друзей-единомышленников</div>
+                </div>
+        
+                <div class="advantages-row row-2">
+                    <div class="advantage-item">Уникальный опыт и полезные навыки</div>
+                    <div class="advantage-item">Крутые бонусы и мерч</div>
+                </div>
+        
+                <div class="advantages-row row-3">
+                    <div class="advantage-item">Возможность менять мир к лучшему</div>
+                    <div class="advantage-item">Повышенную стипендию</div>
+                </div>
+            </div>
+            <h2 class="advantages-bottom-title">Готов сделать первый шаг?</h2>
+            <a href="#" class="advantages-button">Зарегистрироваться</a>
+        </div>
+    </div>
+    <div class="event-modal-overlay" id="viewEventModal">
+        <div class="event-modal">
+            <div class="modal-form">
+                <h2 id="modalTitle">Информация о мероприятии</h2>
+                <form id="viewEventForm">
+                    <label for="viewTitle">Название</label>
+                    <input type="text" id="viewTitle" readonly>
+                    <label for="viewDescription">Описание</label>
+                    <textarea id="viewDescription" readonly></textarea>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="viewDate">Дата</label>
+                            <input type="date" id="viewDate" readonly>
+                        </div>
+                        <div class="form-group">
+                            <label for="viewTime">Время</label>
+                            <input type="time" id="viewTime" readonly>
+                        </div>
+                    </div>
+                    <label for="viewMaxParticipants">Количество участников</label>
+                    <input type="number" id="viewMaxParticipants" readonly>
+                    <label for="viewLocation">Адрес проведения</label>
+                    <input type="text" id="viewLocation" readonly>
+                </form>
+            </div>
+            <div class="modal-preview">
+                <button class="modal-close" type="button">
+                    <img src="images/cross.svg" alt="Крест">
+                </button>
+                <h4>Просмотр</h4>
+                <div class="event-card3">
+                    <div class="card-image-wrap">
+                        <img src="images/img_0.svg" alt="" class="png2" id="viewPhoto">
+                    </div>
+                    <div class="card-content">
+                        <span class="card-date2" id="viewPreviewDate">дд.мм.гггг</span>
+                        <h3 class="card-title" id="viewPreviewTitle">
+                            Название мероприятия
+                        </h3>
+                        <p class="card-text" id="viewPreviewDescription">
+                            Здесь будет описание мероприятия.
+                        </p>
+                        <img src="images/palochka.svg" alt="">
+                        <div class="card-geo">
+                            <img src="images/geolock.svg" alt="" class="geo-icon">
+                            <span id="viewPreviewLocation">Адрес проведения</span>
+                        </div>
+                        <button class="card-btn" type="button">Записаться</button>
+                    </div>
+                </div>
             </div>
         </div>
     </div>

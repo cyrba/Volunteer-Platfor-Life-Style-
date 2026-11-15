@@ -20,12 +20,11 @@
           <p>ТОМСКИЙ ПОЛИТЕХ</p>
         </div>
       </div>
-
       <nav>
-        <a href="#">Главная</a>
-        <a href="#">Мероприятия</a>
-        <a href="#">О нас</a>
-        <a href="#">Преимущества</a>
+        <a href="index.html">Главная</a>
+        <a href="#event-title">Мероприятия</a>
+        <a href="index.html#about-us">О нас</a>
+        <a href="index.html#advantages">Преимущества</a>
       </nav>
       <div class="header-buttons">
         <a href="#" class="btn-applications">Мои заявки</a>
@@ -40,7 +39,7 @@
         <img src="images/palka.svg" alt="Палка">
         <p class="events-return">Мероприятия</p>
       </div>
-      <h1 class="events-title">Мероприятия для волонтеров</h1>
+      <h1 class="events-title" id="event-title">Мероприятия для волонтеров</h1>
       <div class="events-search">
         <input type="text" id="searchInput" placeholder="Поиск мероприятия" autocomplete="off">
         <button type="button" class="search-submit-btn">
@@ -66,9 +65,6 @@
   </div>
   <div class="event-modal-overlay" id="viewEventModal">
     <div class="event-modal">
-      <button class="modal-close" type="button">
-        <img src="images/cross.svg" alt="Крест">
-      </button>
       <div class="modal-form">
         <h2 id="modalTitle">Информация о мероприятии</h2>
         <form id="viewEventForm">
@@ -93,6 +89,9 @@
         </form>
       </div>
       <div class="modal-preview">
+      <button class="modal-close" type="button">
+        <img src="images/cross.svg" alt="Крест">
+      </button>
         <h4>Просмотр</h4>
         <div class="event-card3">
           <div class="card-image-wrap">

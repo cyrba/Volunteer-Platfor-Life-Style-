@@ -22,10 +22,10 @@
       </div>
 
       <nav>
-        <a href="#">Главная</a>
-        <a href="#">Мероприятия</a>
-        <a href="#">О нас</a>
-        <a href="#">Преимущества</a>
+        <a href="index.html">Главная</a>
+        <a href="index.html#event">Мероприятия</a>
+        <a href="index.html#about-us">О нас</a>
+        <a href="index.html#advantages">Преимущества</a>
       </nav>
       <div class="header-buttons">
         <a href="#" class="btn-applications">Мои заявки</a>
@@ -70,9 +70,6 @@
   </div>
   <div class="event-modal-overlay">
     <div class="event-modal">
-      <button class="modal-close">
-        <img src="images/cross.svg" alt="Крест">
-      </button>
       <div class="modal-form">
         <h2 id="modalTitle">Добавить мероприятие</h2>
         <form id="eventForm" enctype="multipart/form-data">
@@ -106,6 +103,9 @@
       </div>
       <div class="modal-preview">
         <h4>Предпросмотр</h4>
+        <button class="modal-close">
+          <img src="images/cross.svg" alt="Крест">
+        </button>
         <div class="event-card3">
           <div class="card-image-wrap">
             <img src="images/img_0.svg" alt="" class="png2" id="previewPhoto">
@@ -127,6 +127,9 @@
         <button type="submit" form="eventForm" class="submit-event-btn" id="modalSubmit">
           <img src="images/plus1.svg" alt="Плюс" id="modalSubmitIcon">
           <span id="modalSubmitText">Создать мероприятие</span>
+        </button>
+        <button type="button" class="delete-event-btn" id="deleteEventBtn">
+          <img src="images/trash-can.svg" alt="Удалить мероприятие">
         </button>
       </div>
     </div>
