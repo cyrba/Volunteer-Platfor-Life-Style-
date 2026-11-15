@@ -32,7 +32,7 @@ public class EventService {
         this.userRepository = userRepository;
     }
     public List<Event> getAllEvents(){
-        return eventRepository.findAllByOrderByDateTimeAsc();
+        return eventRepository.findAllByOrderByDateTimeDesc();
     }
 
     private Event findEventEntityById(Long id) {
