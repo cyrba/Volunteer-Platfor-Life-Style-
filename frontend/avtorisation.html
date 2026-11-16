@@ -7,18 +7,43 @@
     <title>Document</title>
     <link rel="stylesheet" href="style.css">
 </head>
-<body>
-  
-    <nav class="auth-breadcrumbs">
-  <a href="index.html"></a>
-</nav>
+<body class="auth-page">
+ <!-- Верхняя белая шапка -->
+  <header class="site-header">
+    <div class="header-container">
+      <!-- Логотип и название -->
+      <a class="header-brand">
+        <img src="images/TPU.png" alt="Логотип ТПУ" class="header-logo">
+        <span class="header-title">
+          Авторизация ТПУ<br>
+          Волонтеры
+        </span>
+      </a>
 
+      <!-- Дата и учебная неделя -->
+      <span class="header-date">6 октября 2026, чётная неделя</span>
+    </div>
+  </header>
+ 
 
     <main class="auth-main">
-  <!-- апельсин -->
-  <img src="images/orange.svg" alt="" class="auth-orange auth-orange-top">
+      <main class="auth-main">
+  
+  <nav class="auth-up">
+    <a href="index.html">Главная страница</a><span class="auth-sep">
+  <img src="images/auto_palka.svg" alt="">
+</span>
+    <span class="auth-current">Авторизация</span>
+  </nav>
+  <img src="images/razzdelenie.svg" alt="" class="up-divider">
+
+
+
+  <!-- апельсын -->
+  <img src="images/orange_perev.svg" alt="" class="auth-orange auth-orange-top">
   <img src="images/orange.svg" alt="" class="auth-orange auth-orange-bottom">
 
+  
   <!-- карточка авторизации -->
   <div class="auth-card"> 
    <div class="auth-avatar">
@@ -27,16 +52,38 @@
   
     <h1 class="auth-title">Авторизация</h1>
     <div class="auth-subtitle">
-      <span>Ваши учетные данные</span>
+      <img src="images/palka_orange.svg" alt="" class="subtitle-line"><span>Ваши учетные данные</span>
+      <img src="images/palka_orange.svg" alt="" class="subtitle-line">
     </div>
     <div class="auth-fields">
-  <div class="auth-field"></div>
-  <div class="auth-field"></div>
-</div>
-<div class="auth-buttons">
-  <div class="btn-login">Вход</div>
-  <div class="btn-register">Регистрация</div>
-</div>
+  
+
+  <div class="auth-field">
+    <img src="images/human.svg" alt="" class="field-icon">
+    <input type="text">
+  </div>
+
+
+  <div class="auth-field">
+    <img src="images/lock.svg" alt="" class="lock-icon">
+    <input>
+    <img src="images/eye.svg" alt="" class="field-eye">
+  </div>
+
+  
+  <label class="auth-remember">
+      <input type="checkbox" class="remember-input">
+      <span class="remember-slider"></span>
+      <span class="remember-text">Запомнить меня на этом компьютере</span>
+    </label>
+  </div> 
+
+  <div class="auth-buttons">
+    <div class="btn-login">Вход<img src="images/Vector 2.svg" alt=""></div>
+    <div class="btn-register">Регистрация</div>
+  </div>
+
+</div> 
 
   </div>
 </main>
