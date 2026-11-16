@@ -1,7 +1,0 @@
-
-.env
-.git
-.idea
-target/
-uploads/
-*.log
