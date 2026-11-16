@@ -315,7 +315,7 @@ function openEventView(data) {
 
     // Загружаем фотографию
     viewPhoto.src = data.photoPath
-        ? `http://5.145.176.206/${data.photoPath}`
+        ? `http://104.143.201.89/${data.photoPath}`
         : 'images/img_0.svg';
 
     // Открываем окно
@@ -352,7 +352,7 @@ function openEventEdit(data, card) {
 
     // Показываем текущую фотографию
     previewPhoto.src = data.photoPath
-        ? `http://5.145.176.206/${data.photoPath}`
+        ? `http://104.143.201.89/${data.photoPath}`
         : 'images/img_0.svg';
 
     // Обновляем предпросмотр
@@ -406,7 +406,7 @@ if (deleteEventBtn) {
 
         try {
             const response = await fetch(
-                `http://5.145.176.206/api/events/${editingEventId}`,
+                `http://104.143.201.89/api/events/${editingEventId}`,
                 {
                     method: 'DELETE'
                 }
@@ -480,11 +480,21 @@ if (eventForm) {
 
         try {
             const url = isEditing
-                ? `http://5.145.176.206/api/events/${editingEventId}`
-                : 'http://5.145.176.206/api/events';
+                ? `http://104.143.201.89/api/events/${editingEventId}`
+                : 'http://104.143.201.89/api/events';
+
+            const token = localStorage.getItem('token');
+
+            if (!token) {
+                alert('Необходимо авторизоваться!');
+                return;
+            }
 
             const response = await fetch(url, {
                 method: isEditing ? 'PATCH' : 'POST',
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                },
                 body: formData
             });
 
@@ -629,7 +639,7 @@ function addEventCard(data) {
     const image = document.createElement('img');
     image.className = 'png2';
     image.src = data.photoPath
-        ? `http://5.145.176.206/${data.photoPath}`
+        ? `http://104.143.201.89/${data.photoPath}`
         : 'images/img_0.svg';
     image.alt = data.title;
 
@@ -750,7 +760,7 @@ function addMainEventCard(data) {
     const image = document.createElement('img');
     image.className = 'png1';
     image.src = data.photoPath
-        ? `http://5.145.176.206/${data.photoPath}`
+        ? `http://104.143.201.89/${data.photoPath}`
         : 'images/img_0.svg';
     image.alt = data.title || 'Мероприятие';
 
@@ -835,7 +845,7 @@ async function loadMainEvents() {
     if (!mainEventList) return;
 
     try {
-        const response = await fetch('http://5.145.176.206/api/events');
+        const response = await fetch('http://104.143.201.89/api/events');
 
         if (!response.ok) {
             throw new Error('Не удалось загрузить мероприятия');
@@ -862,7 +872,7 @@ async function loadEvents() {
     if (!eventsGrid) return;
 
     try {
-        const response = await fetch('http://5.145.176.206/api/events');
+        const response = await fetch('http://104.143.201.89/api/events');
 
         if (!response.ok) {
             throw new Error('Не удалось загрузить мероприятия');
@@ -910,5 +920,75 @@ if (locationInput && previewLocation) {
     locationInput.addEventListener('input', function() {
         previewLocation.textContent =
             locationInput.value || 'Адрес мероприятия';
+    });
+}
+
+
+// АВТОРИЗАЦИЯ ОРГАНИЗАТОРА
+
+const loginBtn = document.querySelector('#loginBtn');
+
+if (loginBtn) {
+    loginBtn.addEventListener('click', async function (event) {
+
+        event.preventDefault();
+
+        const email = document.querySelector('#loginEmail').value.trim();
+        const password = document.querySelector('#loginPassword').value;
+        const loginMessage = document.querySelector('#loginMessage');
+
+        if (!email || !password) {
+            loginMessage.textContent = 'Заполни все поля';
+            return;
+        }
+
+        try {
+            loginBtn.disabled = true;
+            loginMessage.textContent = 'Выполняется вход...';
+
+            const response = await fetch(
+                'http://104.143.201.89/api/auth/login',
+                {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        email: email,
+                        password: password
+                    })
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                loginMessage.textContent =
+                    data.message || 'Неверный email или пароль';
+                return;
+            }
+
+            if (!data.token) {
+                loginMessage.textContent = 'Сервер не вернул токен';
+                return;
+            }
+
+            // Сохраняем JWT
+            localStorage.setItem('token', data.token);
+
+            loginMessage.textContent = 'Вы успешно авторизовались!';
+
+            // Скрываем форму
+            document.querySelector('#loginForm').style.display = 'none';
+
+            alert('Добро пожаловать!');
+
+        } catch (error) {
+            console.error('Ошибка авторизации:', error);
+            loginMessage.textContent = 'Ошибка подключения к серверу';
+
+        } finally {
+            loginBtn.disabled = false;
+        }
     });
 }
