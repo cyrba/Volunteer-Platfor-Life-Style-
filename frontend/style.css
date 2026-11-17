@@ -1255,7 +1255,6 @@ input[type="time"]::-webkit-calendar-picker-indicator {
     cursor: pointer;
 }
 
-
 /* Кнопка удаления мероприятия */
 .delete-event-btn {
     display: none;
@@ -1292,10 +1291,6 @@ input[type="time"]::-webkit-calendar-picker-indicator {
     opacity: 1;
 }
 
-
-
-
-
 /*авторизайция*/
 .auth-main {
   position: relative;
@@ -1322,6 +1317,7 @@ input[type="time"]::-webkit-calendar-picker-indicator {
   pointer-events: none;
   z-index: 1;
 }
+
 .auth-orange-top {
    position: absolute;
   width: 420px;
@@ -1329,13 +1325,13 @@ input[type="time"]::-webkit-calendar-picker-indicator {
   right: -45px;             
   z-index: 1;
 }
+
 .auth-orange-bottom {
   width: 450px;
   bottom: calc(50% - 460px); 
   left: calc(50% - 730px);   
   transform: rotate(40deg);
 }
-
 
 /*полностью карта белая*/
 .auth-card {
@@ -1351,6 +1347,7 @@ input[type="time"]::-webkit-calendar-picker-indicator {
   box-shadow: 0px 10px 4.2px rgba(0, 0, 0, 0.09);
   border-radius: 15px;
 }
+
 .auth-avatar {
   display: flex;
   justify-content: center;
@@ -1358,11 +1355,13 @@ input[type="time"]::-webkit-calendar-picker-indicator {
   margin-bottom: 16px;
   padding-right: 28px;
 }
+
 .auth-avatar img{
   width: 120px;
   height: 100px;
   display: block;
 }
+
 .auth-title {
   font-size: 20px;
   font-weight: 700;
@@ -1370,6 +1369,7 @@ input[type="time"]::-webkit-calendar-picker-indicator {
   text-align: center;
   margin-bottom: 14px;
 }
+
 .auth-subtitle {
   display: flex;
   align-items: center;
@@ -1394,7 +1394,6 @@ input[type="time"]::-webkit-calendar-picker-indicator {
   object-fit: fill;       
 }
 
-
 .auth-fields {
   display: flex;
   flex-direction: column;
@@ -1402,7 +1401,6 @@ input[type="time"]::-webkit-calendar-picker-indicator {
   gap: 15px; 
   margin-top: 22px; 
 }
-
 
 .auth-field {
   display: flex;         
@@ -1415,7 +1413,6 @@ input[type="time"]::-webkit-calendar-picker-indicator {
   padding: 0 16px;
   box-sizing: border-box;
 }
-
 
 .auth-field input {
   width: 100%;
@@ -1458,8 +1455,8 @@ input[type="time"]::-webkit-calendar-picker-indicator {
   gap: 16px;        
   margin-top: 25px; 
 }
-.btn-login
- {
+
+.btn-login{
   display: flex;
   justify-content: center;
   align-items: center;
@@ -1475,8 +1472,8 @@ input[type="time"]::-webkit-calendar-picker-indicator {
   font-size: 16px;  
   font-weight: 600;  
 }
-.btn-register
- {
+
+.btn-register {
   display: flex;
   justify-content: center;
   align-items: center;
@@ -1498,30 +1495,30 @@ input[type="time"]::-webkit-calendar-picker-indicator {
   opacity: 0.9;
 
 }
+
 .btn-login {
   background-color: #009E49; 
   color: #FFFFFF;            
 }
+
 .btn-register {
   background: #FFEBD1; 
   color: #222222;            
 }
+
 .btn-login {
   display: flex;
   justify-content: center;
   align-items: center;
   gap: 8px; 
 }
+
 .btn-login img {
   width: 14px;  
   height: auto;
   display: block;
   transform: translateY(1px); 
 }
-
-
-
-
 
 /*ползунок*/
 .auth-remember {
@@ -1530,12 +1527,9 @@ input[type="time"]::-webkit-calendar-picker-indicator {
   gap: 12px;
   cursor: pointer;
   user-select: none;
-  
   width: 100%;            
   max-width: 461px;       
   margin: 5px auto 5px; 
-
-
   --slider-width: 65px;
   --slider-height: 35px;
   --circle-size: 27.5px;
@@ -1545,12 +1539,14 @@ input[type="time"]::-webkit-calendar-picker-indicator {
   --circle-color: #FFFFFF; 
   --speed: 0.2s;           
 }
+
 .remember-input {
   position: absolute;
   opacity: 0;
   width: 0;
   height: 0;
 }
+
 .remember-slider {
   position: relative;
   width: var(--slider-width);
@@ -1578,18 +1574,19 @@ input[type="time"]::-webkit-calendar-picker-indicator {
 .remember-input:checked + .remember-slider {
   background: var(--bg-on);
 }
+
 .remember-input:checked + .remember-slider::before {
   transform: translate(
     calc(var(--slider-width) - var(--circle-size) - var(--padding) * 2),
     -50%
   );
 }
+
 .remember-text {
   font-size: 13px;
   color: #898989;
   font-weight: 400; 
 }
-
 
 /*верх*/
 .auth-up {
@@ -1602,20 +1599,24 @@ input[type="time"]::-webkit-calendar-picker-indicator {
   font-size: 15px;
   z-index: 5;
 }
+
 .auth-up a {
   text-decoration: none;
   color: #000000;
   font-weight: 400;
   transition: opacity 0.2s ease;
 }
+
 .auth-up a:hover {
   opacity: 0.7;
 }
+
 .auth-sep {
   display: inline-flex;
   align-items: center;
   margin: -30px; 
 }
+
 .auth-sep img {
   width: 3px;      
   height: 25px;    
@@ -1640,11 +1641,8 @@ input[type="time"]::-webkit-calendar-picker-indicator {
 
 html:has(body.auth-page),
 body.auth-page {
-  background: #FFFFFF !important;
+  background: #F5F5F5 !important;
 }
-
-
-
 
 /*шапка*/
 .site-header {
@@ -1678,12 +1676,14 @@ body.auth-page {
   text-decoration: none;
   color: #111111;
 }
+
 .header-logo {
   width: 45px;  
   height: 45px;
   object-fit: contain;
   display: block;
 }
+
 .header-title {
   font-size: 17px;
   font-weight: 700;
