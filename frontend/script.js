@@ -405,10 +405,20 @@ if (deleteEventBtn) {
         }
 
         try {
+            const token = localStorage.getItem('token');
+
+            if (!token) {
+                alert('Необходимо авторизоваться!');
+                return;
+            }
+
             const response = await fetch(
                 `http://104.143.201.89/api/events/${editingEventId}`,
                 {
-                    method: 'DELETE'
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
                 }
             );
 
