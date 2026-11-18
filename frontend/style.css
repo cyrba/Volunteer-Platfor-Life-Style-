@@ -275,6 +275,7 @@ header.scrolled .header-vector {
     object-fit: cover;
     display: block;
     flex-shrink: 0;
+    object-position: center top;
 }
 
 /* Содержимое карточки */
@@ -861,20 +862,15 @@ html {
 /* описание */
 .card-text {
     font-size: 12px;
-    line-height: 1.4;
-    margin: 5px 0 10px 0;
-    width: 100%;
+    height: 30px;
+    line-height: 15px;
+    margin: 2px 0 10px 0;
+    padding: 0 7px;
     box-sizing: border-box;
-    padding-left: 7px;
-    padding-right: 7px;
+    width: 100%;
     color: #9D9D9D;
     overflow: hidden;
-    white-space: normal;
     overflow-wrap: break-word;
-    flex-shrink: 0;
-    height: auto;
-    max-height: 33.6px;
-    overflow: hidden;
     display: -webkit-box;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
