@@ -1296,13 +1296,12 @@ input[type="time"]::-webkit-calendar-picker-indicator {
   margin: 0 auto;
   min-height: 100vh;
   display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 0;
+  flex-direction: column; 
+  align-items: center;    
+  justify-content: flex-start; 
+  padding-top: 60px;      
   overflow: hidden;
-  background:linear-gradient(240.33deg, #FFCC96 4.95%, #FFEBD1 59.12%); 
-  background-repeat: no-repeat;
-  background-size: cover;
+  background: linear-gradient(240.33deg, #FFCC96 4.95%, #FFEBD1 59.12%);
 }
 
 /*апельсын*/
@@ -1315,18 +1314,20 @@ input[type="time"]::-webkit-calendar-picker-indicator {
 }
 
 .auth-orange-top {
-   position: absolute;
+  position: absolute;
   width: 420px;
-  top: -35px;              
-  right: -45px;             
+  top: -100px;              
+  right: -80px;             
   z-index: 1;
 }
 
 .auth-orange-bottom {
+  position: absolute;
   width: 450px;
-  bottom: calc(50% - 460px); 
-  left: calc(50% - 730px);   
+  top: 470px;  
+  left: -120px;    
   transform: rotate(40deg);
+  z-index: 1;
 }
 
 /*полностью карта белая*/
@@ -1431,10 +1432,10 @@ input[type="time"]::-webkit-calendar-picker-indicator {
 }
 
 .field-eye {
-  width: 23px;
-  height: 23px;
+  width: 22px;
+  height: 22px;
   object-fit: contain;
-  margin-left: 10px;
+  margin-left: 8px;
   flex-shrink: 0;
 }
 
@@ -1518,7 +1519,7 @@ input[type="time"]::-webkit-calendar-picker-indicator {
 
 /*ползунок*/
 .auth-remember {
-   display: flex;          
+  display: flex;          
   align-items: center;
   gap: 12px;
   cursor: pointer;
@@ -1587,10 +1588,12 @@ input[type="time"]::-webkit-calendar-picker-indicator {
 /*верх*/
 .auth-up {
   position: absolute;
-  top: 24px;  
-  left: 32px; 
+  top: 24px;
+  left: 32px;
   display: flex;
   align-items: center;
+  gap: 15px; 
+  white-space: nowrap; 
   background: transparent;
   font-size: 15px;
   z-index: 5;
@@ -1610,11 +1613,11 @@ input[type="time"]::-webkit-calendar-picker-indicator {
 .auth-sep {
   display: inline-flex;
   align-items: center;
-  margin: -30px; 
+  margin: 0; 
 }
 
 .auth-sep img {
-  width: 3px;      
+  width: 5px;      
   height: 25px;    
   object-fit: fill; 
   display: block;
@@ -1692,3 +1695,8 @@ body.auth-page {
   color: #898989;
   font-weight: 400;
 }
+
+
+
+
+

@@ -1002,3 +1002,45 @@ if (loginBtn) {
         }
     });
 }
+
+
+
+/*КАЛЕНДАААААААРЬ*/
+
+  function updateHeaderDate() {
+    const dateElement = document.getElementById('real-date');
+    if (!dateElement) return;
+
+    const now = new Date();
+    const months = [
+      'января', 'февраля', 'марта', 'апреля', 'мая', 'июня',
+      'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'
+    ];
+    const day = now.getDate();
+    const month = months[now.getMonth()];
+    const year = now.getFullYear();
+    
+    let academicYearStart = new Date(year, 8, 1); 
+   
+    if (now.getMonth() < 8) {
+      academicYearStart = new Date(year - 1, 8, 1);
+    }
+    const startDayOfWeek = academicYearStart.getDay() || 7; 
+    const firstMonday = new Date(academicYearStart);
+    firstMonday.setDate(academicYearStart.getDate() - startDayOfWeek + 1);
+    firstMonday.setHours(0, 0, 0, 0);
+
+
+    const currentMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const diffInDays = Math.floor((currentMidnight - firstMonday) / (1000 * 60 * 60 * 24));
+    const weekNumber = Math.floor(diffInDays / 7) + 1;
+
+    const weekParity = (weekNumber % 2 === 0) ? 'чётная неделя' : 'нечётная неделя';
+
+    
+    dateElement.textContent = `${day} ${month} ${year}, ${weekParity}`;
+  }
+
+  updateHeaderDate();
+
+  
