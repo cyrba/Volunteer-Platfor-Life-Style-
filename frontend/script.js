@@ -281,10 +281,63 @@ const viewMaxParticipants = document.querySelector('#viewMaxParticipants');
 const viewLocation = document.querySelector('#viewLocation');
 const viewPhoto = document.querySelector('#viewPhoto');
 
+// ЗАПИСИ ПОЛЬЗОВАТЕЛЯ НА МЕРОПРИЯТИЯ
+
+const joinEventBtn = document.querySelector('#joinEventBtn');
+
+let joinedEventIds = new Set();
+let currentViewedEventId = null;
+
+// Получаем мероприятия, на которые записан пользователь
+async function loadJoinedEvents() {
+
+    const token = localStorage.getItem('token');
+
+    if (!token) {
+        joinedEventIds = new Set();
+        return;
+    }
+    try {
+        const response = await fetch(
+            'http://104.143.201.89/api/auth/me',
+            {
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            }
+        );
+        if (!response.ok) {
+            throw new Error('Не удалось получить записи пользователя');
+        }
+        const profile = await response.json();
+
+        joinedEventIds = new Set(
+            (profile.myEvents || []).map(event => Number(event.id))
+        );
+    } catch (error) {
+        console.error('Ошибка получения записей:', error);
+        joinedEventIds = new Set();
+    }
+}
+
+// Обновляем текст кнопки
+function updateJoinButton(eventId) {
+
+    if (!joinEventBtn) return;
+
+    joinEventBtn.textContent = joinedEventIds.has(Number(eventId))
+        ? 'Отменить запись'
+        : 'Записаться';
+}
+
 // Открытие окна просмотра мероприятия
-function openEventView(data) {
+async function openEventView(data) {
 
     if (!viewEventModal || !viewEventWindow) return;
+
+    currentViewedEventId = data.id;
+    await loadJoinedEvents();
+    updateJoinButton(currentViewedEventId);
 
     // Заполняем поля слева
     viewTitle.value = data.title || '';
@@ -321,6 +374,61 @@ function openEventView(data) {
     // Открываем окно
     viewEventModal.classList.add('active');
     viewEventWindow.classList.add('active');
+}
+
+// ЗАПИСЬ ИЛИ ОТМЕНА ЗАПИСИ НА МЕРОПРИЯТИЕ
+
+if (joinEventBtn) {
+
+    joinEventBtn.addEventListener('click', async function () {
+
+        const token = localStorage.getItem('token');
+
+        if (!token) {
+            alert('Для записи на мероприятие необходимо авторизоваться!');
+            return;
+        }
+
+        if (!currentViewedEventId) return;
+
+        const isJoined = joinedEventIds.has(Number(currentViewedEventId));
+
+        try {
+            joinEventBtn.disabled = true;
+
+            const response = await fetch(
+                `http://104.143.201.89/api/events/${currentViewedEventId}/join`,
+                {
+                    method: isJoined ? 'DELETE' : 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                }
+            );
+
+            if (!response.ok) {
+                const errorText = await response.text();
+                throw new Error(errorText || 'Не удалось изменить запись');
+            }
+
+            if (isJoined) {
+                joinedEventIds.delete(Number(currentViewedEventId));
+                alert('Вы отменили запись на мероприятие.');
+            } else {
+                joinedEventIds.add(Number(currentViewedEventId));
+                alert('Вы успешно записались на мероприятие!');
+            }
+
+            updateJoinButton(currentViewedEventId);
+
+        } catch (error) {
+            console.error('Ошибка записи на мероприятие:', error);
+            alert('Не удалось изменить запись. Проверьте консоль.');
+
+        } finally {
+            joinEventBtn.disabled = false;
+        }
+    });
 }
 
 // ОТКРЫТИЕ ОКНА РЕДАКТИРОВАНИЯ
@@ -457,12 +565,88 @@ if (deleteEventBtn) {
 //Получение формы
 const eventForm = document.querySelector('#eventForm');
 
+
+// СЖАТИЕ ФОТОГРАФИИ ПЕРЕД ОТПРАВКОЙ
+
+async function compressPhoto(file) {
+    const image = await createImageBitmap(file);
+
+    const maxSize = 1600;
+
+    const scale = Math.min(
+        1,
+        maxSize / Math.max(image.width, image.height)
+    );
+
+    const width = Math.round(image.width * scale);
+    const height = Math.round(image.height * scale);
+
+    // Маленькие фотографии не сжимаем повторно
+    if (scale === 1 && file.size <= 500 * 1024) {
+        image.close();
+        return file;
+    }
+
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+
+    const ctx = canvas.getContext('2d');
+
+    // Белый фон для сохранения PNG без прозрачности
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, width, height);
+
+    ctx.drawImage(image, 0, 0, width, height);
+    image.close();
+
+    // PNG оставляем PNG, остальные форматы переводим в JPEG
+    const outputType = file.type === 'image/png'
+        ? 'image/png'
+        : 'image/jpeg';
+
+    const blob = await new Promise((resolve, reject) => {
+        canvas.toBlob(
+            result => {
+                if (result) {
+                    resolve(result);
+                } else {
+                    reject(new Error('Не удалось сжать фотографию'));
+                }
+            },
+            outputType,
+            0.8
+        );
+    });
+
+    const extension = outputType === 'image/png' ? '.png' : '.jpg';
+
+    const compressedFile = new File(
+        [blob],
+        file.name.replace(/\.[^.]+$/, '') + extension,
+        {
+            type: outputType,
+            lastModified: Date.now()
+        }
+    );
+
+    console.log(
+        'Размер фотографии:',
+        Math.round(file.size / 1024), 'КБ →',
+        Math.round(compressedFile.size / 1024), 'КБ'
+    );
+
+    return compressedFile;
+}
+
+
 if (eventForm) {
     eventForm.addEventListener('submit', async function (event) {
         event.preventDefault();
 
         // Проверяем длительность мероприятия
         const durationInput = document.querySelector('#durationHours');
+        const duration = Number(durationInput.value);
 
         if (!duration || duration < 0.5 || duration > 24) {
             alert('Укажи длительность от 0.5 до 24 часов');
@@ -498,7 +682,15 @@ if (eventForm) {
 
         const formData = new FormData(eventForm);
 
-        const duration = document.querySelector('#durationHours').value;
+        // Сжимаем фотографию перед отправкой
+        const photoFile = photoInput.files[0];
+
+        if (photoFile) {
+            const compressedPhoto = await compressPhoto(photoFile);
+
+            formData.set('photo', compressedPhoto, compressedPhoto.name);
+        }
+
         formData.set('durationHours', duration);
 
         try {
@@ -1023,6 +1215,12 @@ if (loginBtn) {
             // Сохраняем JWT
             localStorage.setItem('token', data.token);
 
+            await loadJoinedEvents();
+
+            if (currentViewedEventId !== null) {
+                updateJoinButton(currentViewedEventId);
+            }
+
             loginMessage.textContent = 'Вы успешно авторизовались!';
 
             // Скрываем форму
@@ -1040,7 +1238,81 @@ if (loginBtn) {
     });
 }
 
+// АВТОРИЗАЦИЯ ДЛЯ ТЕСТИРОВАНИЯ МЕРОПРИЯТИЙ
 
+const eventLoginBtn = document.querySelector('#eventLoginBtn');
+
+if (eventLoginBtn) {
+    eventLoginBtn.addEventListener('click', async function (event) {
+
+        event.preventDefault();
+
+        const email = document.querySelector('#loginEmail').value.trim();
+        const password = document.querySelector('#loginPassword').value;
+        const loginMessage = document.querySelector('#loginMessage');
+
+        if (!email || !password) {
+            loginMessage.textContent = 'Заполни все поля';
+            return;
+        }
+
+        try {
+            eventLoginBtn.disabled = true;
+            loginMessage.textContent = 'Выполняется вход...';
+
+            const response = await fetch(
+                'http://104.143.201.89/api/auth/login',
+                {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        email: email,
+                        password: password
+                    })
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                loginMessage.textContent =
+                    data.message || 'Неверный email или пароль';
+                return;
+            }
+
+            if (!data.token) {
+                loginMessage.textContent = 'Сервер не вернул токен';
+                return;
+            }
+
+            // Сохраняем JWT
+            localStorage.setItem('token', data.token);
+
+            // Загружаем мероприятия, на которые записан пользователь
+            await loadJoinedEvents();
+
+            // Обновляем кнопку в открытом окне мероприятия
+            if (currentViewedEventId !== null) {
+                updateJoinButton(currentViewedEventId);
+            }
+
+            loginMessage.textContent = 'Вы успешно авторизовались!';
+
+            document.querySelector('#loginForm').style.display = 'none';
+
+            alert('Добро пожаловать!');
+
+        } catch (error) {
+            console.error('Ошибка авторизации:', error);
+            loginMessage.textContent = 'Ошибка подключения к серверу';
+
+        } finally {
+            eventLoginBtn.disabled = false;
+        }
+    });
+}
 
 /*КАЛЕНДАААААААРЬ*/
 
