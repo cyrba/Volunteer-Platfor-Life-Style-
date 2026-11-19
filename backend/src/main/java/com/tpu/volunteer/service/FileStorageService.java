@@ -1,6 +1,8 @@
 
 package com.tpu.volunteer.service;
 
+import com.tpu.volunteer.exception.FileStorageException;
+import com.tpu.volunteer.exception.InvalidFileException;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -48,11 +50,12 @@ public class FileStorageService {
             String relativePath
     ) {
         if (file == null || file.isEmpty()) {
-            throw new IllegalArgumentException("Фото не выбрано");
+            throw new InvalidFileException("Фото не выбрано");
         }
 
-        if (!ALLOWED_TYPES.contains(file.getContentType())) {
-            throw new IllegalArgumentException("Разрешены JPEG, PNG и WEBP");
+        if (file.getContentType() == null ||
+                !ALLOWED_TYPES.contains(file.getContentType())) {
+            throw new InvalidFileException("Разрешены JPEG, PNG и WEBP");
         }
 
         String originalName = file.getOriginalFilename();
@@ -64,7 +67,7 @@ public class FileStorageService {
         }
 
         if (!Set.of(".jpg", ".jpeg", ".png", ".webp").contains(extension)) {
-            throw new IllegalArgumentException("Разрешены JPEG, PNG и WEBP");
+            throw new InvalidFileException("Разрешены JPEG, PNG и WEBP");
         }
 
         String fileName = UUID.randomUUID() + extension;
@@ -75,7 +78,7 @@ public class FileStorageService {
             Path destination = directory.resolve(fileName).normalize();
 
             if (!destination.startsWith(directory)) {
-                throw new IllegalArgumentException("Недопустимый путь");
+                throw new InvalidFileException("Недопустимый путь");
             }
 
             file.transferTo(destination);
@@ -83,7 +86,7 @@ public class FileStorageService {
             return relativePath + fileName;
 
         } catch (IOException e) {
-            throw new RuntimeException("Не удалось загрузить файл", e);
+            throw new FileStorageException("Не удалось загрузить файл", e);
         }
     }
 
@@ -104,18 +107,18 @@ public class FileStorageService {
                         Paths.get(photoPath).getFileName().toString()
                 ).normalize();
             } else {
-                throw new IllegalArgumentException("Недопустимый путь");
+                throw new InvalidFileException("Недопустимый путь");
             }
 
             if (!filePath.startsWith(uploadDirectory)
                     && !filePath.startsWith(profileDirectory)) {
-                throw new IllegalArgumentException("Недопустимый путь");
+                throw new InvalidFileException("Недопустимый путь");
             }
 
             Files.deleteIfExists(filePath);
 
         } catch (IOException e) {
-            throw new RuntimeException("Не удалось удалить фотографию", e);
+            throw new FileStorageException("Не удалось удалить фотографию", e);
         }
     }
 }

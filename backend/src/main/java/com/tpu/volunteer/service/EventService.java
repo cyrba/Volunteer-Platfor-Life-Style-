@@ -1,10 +1,14 @@
+
 package com.tpu.volunteer.service;
+
 import com.tpu.volunteer.DTO.CreateEventRequest;
 import com.tpu.volunteer.DTO.EventResponse;
 import com.tpu.volunteer.DTO.UpdateEventRequest;
 import com.tpu.volunteer.entity.Event;
 import com.tpu.volunteer.entity.EventParticipant;
 import com.tpu.volunteer.entity.User;
+import com.tpu.volunteer.exception.ResourceConflictException;
+import com.tpu.volunteer.exception.ResourceNotFoundException;
 import com.tpu.volunteer.repository.EventParticipantRepository;
 import com.tpu.volunteer.repository.EventRepository;
 import com.tpu.volunteer.repository.UserRepository;
@@ -31,13 +35,14 @@ public class EventService {
         this.eventParticipantRepository = eventParticipantRepository;
         this.userRepository = userRepository;
     }
+
     public List<Event> getAllEvents(){
         return eventRepository.findAllByOrderByDateTimeDesc();
     }
 
     private Event findEventEntityById(Long id) {
         return eventRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Событие не найдено"));
+                .orElseThrow(() -> new ResourceNotFoundException("Событие не найдено"));
     }
 
     public EventResponse getEventById(Long id) {
@@ -62,6 +67,7 @@ public class EventService {
 
         return eventRepository.save(event);
     }
+
     private User getCurrentUser() {
         Authentication authentication =
                 SecurityContextHolder.getContext().getAuthentication();
@@ -69,32 +75,39 @@ public class EventService {
         String email = authentication.getName();
 
         return userRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("Пользователь не найден"));
+                .orElseThrow(() -> new ResourceNotFoundException("Пользователь не найден"));
     }
+
     @Transactional
     public void joinEvent(Long eventId) {
         Event event = findEventEntityById(eventId);
         User user = getCurrentUser();
+
         if (eventParticipantRepository.existsByEventIdAndUserId(eventId, user.getId())) {
-            throw new RuntimeException("Вы уже записаны на это событие");
+            throw new ResourceConflictException("Вы уже записаны на это событие");
         }
+
         long participantsCount = eventParticipantRepository.countByEventId(eventId);
 
         if (participantsCount >= event.getMaxParticipants()) {
-            throw new RuntimeException("На событии нет свободных мест");
+            throw new ResourceConflictException("На событии нет свободных мест");
         }
+
         EventParticipant participant = new EventParticipant(event, user);
 
         eventParticipantRepository.save(participant);
     }
+
     @Transactional
     public void cancelJoinEvent(Long eventId) {
 
         findEventEntityById(eventId);
         User user = getCurrentUser();
+
         if (!eventParticipantRepository.existsByEventIdAndUserId(eventId, user.getId())) {
-            throw new RuntimeException("Вы не записаны на это событие");
+            throw new ResourceConflictException("Вы не записаны на это событие");
         }
+
         eventParticipantRepository.deleteByEventIdAndUserId(eventId, user.getId());
     }
 
@@ -105,7 +118,6 @@ public class EventService {
         eventParticipantRepository.deleteAllByEventId(id);
         String oldPhotoPath = event.getPhotoPath();
 
-
         TransactionSynchronizationManager.registerSynchronization(
                 new TransactionSynchronization() {
                     @Override
@@ -114,6 +126,7 @@ public class EventService {
                     }
                 }
         );
+
         eventRepository.delete(event);
     }
 
