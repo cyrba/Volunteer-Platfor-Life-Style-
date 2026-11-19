@@ -1,9 +1,12 @@
+
 package com.tpu.volunteer.service;
 
 import com.tpu.volunteer.DTO.*;
 import com.tpu.volunteer.config.SecurityConfig;
 import com.tpu.volunteer.entity.User;
-import com.tpu.volunteer.exception.EmailAlreadyExistsException;
+import com.tpu.volunteer.exception.ResourceConflictException;
+import com.tpu.volunteer.exception.ResourceNotFoundException;
+import com.tpu.volunteer.exception.InvalidCredentialsException;
 import com.tpu.volunteer.repository.EventParticipantRepository;
 import com.tpu.volunteer.repository.UserRepository;
 import com.tpu.volunteer.security.JwtService;
@@ -39,7 +42,7 @@ public class AuthService {
         //Метод регистрации пользователя и внесение его в базу
         if (userRepository.existsByEmail(request.getEmail())) //Не может быть одинаковых Email
         {
-            throw new EmailAlreadyExistsException("Email уже зарегистрирован");
+            throw new ResourceConflictException("Email уже зарегистрирован");
         }
         String hashPassword = passwordEncoder.encode(request.getPassword());//Хэширование пароля
         User user = new User(
@@ -61,9 +64,9 @@ public class AuthService {
     public LoginResponse loginUser(LoginRequest request) {
         //Метод входа пользователя
         User user = userRepository.findByEmail(request.getEmail()).
-                orElseThrow(() -> new RuntimeException("Неверный Email или пароль"));
+                orElseThrow(() -> new InvalidCredentialsException("Неверный Email или пароль"));
         if (!passwordEncoder.matches(request.getPassword(), user.getPasswordHash())) {
-            throw new RuntimeException("Неверный Email или пароль");
+            throw new InvalidCredentialsException("Неверный Email или пароль");
             //Проверка пароля через .matches
         }
         String token = jwtService.generateToken(user);
@@ -78,13 +81,15 @@ public class AuthService {
         String email = authentication.getName();
 
         return userRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("Пользователь не найден"));
+                .orElseThrow(() -> new ResourceNotFoundException("Пользователь не найден"));
     }
+
     @Transactional(readOnly = true)
     public ProfileResponse getProfile() {
         User user = getCurrentUser();
         return new ProfileResponse(user, getMyEvents(user.getId()));
     }
+
     @Transactional
     public ProfileResponse updateProfile(UpdateProfileRequest request, MultipartFile photo) {
         User user = getCurrentUser();
@@ -109,6 +114,7 @@ public class AuthService {
         }
         return new ProfileResponse(user, getMyEvents(user.getId()));
     }
+
     private List<ProfileEventResponse> getMyEvents(Long userId) {
         return eventParticipantRepository.findAllByUserId(userId)
                 .stream()

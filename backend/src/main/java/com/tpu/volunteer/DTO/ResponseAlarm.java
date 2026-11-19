@@ -4,7 +4,7 @@ public class ResponseAlarm {
 
     private String message;
 
-    public ResponseAlarm(String error) {
+    public ResponseAlarm(String message) {
         this.message = message;
     }
 
