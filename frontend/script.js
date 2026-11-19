@@ -556,9 +556,33 @@ const closeButton = document.querySelector('.modal-close');
 
 if (closeButton && modal && modalWindow) {
     closeButton.addEventListener('click', function () {
-        //Закрытие и очистка формы
+
+        // Закрываем окно
         modal.classList.remove('active');
         modalWindow.classList.remove('active');
+
+        // Очищаем форму
+        eventForm.reset();
+
+        // Сбрасываем фотографию и дату в предпросмотре
+        previewPhoto.src = 'images/img_0.svg';
+        previewDate.textContent = 'дд.мм.гггг';
+
+        // Сбрасываем текст предпросмотра
+        previewTitle.textContent = 'Название мероприятия';
+        previewDescription.textContent = 'Описание мероприятия';
+        previewLocation.textContent = 'Адрес мероприятия';
+
+        // Сбрасываем режим редактирования
+        editingEventId = null;
+        editingCard = null;
+
+        // Возвращаем исходный вид формы
+        modalTitle.textContent = 'Добавить мероприятие';
+        modalSubmitText.textContent = 'Создать мероприятие';
+        modalSubmitIcon.style.display = '';
+
+        deleteEventBtn.style.display = 'none';
     });
 }
 
