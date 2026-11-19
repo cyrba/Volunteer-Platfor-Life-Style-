@@ -341,6 +341,7 @@ function openEventEdit(data, card) {
     document.querySelector('#description').value = data.description || '';
     document.querySelector('#maxParticipants').value = data.maxParticipants || '';
     document.querySelector('#location').value = data.location || '';
+    document.querySelector('#durationHours').value = data.durationHours || '';
 
     // Заполняем дату и время
     if (data.dateTime) {
@@ -460,6 +461,15 @@ if (eventForm) {
     eventForm.addEventListener('submit', async function (event) {
         event.preventDefault();
 
+        // Проверяем длительность мероприятия
+        const durationInput = document.querySelector('#durationHours');
+
+        if (!duration || duration < 0.5 || duration > 24) {
+            alert('Укажи длительность от 0.5 до 24 часов');
+            durationInput.focus();
+            return;
+        }
+
         const isEditing = editingEventId !== null;
         const photoInput = document.querySelector('#photo');
 
@@ -487,6 +497,9 @@ if (eventForm) {
         document.querySelector('#dateTime').value = `${date}T${time}`;
 
         const formData = new FormData(eventForm);
+
+        const duration = document.querySelector('#durationHours').value;
+        formData.set('durationHours', duration);
 
         try {
             const url = isEditing

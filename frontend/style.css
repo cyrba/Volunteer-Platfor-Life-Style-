@@ -1145,6 +1145,11 @@ html {
     flex: 1;
 }
 
+#durationHours {
+    width: 100%;
+    box-sizing: border-box;
+}
+
 /* Убираем значок календаря */
 input[type="date"]::-webkit-calendar-picker-indicator {
     display: none;
