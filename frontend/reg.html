@@ -1,11 +1,89 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Document</title>
+    <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="auth-page">
+ 
+  <header class="site-header">
+    <div class="header-container">
+        
+      <a class="header-brand">
+        <img src="images/TPU.png" alt="Логотип ТПУ" class="header-logo">
+        <span class="header-title">
+          Регистрация ТПУ<br>
+          Волонтеры
+        </span>
+      </a>
+      
+      <span class="header-date" id="real-date"></span>
+  </div>
+   </header>
+ 
+
+    <main class="auth-main">
     
+  <nav class="auth-up">
+    <a href="index.html">Главная страница</a><span class="auth-sep">
+  <img src="images/auto_palka.svg" alt="">
+</span>
+    <span class="auth-current">Регистрация</span>
+  </nav>
+  <img src="images/razzdelenie.svg" alt="" class="up-divider">
+
+
+
+  <!-- апельсын -->
+  <img src="images/orange_perev.svg" alt="" class="auth-orange auth-orange-top">
+  <img src="images/orange.svg" alt="" class="auth-orange auth-orange-bottom">
+
+  
+  <!-- карточка авторизации -->
+  <div class="auth-card"> 
+   <div class="auth-avatar">
+    <img src="images/Group 2.svg" alt="">
+  </div> 
+  
+    <h1 class="auth-title">Регистрация</h1>
+    <div class="auth-subtitle">
+      <img src="images/palka_orange.svg" alt="" class="subtitle-line"><span>Ваши учетные данные</span>
+      <img src="images/palka_orange.svg" alt="" class="subtitle-line">
+    </div>
+    
+    <div class="auth-fields">
+  <div class="auth-field">
+    <img src="images/human.svg" alt="" class="field-icon">
+    <input type="text" id="login-input">
+  </div>
+
+
+  <div class="auth-field">
+    <img src="images/lock.svg" alt="" class="lock-icon">
+    <input type="text" id="password-input">
+    <img src="images/eye.svg" alt="" class="field-eye">
+  </div>
+ <div id="error-message" class="error-text"></div>
+  
+  <label class="auth-remember">
+      <input type="checkbox" class="remember-input">
+      <span class="remember-slider"></span>
+      <span class="remember-text">Запомнить меня на этом компьютере</span>
+    </label>
+  </div> 
+
+  <div class="auth-buttons">
+    <div class="btn-login">Зарегестрироваться</div>
+    <a href="avtorisation.html" class="btn-register">Регистрация</a> 
+  </div>
+
+</div> 
+
+  </div>
+</main>
+<script src="script.js"></script>
 </body>
 </html>

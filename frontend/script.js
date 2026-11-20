@@ -281,15 +281,6 @@ const viewMaxParticipants = document.querySelector('#viewMaxParticipants');
 const viewLocation = document.querySelector('#viewLocation');
 const viewPhoto = document.querySelector('#viewPhoto');
 
-// АВТОМАТИЧЕСКОЕ ОПРЕДЕЛЕНИЕ СТАТУСА МЕРОПРИЯТИЯ
-
-function getEventStatus(event) {
-    const eventDate = new Date(event.dateTime);
-    const now = new Date();
-
-    return eventDate > now ? 'ACTIVE' : 'COMPLETED';
-}
-
 // ЗАПИСИ ПОЛЬЗОВАТЕЛЯ НА МЕРОПРИЯТИЯ
 
 const joinEventBtn = document.querySelector('#joinEventBtn');
@@ -1101,10 +1092,6 @@ async function loadMainEvents() {
 
         const events = await response.json();
 
-        events.forEach(event => {
-            event.status = getEventStatus(event);
-        });
-
         mainEventList.innerHTML = '';
 
         // Сначала показываем последние добавленные мероприятия
@@ -1131,10 +1118,6 @@ async function loadEvents() {
         }
 
         const events = await response.json();
-
-        events.forEach(event => {
-            event.status = getEventStatus(event);
-        });
 
         eventsGrid.innerHTML = '';
 
@@ -1369,4 +1352,46 @@ if (eventLoginBtn) {
 
   updateHeaderDate();
 
-  
+ 
+/*ошибка в поле*/  
+const checkLoginBtn = document.querySelector('.btn-login');
+if (checkLoginBtn) {
+  const fieldLogin = document.getElementById('login-input');
+  const fieldPassword = document.getElementById('password-input');
+
+  [fieldLogin, fieldPassword].forEach(function (input) {
+    input.addEventListener('input', function () {
+      input.parentElement.classList.remove('input-error');
+      input.placeholder = '';
+    });
+  });
+
+  checkLoginBtn.addEventListener('click', function (event) {
+    const loginVal = fieldLogin.value.trim();
+    const passVal = fieldPassword.value.trim();
+    if (loginVal === '' || passVal === '') {
+      event.preventDefault();
+
+      if (loginVal === '') {
+        fieldLogin.parentElement.classList.add('input-error');
+        fieldLogin.placeholder = 'Обязательное поле';
+      }
+      if (passVal === '') {
+        fieldPassword.parentElement.classList.add('input-error');
+        fieldPassword.placeholder = 'Обязательное поле';
+      }
+    }
+  });
+}
+
+
+/*ГЛАЗ чтобы сохранить стиль и сделать красиво*/
+const eyeIcon = document.querySelector('.field-eye');
+const passField = document.getElementById('password-input');
+if (eyeIcon && passField) {
+  eyeIcon.addEventListener('click', function () {
+    passField.classList.toggle('show-password');
+    
+
+  });
+}
