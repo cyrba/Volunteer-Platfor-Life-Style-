@@ -33,9 +33,7 @@ public class User {
     private LocalDate registeredDate;
     private String photoPath;
 
-    public User(String name, String surname, String email, String passwordHash, String role) {
-        this.name = name;
-        this.surname = surname;
+    public User(String email, String passwordHash, String role) {
         this.email = email;
         this.passwordHash = passwordHash;
         this.role = role;
