@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Личный кабинет</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <header>
+        <div class="header-vector">
+        </div>
+        <div class="header-inner">
+            <div class="logo-group">
+                <img src="images/TPU.png" alt="Логотип волонтеров">
+                <div class="logo-mini-group">
+                    <h1>ВОЛОНТЕРЫ</h1>
+                    <p>ТОМСКИЙ ПОЛИТЕХ</p>
+                </div>
+            </div>
+            <nav>
+                <a href="index.html">Главная</a>
+                <a href="#event-title">Мероприятия</a>
+                <a href="index.html#about-us">О нас</a>
+                <a href="index.html#advantages">Преимущества</a>
+            </nav>
+            <div class="header-buttons">
+                <a href="#" class="btn-applications">Мои заявки</a>
+                <a href="#" class="btn-profile">Профиль</a>
+            </div>
+        </div>
+    </header>
+    <div class="container">
+        <div class="container lk-container">   
+            <section class="my-events">
+                <h2 class="my-events-title">Мои мероприятия</h2>
+                <div class="my-events-wrapper">
+                    <button class="events-arrow events-arrow-left" id="myEventsPrev" type="button"
+                        aria-label="Предыдущие мероприятия">
+                        <img src="images/left-arrow.svg" alt="">
+                    </button>
+                    <div class="my-events-viewport">
+                        <div class="my-events-track" id="myEventsTrack">
+                        </div>
+                    </div>
+                    <button class="events-arrow events-arrow-right" id="myEventsNext" type="button"
+                        aria-label="Следующие мероприятия">
+                        <img src="images/right-arrow.svg" alt="">
+                    </button>
+                </div>
+            </section>
+        </div>
+    </div>
+    <script src="script.js"></script>
+</body>
+
+</html>

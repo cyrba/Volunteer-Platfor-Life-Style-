@@ -250,7 +250,6 @@ header.scrolled .header-vector {
 .event-list::-webkit-scrollbar {
     display: none;
 }
-/*#endregion*/
 
 /*#region карточка мероприятия*/
 .event-card {
@@ -385,6 +384,7 @@ header.scrolled .header-vector {
     gap: 15px;
     padding: 10px 20px;
 }
+/*#endregion*/
 /*#endregion*/
 
 /*#region это для прокрутки мероприятий с затуханием краев*/
@@ -1701,7 +1701,38 @@ body.auth-page {
   font-weight: 400;
 }
 
+/*ЛИЧНЫЙ КАБИНЕТЬ*/
+.lk-container {
+    padding-top: 143px;
+}
 
+/* Стрелки */
+.events-arrow {
+    flex: 0 0 40px;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1px solid #ff914e;
+    background: transparent;
+    color: #333;
+    font-size: 27px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s;
+}
 
+.events-arrow:hover {
+    background: #ffe3d1;
+}
 
+.my-events-wrapper{
+    display: flex;
+}
+
+.my-events-title{
+    margin: 50px 220px 20px 50px;
+    font-size: 32px;
+}
 
