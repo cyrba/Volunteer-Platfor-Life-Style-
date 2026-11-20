@@ -46,8 +46,6 @@ public class AuthService {
         }
         String hashPassword = passwordEncoder.encode(request.getPassword());//Хэширование пароля
         User user = new User(
-                request.getName(),
-                request.getSurname(),
                 request.getEmail(),
                 hashPassword,
                 "VOLUNTEER"
