@@ -281,6 +281,15 @@ const viewMaxParticipants = document.querySelector('#viewMaxParticipants');
 const viewLocation = document.querySelector('#viewLocation');
 const viewPhoto = document.querySelector('#viewPhoto');
 
+// АВТОМАТИЧЕСКОЕ ОПРЕДЕЛЕНИЕ СТАТУСА МЕРОПРИЯТИЯ
+
+function getEventStatus(event) {
+    const eventDate = new Date(event.dateTime);
+    const now = new Date();
+
+    return eventDate > now ? 'ACTIVE' : 'COMPLETED';
+}
+
 // ЗАПИСИ ПОЛЬЗОВАТЕЛЯ НА МЕРОПРИЯТИЯ
 
 const joinEventBtn = document.querySelector('#joinEventBtn');
@@ -1092,6 +1101,10 @@ async function loadMainEvents() {
 
         const events = await response.json();
 
+        events.forEach(event => {
+            event.status = getEventStatus(event);
+        });
+
         mainEventList.innerHTML = '';
 
         // Сначала показываем последние добавленные мероприятия
@@ -1118,6 +1131,10 @@ async function loadEvents() {
         }
 
         const events = await response.json();
+
+        events.forEach(event => {
+            event.status = getEventStatus(event);
+        });
 
         eventsGrid.innerHTML = '';
 
