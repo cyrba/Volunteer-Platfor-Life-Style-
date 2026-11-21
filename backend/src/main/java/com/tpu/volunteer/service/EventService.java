@@ -2,15 +2,18 @@
 package com.tpu.volunteer.service;
 
 import com.tpu.volunteer.DTO.CreateEventRequest;
+import com.tpu.volunteer.DTO.EventParticipantResponse;
 import com.tpu.volunteer.DTO.EventResponse;
 import com.tpu.volunteer.DTO.UpdateEventRequest;
 import com.tpu.volunteer.entity.Event;
 import com.tpu.volunteer.entity.EventParticipant;
+import com.tpu.volunteer.entity.PointsTransaction;
 import com.tpu.volunteer.entity.User;
 import com.tpu.volunteer.exception.ResourceConflictException;
 import com.tpu.volunteer.exception.ResourceNotFoundException;
 import com.tpu.volunteer.repository.EventParticipantRepository;
 import com.tpu.volunteer.repository.EventRepository;
+import com.tpu.volunteer.repository.PointsTransactionRepository;
 import com.tpu.volunteer.repository.UserRepository;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -20,7 +23,10 @@ import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.time.LocalDateTime;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Service
 public class EventService {
@@ -28,12 +34,14 @@ public class EventService {
     private final FileStorageService fileStorageService;
     private final EventParticipantRepository eventParticipantRepository;
     private final UserRepository userRepository;
+    private final PointsTransactionRepository pointsTransactionRepository;
 
-    public EventService(EventRepository eventRepository, FileStorageService fileStorageService, EventParticipantRepository eventParticipantRepository, UserRepository userRepository) {
+    public EventService(EventRepository eventRepository, FileStorageService fileStorageService, EventParticipantRepository eventParticipantRepository, UserRepository userRepository, PointsTransactionRepository pointsTransactionRepository) {
         this.eventRepository = eventRepository;
         this.fileStorageService = fileStorageService;
         this.eventParticipantRepository = eventParticipantRepository;
         this.userRepository = userRepository;
+        this.pointsTransactionRepository = pointsTransactionRepository;
     }
 
     public List<Event> getAllEvents(){
@@ -134,6 +142,8 @@ public class EventService {
     public Event updateEvent(Long id, UpdateEventRequest request, MultipartFile photo) {
         Event event = findEventEntityById(id);
 
+        Event.EventStatus oldStatus = event.getStatus();
+
         event.updateEvent(request);
 
         if (photo != null && !photo.isEmpty()) {
@@ -154,8 +164,58 @@ public class EventService {
                 );
             }
         }
+        LocalDateTime now = LocalDateTime.now();
+
+        LocalDateTime endTime = event.getDateTime()
+                .plusSeconds(Math.round(event.getDurationHours() * 3600));
+
+        if (oldStatus == Event.EventStatus.COMPLETED && now.isBefore(endTime)) {
+            List<PointsTransaction> transactions =
+                    pointsTransactionRepository.findAllByEventId(id);
+            Map<Long, User> affectedUsers = new HashMap<>();
+            for (PointsTransaction transaction : transactions) {
+                User user = transaction.getUser();
+                affectedUsers.put(user.getId(), user);
+            }
+            pointsTransactionRepository.deleteAllByEventId(id);
+            for (User user : affectedUsers.values()) {
+                Long totalPoints = pointsTransactionRepository
+                        .sumAmountByUserId(user.getId());
+
+                user.setTotalPoints(totalPoints.intValue());
+            }
+            event.setStatus(
+                    now.isBefore(event.getDateTime())
+                            ? Event.EventStatus.ACTIVE
+                            : Event.EventStatus.STARTED
+            );
+        } else if (oldStatus == Event.EventStatus.STARTED
+                && now.isBefore(event.getDateTime())) {
+
+            event.setStatus(Event.EventStatus.ACTIVE);
+        }
 
         return event;
+    }
+    @Transactional(readOnly = true)
+    public List<EventParticipantResponse> getEventParticipants(Long eventId) {
+        findEventEntityById(eventId);
+
+        return eventParticipantRepository
+                .findAllByEventIdOrderByRegisteredAtAsc(eventId)
+                .stream()
+                .map(EventParticipantResponse::new)
+                .toList();
+    }
+    @Transactional
+    public void removeEventParticipant(Long eventId, Long userId) {
+        findEventEntityById(eventId);
+
+        if (!eventParticipantRepository.existsByEventIdAndUserId(eventId, userId)) {
+            throw new ResourceNotFoundException("Участник не найден в этом событии");
+        }
+
+        eventParticipantRepository.deleteByEventIdAndUserId(eventId, userId);
     }
 
 }

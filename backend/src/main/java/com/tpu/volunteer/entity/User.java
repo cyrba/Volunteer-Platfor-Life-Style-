@@ -2,21 +2,33 @@
 package com.tpu.volunteer.entity;
 
 import com.tpu.volunteer.DTO.UpdateProfileRequest;
+import com.tpu.volunteer.repository.PointsTransactionRepository;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
 @Getter
 @Entity
 @NoArgsConstructor
 @Table(name = "users")
 public class User {
+    @OneToMany(mappedBy = "user")
+    private List<PointsTransaction> pointsTransactions = new ArrayList<>();
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @Column(nullable = false)
+    private Integer totalPoints = 0;
+
+    public void setTotalPoints(Integer totalPoints) {
+        this.totalPoints = totalPoints;
+    }
 
     private String groupUser;
     private String school;
@@ -28,7 +40,7 @@ public class User {
     private String passwordHash;
     private String phoneNumber;
     private String role;
-    private Integer totalPoints;
+
     private LocalDate birthDate;
     private LocalDate registeredDate;
     private String photoPath;
@@ -37,7 +49,7 @@ public class User {
         this.email = email;
         this.passwordHash = passwordHash;
         this.role = role;
-        this.totalPoints = 0;
+
     }
 
     public void setGroupUser(String groupUser) {
@@ -78,9 +90,7 @@ public class User {
     @PrePersist
     protected void onCreate() {
         registeredDate = LocalDate.now();
-        if (totalPoints == null) {
-            totalPoints = 0;
-        }
+
     }
 
     public void updateProfile(UpdateProfileRequest request) {
@@ -109,7 +119,5 @@ public class User {
             setBirthDate(request.getBirthDate());
         }
     }
-    public void addPoints(int points) {
-        this.totalPoints += points;
-    }
+
 }

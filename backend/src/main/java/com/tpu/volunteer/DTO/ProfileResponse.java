@@ -22,8 +22,9 @@ public class ProfileResponse {
     private final LocalDate birthDate;
     private final LocalDate registeredDate;
     private final List<ProfileEventResponse> myEvents;
+    private final List<PointsTransactionResponse> recentPointsTransactions;
 
-    public ProfileResponse(User user, List<ProfileEventResponse> myEvents) {
+    public ProfileResponse(User user, List<ProfileEventResponse> myEvents, List<PointsTransactionResponse> recentPointsTransactions) {
         this.id = user.getId();
         this.groupUser = user.getGroupUser();
         this.school = user.getSchool();
@@ -37,5 +38,6 @@ public class ProfileResponse {
         this.birthDate = user.getBirthDate();
         this.registeredDate = user.getRegisteredDate();
         this.myEvents = myEvents;
+        this.recentPointsTransactions = recentPointsTransactions;
     }
 }
