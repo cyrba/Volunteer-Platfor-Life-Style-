@@ -8,6 +8,7 @@ import com.tpu.volunteer.exception.ResourceConflictException;
 import com.tpu.volunteer.exception.ResourceNotFoundException;
 import com.tpu.volunteer.exception.InvalidCredentialsException;
 import com.tpu.volunteer.repository.EventParticipantRepository;
+import com.tpu.volunteer.repository.PointsTransactionRepository;
 import com.tpu.volunteer.repository.UserRepository;
 import com.tpu.volunteer.security.JwtService;
 import org.springframework.http.ResponseEntity;
@@ -29,13 +30,15 @@ public class AuthService {
     private final JwtService jwtService;
     private final EventParticipantRepository eventParticipantRepository;
     private final FileStorageService fileStorageService;
+    private final PointsTransactionRepository pointsTransactionRepository;
 
-    public AuthService(UserRepository userRepository, SecurityConfig securityConfig, PasswordEncoder passwordEncoder, JwtService jwtService, EventParticipantRepository eventParticipantRepository, FileStorageService fileStorageService) {
+    public AuthService(UserRepository userRepository, SecurityConfig securityConfig, PasswordEncoder passwordEncoder, JwtService jwtService, EventParticipantRepository eventParticipantRepository, FileStorageService fileStorageService, PointsTransactionRepository pointsTransactionRepository) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
         this.eventParticipantRepository = eventParticipantRepository;
         this.fileStorageService = fileStorageService;
+        this.pointsTransactionRepository = pointsTransactionRepository;
     }
 
     public ResponseEntity<ResponseAlarm> registerUser(RegisterRequest request) {
@@ -85,7 +88,11 @@ public class AuthService {
     @Transactional(readOnly = true)
     public ProfileResponse getProfile() {
         User user = getCurrentUser();
-        return new ProfileResponse(user, getMyEvents(user.getId()));
+        return new ProfileResponse(
+                user,
+                getMyEvents(user.getId()),
+                getRecentPointsTransactions(user.getId())
+        );
     }
 
     @Transactional
@@ -110,13 +117,28 @@ public class AuthService {
                 );
             }
         }
-        return new ProfileResponse(user, getMyEvents(user.getId()));
+        return new ProfileResponse(
+                user,
+                getMyEvents(user.getId()),
+                getRecentPointsTransactions(user.getId())
+        );
     }
 
     private List<ProfileEventResponse> getMyEvents(Long userId) {
         return eventParticipantRepository.findAllByUserId(userId)
                 .stream()
                 .map(participant -> new ProfileEventResponse(participant.getEvent()))
+                .toList();
+    }
+    private List<PointsTransactionResponse> getRecentPointsTransactions(Long userId) {
+        return pointsTransactionRepository
+                .findTop4ByUserIdOrderByCreatedAtDesc(userId)
+                .stream()
+                .map(transaction -> new PointsTransactionResponse(
+                        transaction.getCreatedAt(),
+                        transaction.getEvent().getTitle(),
+                        transaction.getAmount()
+                ))
                 .toList();
     }
 }

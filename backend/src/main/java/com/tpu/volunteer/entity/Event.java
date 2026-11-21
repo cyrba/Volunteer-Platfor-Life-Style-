@@ -7,6 +7,8 @@ import lombok.NoArgsConstructor;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Getter
@@ -18,6 +20,8 @@ public class Event {
         STARTED,
         COMPLETED
     }
+    @OneToMany(mappedBy = "event")
+    private List<PointsTransaction> pointsTransactions = new ArrayList<>();
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

@@ -53,6 +53,12 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/events/*/join")
                         .hasRole("VOLUNTEER")
 
+                        .requestMatchers(HttpMethod.GET, "/api/events/*/participants")
+                        .hasRole("ORGANIZER")
+
+                        .requestMatchers(HttpMethod.DELETE, "/api/events/*/participants/*")
+                        .hasRole("ORGANIZER")
+
                         .anyRequest().permitAll()
                 )
                 .addFilterBefore(
