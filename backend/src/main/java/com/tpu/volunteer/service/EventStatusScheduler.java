@@ -28,15 +28,21 @@ public class EventStatusScheduler {
     @Transactional
     public void updateEventStatuses() {
         LocalDateTime now = LocalDateTime.now();
-        List<Event> activeEvents = eventRepository.findAllByStatus(Event.EventStatus.ACTIVE);
+
+        List<Event> activeEvents =
+                eventRepository.findAllByStatus(Event.EventStatus.ACTIVE);
+
         for (Event event : activeEvents) {
-            LocalDateTime endTime = event.getDateTime().plusSeconds(Math.round(event.getDurationHours() * 3600));
+            LocalDateTime endTime = event.getDateTime()
+                    .plusSeconds(Math.round(event.getDurationHours() * 3600));
+
             if (!now.isBefore(endTime)) {
                 completeEvent(event);
             } else if (!now.isBefore(event.getDateTime())) {
                 event.setStatus(Event.EventStatus.STARTED);
             }
         }
+
         List<Event> startedEvents =
                 eventRepository.findAllByStatus(Event.EventStatus.STARTED);
 
@@ -47,7 +53,6 @@ public class EventStatusScheduler {
             if (!now.isBefore(endTime)) {
                 completeEvent(event);
             }
-
         }
     }
     private void completeEvent(Event event) {
