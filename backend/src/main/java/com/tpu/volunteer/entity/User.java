@@ -8,6 +8,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -89,7 +90,7 @@ public class User {
 
     @PrePersist
     protected void onCreate() {
-        registeredDate = LocalDate.now();
+        registeredDate = LocalDate.now(ZoneId.of("Asia/Tomsk"));
 
     }
 
