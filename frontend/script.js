@@ -263,6 +263,7 @@ const modalWindow = document.querySelector('.event-modal');
 const deleteEventBtn = document.querySelector('#deleteEventBtn');
 
 let editingEventId = null;
+let editingEventStatus = '';
 let editingCard = null;
 
 const modalTitle = document.querySelector('#modalTitle');
@@ -570,6 +571,12 @@ function openEventEdit(data, card) {
     modalWindow.classList.remove('participants-open');
     editingEventId = data.id;
     editingCard = card;
+    editingEventStatus = data.status;
+
+    console.log('Открываем мероприятие:', data);
+console.log('Статус мероприятия:', data.status);
+console.log('ID мероприятия:', data.id);
+
     deleteEventBtn.style.display = 'block';
 
     // Меняем заголовок и кнопку
@@ -653,6 +660,7 @@ if (listEventBtn) {
 
 // Получение списка участников
 async function loadEventParticipants() {
+    console.log('Загрузка участников. ID:', editingEventId);
     try {
         const participantsTable = document.querySelector('.participants-table');
         const participantsEmpty = document.getElementById('participantsEmpty');
@@ -669,12 +677,13 @@ async function loadEventParticipants() {
                 }
             }
         );
-
+        console.log('Ответ сервера:', response.status);
         if (!response.ok) {
             throw new Error('Не удалось загрузить участников');
         }
 
         const participants = await response.json();
+        console.log('Участники с сервера:', participants);
 
         const maxParticipants =
             Number(document.getElementById('maxParticipants').value) || 0;
@@ -712,22 +721,26 @@ async function loadEventParticipants() {
             });
 
             const actionCell = document.createElement('td');
-            const deleteButton = document.createElement('button');
-            const deleteImage = document.createElement('img');
 
-            deleteButton.type = 'button';
-            deleteButton.classList.add('participant-delete-btn');
+            if (editingEventStatus !== 'COMPLETED') {
+                const deleteButton = document.createElement('button');
+                const deleteImage = document.createElement('img');
 
-            deleteImage.src = 'images/trash-can.svg';
-            deleteImage.alt = 'Удалить участника';
+                deleteButton.type = 'button';
+                deleteButton.classList.add('participant-delete-btn');
 
-            deleteButton.appendChild(deleteImage);
+                deleteImage.src = 'images/trash-can.svg';
+                deleteImage.alt = 'Удалить участника';
 
-            deleteButton.addEventListener('click', function () {
-                removeEventParticipant(participant.userId);
-            });
+                deleteButton.appendChild(deleteImage);
 
-            actionCell.appendChild(deleteButton);
+                deleteButton.addEventListener('click', function () {
+                    removeEventParticipant(participant.userId);
+                });
+
+                actionCell.appendChild(deleteButton);
+            }
+
             row.appendChild(actionCell);
 
             participantsTableBody.appendChild(row);
@@ -768,7 +781,11 @@ async function removeEventParticipant(userId) {
         );
 
         if (!response.ok) {
-            throw new Error('Не удалось удалить участника');
+            const errorText = await response.text();
+
+            console.error('Ответ сервера при удалении:', response.status, errorText);
+
+            throw new Error('Не удалось удалить мероприятие');
         }
 
         await loadEventParticipants();

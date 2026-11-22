@@ -1860,16 +1860,28 @@ body.auth-page {
 }
 
 /*Мои баллы*/
-.my-events-title2{
-    width: 290px;
+.my-events-title2 {
+    width: 550px;
     font-size: 32px;
     margin: 50px 108px 20px;
     white-space: nowrap;
 }
-.volunteer-points {
-    width: 481px;
-    height: 240px;
+
+.volunteer-points-wrapper {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 30px;
+    align-items: stretch;
     margin: 20px 108px;
+    width: max-content;
+}
+
+.volunteer-points,
+.last-points {
+    flex: 0 0 600px;
+    width: 550px;
+    height: 300px;
+    margin: 0;
     background: #FFFFFF;
     box-shadow: 0px 0px 5.6px rgba(0, 0, 0, 0.25);
     border-radius: 25px;
@@ -1897,6 +1909,20 @@ body.auth-page {
     color: #8C8C8C;
 }
 
+.recent-points-list {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+    margin: 26px 21px 0;
+}
+
+.recent-points-list p {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.5;
+    color: #8C8C8C;
+}
+
 .points-row {
     display: flex;
     align-items: center;
@@ -1913,9 +1939,6 @@ body.auth-page {
     font-size: 16px;
     font-weight: bold;
 }
-
-
-
 
 
 

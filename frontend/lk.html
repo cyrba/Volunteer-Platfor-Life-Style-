@@ -52,20 +52,26 @@
                 </div>
             </section>
             <h2 class="my-events-title2">Мои баллы</h2>
-            <div class="volunteer-points">
-                <h3 class="my-events-points">
-                    Сумма баллов: <span id="totalPoints">0</span>
-                </h3>
-            
-                <div class="my-point-text">
-                    <div class="points-row">
-                        <p>Уровень волонтера:</p>
-                        <span id="volunteerLevel">—</span>
+            <div class="volunteer-points-wrapper">
+                <div class="volunteer-points">
+                    <h3 class="my-events-points">
+                        Сумма баллов: <span id="totalPoints">0</span>
+                    </h3>
+                    <div class="my-point-text">
+                        <div class="points-row">
+                            <p>Уровень волонтера:</p>
+                            <span id="volunteerLevel">—</span>
+                        </div>
+                        <div class="points-row">
+                            <p>До следующего уровня:</p>
+                            <span id="nextLevelPoints">—</span>
+                        </div>
                     </div>
-            
-                    <div class="points-row">
-                        <p>До следующего уровня:</p>
-                        <span id="nextLevelPoints">—</span>
+                </div>
+                <div class="last-points">
+                    <h3 class="my-events-points">Последние начисления</h3>
+                    <div id="recentPointsList" class="recent-points-list">
+                        <p class="no-points">Начислений пока нет</p>
                     </div>
                 </div>
             </div>
