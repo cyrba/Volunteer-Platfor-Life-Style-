@@ -29,7 +29,7 @@
       </nav>
       <div class="header-buttons">
         <a href="#" class="btn-applications">Мои заявки</a>
-        <a href="#" class="btn-profile">Профиль</a>
+        <a href="lk.html" class="btn-profile">Профиль</a>
       </div>
     </div>
   </header>
@@ -118,7 +118,9 @@
             Прикрепить фотографию
           </label>
           <input type="file" id="photo" name="photo" accept="image/jpeg,image/png,image/webp" class="photo-input">
-
+          <button type="button" class="list-event-btn" id="listEventBtn">
+            <img src="images/list.svg" alt="Список участников">
+          </button>
         </form>
       </div>
       <div class="modal-preview">
@@ -152,7 +154,48 @@
           <img src="images/trash-can.svg" alt="Удалить мероприятие">
         </button>
       </div>
-    </div>
+      <div class="participants-view" id="participantsView">
+        <div class="participants-header">
+          <h2>Данные об участниках</h2>
+          <div class="participants-count" id="participantsCount">
+            Записано участников: 0 из 0
+          </div>
+          <button type="button" class="participants-close" id="participantsClose">
+            <img src="images/cross.svg" alt="Закрыть">
+          </button>
+        </div>
+        <div class="participants-table-wrapper">
+          <table class="participants-table">
+            <colgroup>
+              <col class="participant-name">
+              <col class="participant-surname">
+              <col class="participant-phone">
+              <col class="participant-email">
+              <col class="participant-date">
+              <col class="participant-actions">
+            </colgroup>
+            <thead>
+              <tr>
+                <th>Имя</th>
+                <th>Фамилия</th>
+                <th>Телефон</th>
+                <th>Почта</th>
+                <th>Время записи</th>
+                <th></th>
+              </tr>
+            </thead>
+        
+            <tbody id="participantsTableBody"></tbody>
+          </table>
+          <div class="participants-empty" id="participantsEmpty">
+            Нет записанных участников
+          </div>
+        </div>
+        <button type="button" id="participantsBack" class="participants-back">
+          <img src="images/back.svg" alt="Назад">
+        </button>
+      </div>
+      </div>
   </div>
   <script src="script.js"></script>
 </body>

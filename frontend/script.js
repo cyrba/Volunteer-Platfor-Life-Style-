@@ -281,6 +281,55 @@ const viewMaxParticipants = document.querySelector('#viewMaxParticipants');
 const viewLocation = document.querySelector('#viewLocation');
 const viewPhoto = document.querySelector('#viewPhoto');
 
+// ПЕРЕЛИСТЫВАНИЕ МОИХ МЕРОПРИЯТИЙ
+
+const myEventsTrack = document.querySelector('#myEventsTrack');
+const myEventsPrev = document.querySelector('#myEventsPrev');
+const myEventsNext = document.querySelector('#myEventsNext');
+
+let myEventsPage = 0;
+
+function updateMyEventsSlider() {
+    if (!myEventsTrack || !myEventsPrev || !myEventsNext) return;
+
+    const totalCards = myEventsTrack.querySelectorAll('.event-card2').length;
+    const totalPages = Math.ceil(totalCards / 4);
+
+    myEventsPage = Math.min(
+        myEventsPage,
+        Math.max(0, totalPages - 1)
+    );
+
+    const pageWidth = 4 * (290 + 20);
+
+    myEventsTrack.style.transform =
+        `translateX(-${myEventsPage * pageWidth}px)`;
+
+    myEventsPrev.disabled = myEventsPage === 0;
+    myEventsNext.disabled = myEventsPage >= totalPages - 1;
+}
+
+if (myEventsPrev && myEventsNext) {
+
+    myEventsPrev.addEventListener('click', function () {
+        if (myEventsPage > 0) {
+            myEventsPage--;
+            updateMyEventsSlider();
+        }
+    });
+
+    myEventsNext.addEventListener('click', function () {
+        const totalPages = Math.ceil(
+            myEventsTrack.querySelectorAll('.event-card2').length / 4
+        );
+
+        if (myEventsPage < totalPages - 1) {
+            myEventsPage++;
+            updateMyEventsSlider();
+        }
+    });
+}
+
 // ЗАПИСИ ПОЛЬЗОВАТЕЛЯ НА МЕРОПРИЯТИЯ
 
 const joinEventBtn = document.querySelector('#joinEventBtn');
@@ -292,14 +341,30 @@ let currentViewedEventId = null;
 async function loadJoinedEvents() {
 
     const token = localStorage.getItem('token');
+    const myEventsTrack = document.querySelector('#myEventsTrack');
 
     if (!token) {
         joinedEventIds = new Set();
+
+        if (myEventsTrack) {
+            myEventsTrack.innerHTML = `
+            <p class="my-events-empty">
+                Вы пока не записаны ни на одно мероприятие.
+            </p>
+        `;
+
+            myEventsTrack.style.transform = 'translateX(0)';
+
+            myEventsPrev?.classList.add('my-events-arrow-hidden');
+            myEventsNext?.classList.add('my-events-arrow-hidden');
+        }
+
         return;
     }
+
     try {
         const response = await fetch(
-            'http://104.143.201.89/api/auth/me',
+            'https://voltpu.ru/api/auth/me',
             {
                 headers: {
                     'Authorization': `Bearer ${token}`
@@ -309,15 +374,77 @@ async function loadJoinedEvents() {
         if (!response.ok) {
             throw new Error('Не удалось получить записи пользователя');
         }
+
         const profile = await response.json();
+        console.log('Общее количество баллов:', profile.totalPoints);
+        console.log('Последние начисления:', profile.recentPointsTransactions);
+        console.log('Данные профиля:', profile);
+        console.log('Баллы:', profile.totalPoints);
+
+        // Отображаем сумму баллов
+        const totalPointsElement = document.querySelector('#totalPoints');
+
+        if (totalPointsElement) {
+            totalPointsElement.textContent = profile.totalPoints ?? 0;
+        }
+
+        const myEvents = profile.myEvents || [];
+
+        // Сортировка мероприятий по статусу
+        const statusOrder = {
+            ACTIVE: 1,
+            STARTED: 2,
+            COMPLETED: 3
+        };
+
+        myEvents.sort((a, b) => {
+            return statusOrder[a.status] - statusOrder[b.status];
+        });
 
         joinedEventIds = new Set(
-            (profile.myEvents || []).map(event => Number(event.id))
+            myEvents.map(event => Number(event.id))
         );
+
+        // Отображаем мероприятия в личном кабинете
+        if (myEventsTrack) {
+            myEventsTrack.innerHTML = '';
+
+            const myEventsWrapper = document.querySelector('.my-events-wrapper');
+
+            if (myEvents.length === 0) {
+                myEventsTrack.style.transform = 'translateX(0)';
+
+                myEventsTrack.innerHTML = `
+            <p class="my-events-empty">
+                Вы пока не записаны ни на одно мероприятие.
+            </p>
+        `;
+
+                myEventsPrev?.classList.add('my-events-arrow-hidden');
+                myEventsNext?.classList.add('my-events-arrow-hidden');
+
+            } else {
+                myEvents.forEach(event => {
+                    addEventCard(event, myEventsTrack);
+                });
+
+                myEventsPage = 0;
+
+                myEventsPrev?.classList.remove('my-events-arrow-hidden');
+                myEventsNext?.classList.remove('my-events-arrow-hidden');
+
+                updateMyEventsSlider();
+            }
+        }
+
     } catch (error) {
         console.error('Ошибка получения записей:', error);
         joinedEventIds = new Set();
     }
+}
+
+if (document.querySelector('#myEventsTrack')) {
+    loadJoinedEvents();
 }
 
 // Обновляем текст кнопки
@@ -368,7 +495,7 @@ async function openEventView(data) {
 
     // Загружаем фотографию
     viewPhoto.src = data.photoPath
-        ? `http://104.143.201.89/${data.photoPath}`
+        ? `https://voltpu.ru/${data.photoPath}`
         : 'images/img_0.svg';
 
     // Открываем окно
@@ -397,7 +524,7 @@ if (joinEventBtn) {
             joinEventBtn.disabled = true;
 
             const response = await fetch(
-                `http://104.143.201.89/api/events/${currentViewedEventId}/join`,
+                `https://voltpu.ru/api/events/${currentViewedEventId}/join`,
                 {
                     method: isJoined ? 'DELETE' : 'POST',
                     headers: {
@@ -411,15 +538,22 @@ if (joinEventBtn) {
                 throw new Error(errorText || 'Не удалось изменить запись');
             }
 
+
             if (isJoined) {
                 joinedEventIds.delete(Number(currentViewedEventId));
+
+                // Сразу обновляем список мероприятий в личном кабинете
+                await loadJoinedEvents();
+
                 alert('Вы отменили запись на мероприятие.');
             } else {
                 joinedEventIds.add(Number(currentViewedEventId));
+
                 alert('Вы успешно записались на мероприятие!');
             }
 
             updateJoinButton(currentViewedEventId);
+
 
         } catch (error) {
             console.error('Ошибка записи на мероприятие:', error);
@@ -433,7 +567,7 @@ if (joinEventBtn) {
 
 // ОТКРЫТИЕ ОКНА РЕДАКТИРОВАНИЯ
 function openEventEdit(data, card) {
-
+    modalWindow.classList.remove('participants-open');
     editingEventId = data.id;
     editingCard = card;
     deleteEventBtn.style.display = 'block';
@@ -461,7 +595,7 @@ function openEventEdit(data, card) {
 
     // Показываем текущую фотографию
     previewPhoto.src = data.photoPath
-        ? `http://104.143.201.89/${data.photoPath}`
+        ? `https://voltpu.ru/${data.photoPath}`
         : 'images/img_0.svg';
 
     // Обновляем предпросмотр
@@ -498,6 +632,170 @@ if (createButton && modal && modalWindow) {
     });
 }
 
+// ОТКРЫТИЕ СПИСКА УЧАСТНИКОВ
+
+const listEventBtn = document.getElementById('listEventBtn');
+const participantsTableBody = document.getElementById('participantsTableBody');
+const participantsCount = document.getElementById('participantsCount');
+const participantsBack = document.getElementById('participantsBack');
+const participantsClose = document.getElementById('participantsClose');
+
+// Открытие списка участников
+if (listEventBtn) {
+    listEventBtn.addEventListener('click', async function () {
+        if (!editingEventId) return;
+
+        modalWindow.classList.add('participants-open');
+
+        await loadEventParticipants();
+    });
+}
+
+// Получение списка участников
+async function loadEventParticipants() {
+    try {
+        const participantsTable = document.querySelector('.participants-table');
+        const participantsEmpty = document.getElementById('participantsEmpty');
+
+        participantsTable.style.display = 'none';
+        participantsEmpty.style.display = 'none';
+        const token = localStorage.getItem('token');
+
+        const response = await fetch(
+            `https://voltpu.ru/api/events/${editingEventId}/participants`,
+            {
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error('Не удалось загрузить участников');
+        }
+
+        const participants = await response.json();
+
+        const maxParticipants =
+            Number(document.getElementById('maxParticipants').value) || 0;
+
+        participantsCount.textContent =
+            `Записано участников: ${participants.length} из ${maxParticipants}`;
+
+        participantsTableBody.innerHTML = '';
+
+        if (participants.length === 0) {
+            document.querySelector('.participants-table').style.display = 'none';
+            participantsEmpty.style.display = 'flex';
+            participantsEmpty.textContent = 'Нет записанных участников';
+            return;
+        }
+
+        document.querySelector('.participants-table').style.display = 'table';
+        participantsEmpty.style.display = 'none';
+
+        participants.forEach(participant => {
+            const row = document.createElement('tr');
+
+            const values = [
+                participant.name,
+                participant.surname,
+                participant.phoneNumber,
+                participant.email,
+                formatRegistrationDate(participant.registeredAt)
+            ];
+
+            values.forEach(value => {
+                const cell = document.createElement('td');
+                cell.textContent = value || '—';
+                row.appendChild(cell);
+            });
+
+            const actionCell = document.createElement('td');
+            const deleteButton = document.createElement('button');
+            const deleteImage = document.createElement('img');
+
+            deleteButton.type = 'button';
+            deleteButton.classList.add('participant-delete-btn');
+
+            deleteImage.src = 'images/trash-can.svg';
+            deleteImage.alt = 'Удалить участника';
+
+            deleteButton.appendChild(deleteImage);
+
+            deleteButton.addEventListener('click', function () {
+                removeEventParticipant(participant.userId);
+            });
+
+            actionCell.appendChild(deleteButton);
+            row.appendChild(actionCell);
+
+            participantsTableBody.appendChild(row);
+        });
+
+    } catch (error) {
+        console.error('Ошибка загрузки участников:', error);
+        alert('Не удалось загрузить список участников');
+    }
+}
+
+// Форматирование даты записи
+function formatRegistrationDate(value) {
+    if (!value) return '—';
+
+    const [date, time] = value.split('T');
+
+    return `${date.split('-').reverse().join('.')} ${time ? time.slice(0, 5) : ''}`;
+}
+
+// Удаление участника
+async function removeEventParticipant(userId) {
+    if (!confirm('Вы действительно хотите удалить участника из мероприятия?')) {
+        return;
+    }
+
+    try {
+        const token = localStorage.getItem('token');
+
+        const response = await fetch(
+            `https://voltpu.ru/api/events/${editingEventId}/participants/${userId}`,
+            {
+                method: 'DELETE',
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error('Не удалось удалить участника');
+        }
+
+        await loadEventParticipants();
+
+    } catch (error) {
+        console.error('Ошибка удаления участника:', error);
+        alert('Не удалось удалить участника');
+    }
+}
+
+// Возврат к редактированию мероприятия
+if (participantsBack) {
+    participantsBack.addEventListener('click', function () {
+        modalWindow.classList.remove('participants-open');
+    });
+}
+
+// Закрытие всего модального окна
+if (participantsClose) {
+    participantsClose.addEventListener('click', function () {
+        modalWindow.classList.remove('participants-open');
+        modal.classList.remove('active');
+        modalWindow.classList.remove('active');
+    });
+}
+
+
 // Удаление мероприятия
 if (deleteEventBtn) {
     deleteEventBtn.addEventListener('click', async function () {
@@ -522,7 +820,7 @@ if (deleteEventBtn) {
             }
 
             const response = await fetch(
-                `http://104.143.201.89/api/events/${editingEventId}`,
+                `https://voltpu.ru/api/events/${editingEventId}`,
                 {
                     method: 'DELETE',
                     headers: {
@@ -695,8 +993,8 @@ if (eventForm) {
 
         try {
             const url = isEditing
-                ? `http://104.143.201.89/api/events/${editingEventId}`
-                : 'http://104.143.201.89/api/events';
+                ? `https://voltpu.ru/api/events/${editingEventId}`
+                : 'https://voltpu.ru/api/events';
 
             const token = localStorage.getItem('token');
 
@@ -865,7 +1163,7 @@ function truncateDescription(element, text, maxLines = 2) {
     });
 }
 
-function addEventCard(data) {
+function addEventCard(data, target = null) {
     // Создаём карточку
     const card = document.createElement('div');
     card.className = 'event-card2';
@@ -878,7 +1176,7 @@ function addEventCard(data) {
     const image = document.createElement('img');
     image.className = 'png2';
     image.src = data.photoPath
-        ? `http://104.143.201.89/${data.photoPath}`
+        ? `https://voltpu.ru/${data.photoPath}`
         : 'images/img_0.svg';
     image.alt = data.title;
 
@@ -886,23 +1184,23 @@ function addEventCard(data) {
 
     // Кнопка редактирования
     // Кнопка редактирования только на административной странице
-if (createButton && modal && modalWindow) {
-    const editButton = document.createElement('button');
-    editButton.className = 'card-edit-btn';
-    editButton.type = 'button';
+    if (createButton && modal && modalWindow) {
+        const editButton = document.createElement('button');
+        editButton.className = 'card-edit-btn';
+        editButton.type = 'button';
 
-    const editIcon = document.createElement('img');
-    editIcon.src = 'images/pencil.svg';
-    editIcon.alt = 'Редактировать';
+        const editIcon = document.createElement('img');
+        editIcon.src = 'images/pencil.svg';
+        editIcon.alt = 'Редактировать';
 
-    editButton.append(editIcon);
-    imageWrap.append(editButton);
+        editButton.append(editIcon);
+        imageWrap.append(editButton);
 
-    editButton.addEventListener('click', function () {
-        console.log('Нажат карандаш!', data);
-        openEventEdit(data, card);
-    });
-}
+        editButton.addEventListener('click', function () {
+            console.log('Нажат карандаш!', data);
+            openEventEdit(data, card);
+        });
+    }
 
     // Блок содержимого
     const content = document.createElement('div');
@@ -972,8 +1270,37 @@ if (createButton && modal && modalWindow) {
         image.classList.add('loaded');
     }
 
+    if (target) {
+        if (target.id === 'myEventsTrack') {
+            const eventItem = document.createElement('div');
+            eventItem.className = 'my-event-item';
 
-    if (editingCard && editingEventId == data.id) {
+            const status = document.createElement('div');
+            status.className = 'my-event-status';
+
+            const eventStatus = String(data.status || '').toUpperCase();
+            console.log('Мероприятие:', data.title, '| Статус:', data.status);
+
+            if (eventStatus === 'ACTIVE') {
+                status.textContent = 'Активно';
+                status.classList.add('status-active');
+            } else if (eventStatus === 'STARTED') {
+                status.textContent = 'Идёт';
+                status.classList.add('status-started');
+            } else if (eventStatus === 'COMPLETED') {
+                status.textContent = 'Завершено';
+                status.classList.add('status-completed');
+            } else {
+                status.textContent = 'Статус не определён';
+                console.warn('Неизвестный статус мероприятия:', data);
+            }
+
+            eventItem.append(card, status);
+            target.append(eventItem);
+        } else {
+            target.append(card);
+        }
+    } else if (editingCard && editingEventId == data.id) {
         editingCard.replaceWith(card);
         editingCard = card;
     } else if (eventsGrid) {
@@ -999,7 +1326,7 @@ function addMainEventCard(data) {
     const image = document.createElement('img');
     image.className = 'png1';
     image.src = data.photoPath
-        ? `http://104.143.201.89/${data.photoPath}`
+        ? `https://voltpu.ru/${data.photoPath}`
         : 'images/img_0.svg';
     image.alt = data.title || 'Мероприятие';
 
@@ -1084,7 +1411,7 @@ async function loadMainEvents() {
     if (!mainEventList) return;
 
     try {
-        const response = await fetch('http://104.143.201.89/api/events');
+        const response = await fetch('https://voltpu.ru/api/events');
 
         if (!response.ok) {
             throw new Error('Не удалось загрузить мероприятия');
@@ -1111,7 +1438,7 @@ async function loadEvents() {
     if (!eventsGrid) return;
 
     try {
-        const response = await fetch('http://104.143.201.89/api/events');
+        const response = await fetch('https://voltpu.ru/api/events');
 
         if (!response.ok) {
             throw new Error('Не удалось загрузить мероприятия');
@@ -1143,20 +1470,20 @@ const previewDescription = document.querySelector('#previewDescription');
 const previewLocation = document.querySelector('#previewLocation');
 
 if (titleInput && previewTitle) {
-    titleInput.addEventListener('input', function() {
+    titleInput.addEventListener('input', function () {
         previewTitle.textContent = titleInput.value || 'Название мероприятия';
     });
 }
 
 if (descriptionInput && previewDescription) {
-    descriptionInput.addEventListener('input', function() {
+    descriptionInput.addEventListener('input', function () {
         previewDescription.textContent =
             descriptionInput.value || 'Описание мероприятия';
     });
 }
 
 if (locationInput && previewLocation) {
-    locationInput.addEventListener('input', function() {
+    locationInput.addEventListener('input', function () {
         previewLocation.textContent =
             locationInput.value || 'Адрес мероприятия';
     });
@@ -1186,7 +1513,7 @@ if (loginBtn) {
             loginMessage.textContent = 'Выполняется вход...';
 
             const response = await fetch(
-                'http://104.143.201.89/api/auth/login',
+                'https://voltpu.ru/api/auth/login',
                 {
                     method: 'POST',
                     headers: {
@@ -1261,7 +1588,7 @@ if (eventLoginBtn) {
             loginMessage.textContent = 'Выполняется вход...';
 
             const response = await fetch(
-                'http://104.143.201.89/api/auth/login',
+                'https://voltpu.ru/api/auth/login',
                 {
                     method: 'POST',
                     headers: {
@@ -1316,25 +1643,25 @@ if (eventLoginBtn) {
 
 /*КАЛЕНДАААААААРЬ*/
 
-  function updateHeaderDate() {
+function updateHeaderDate() {
     const dateElement = document.getElementById('real-date');
     if (!dateElement) return;
 
     const now = new Date();
     const months = [
-      'января', 'февраля', 'марта', 'апреля', 'мая', 'июня',
-      'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'
+        'января', 'февраля', 'марта', 'апреля', 'мая', 'июня',
+        'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'
     ];
     const day = now.getDate();
     const month = months[now.getMonth()];
     const year = now.getFullYear();
-    
-    let academicYearStart = new Date(year, 8, 1); 
-   
+
+    let academicYearStart = new Date(year, 8, 1);
+
     if (now.getMonth() < 8) {
-      academicYearStart = new Date(year - 1, 8, 1);
+        academicYearStart = new Date(year - 1, 8, 1);
     }
-    const startDayOfWeek = academicYearStart.getDay() || 7; 
+    const startDayOfWeek = academicYearStart.getDay() || 7;
     const firstMonday = new Date(academicYearStart);
     firstMonday.setDate(academicYearStart.getDate() - startDayOfWeek + 1);
     firstMonday.setHours(0, 0, 0, 0);
@@ -1346,42 +1673,42 @@ if (eventLoginBtn) {
 
     const weekParity = (weekNumber % 2 === 0) ? 'чётная неделя' : 'нечётная неделя';
 
-    
+
     dateElement.textContent = `${day} ${month} ${year}, ${weekParity}`;
-  }
+}
 
-  updateHeaderDate();
+updateHeaderDate();
 
- 
-/*ошибка в поле*/  
+
+/*ошибка в поле*/
 const checkLoginBtn = document.querySelector('.btn-login');
 if (checkLoginBtn) {
-  const fieldLogin = document.getElementById('login-input');
-  const fieldPassword = document.getElementById('password-input');
+    const fieldLogin = document.getElementById('login-input');
+    const fieldPassword = document.getElementById('password-input');
 
-  [fieldLogin, fieldPassword].forEach(function (input) {
-    input.addEventListener('input', function () {
-      input.parentElement.classList.remove('input-error');
-      input.placeholder = '';
+    [fieldLogin, fieldPassword].forEach(function (input) {
+        input.addEventListener('input', function () {
+            input.parentElement.classList.remove('input-error');
+            input.placeholder = '';
+        });
     });
-  });
 
-  checkLoginBtn.addEventListener('click', function (event) {
-    const loginVal = fieldLogin.value.trim();
-    const passVal = fieldPassword.value.trim();
-    if (loginVal === '' || passVal === '') {
-      event.preventDefault();
+    checkLoginBtn.addEventListener('click', function (event) {
+        const loginVal = fieldLogin.value.trim();
+        const passVal = fieldPassword.value.trim();
+        if (loginVal === '' || passVal === '') {
+            event.preventDefault();
 
-      if (loginVal === '') {
-        fieldLogin.parentElement.classList.add('input-error');
-        fieldLogin.placeholder = 'Обязательное поле';
-      }
-      if (passVal === '') {
-        fieldPassword.parentElement.classList.add('input-error');
-        fieldPassword.placeholder = 'Обязательное поле';
-      }
-    }
-  });
+            if (loginVal === '') {
+                fieldLogin.parentElement.classList.add('input-error');
+                fieldLogin.placeholder = 'Обязательное поле';
+            }
+            if (passVal === '') {
+                fieldPassword.parentElement.classList.add('input-error');
+                fieldPassword.placeholder = 'Обязательное поле';
+            }
+        }
+    });
 }
 
 
@@ -1389,11 +1716,11 @@ if (checkLoginBtn) {
 const eyeIcon = document.querySelector('.field-eye');
 const passField = document.getElementById('password-input');
 if (eyeIcon && passField) {
-  eyeIcon.addEventListener('click', function () {
-    passField.classList.toggle('show-password');
-    
+    eyeIcon.addEventListener('click', function () {
+        passField.classList.toggle('show-password');
 
-  });
+
+    });
 }
 
 

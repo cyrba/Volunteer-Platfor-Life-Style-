@@ -22,7 +22,7 @@
             </div>
             <nav>
                 <a href="index.html">Главная</a>
-                <a href="#event-title">Мероприятия</a>
+                <a href="index.html#event">Мероприятия</a>
                 <a href="index.html#about-us">О нас</a>
                 <a href="index.html#advantages">Преимущества</a>
             </nav>
@@ -35,7 +35,7 @@
     <div class="container">
         <div class="container lk-container">   
             <section class="my-events">
-                <h2 class="my-events-title">Мои мероприятия</h2>
+                <h2 class="my-events-title1">Мои мероприятия</h2>
                 <div class="my-events-wrapper">
                     <button class="events-arrow events-arrow-left" id="myEventsPrev" type="button"
                         aria-label="Предыдущие мероприятия">
@@ -51,9 +51,81 @@
                     </button>
                 </div>
             </section>
+            <h2 class="my-events-title2">Мои баллы</h2>
+            <div class="volunteer-points">
+                <h3 class="my-events-points">
+                    Сумма баллов: <span id="totalPoints">0</span>
+                </h3>
+            
+                <div class="my-point-text">
+                    <div class="points-row">
+                        <p>Уровень волонтера:</p>
+                        <span id="volunteerLevel">—</span>
+                    </div>
+            
+                    <div class="points-row">
+                        <p>До следующего уровня:</p>
+                        <span id="nextLevelPoints">—</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="event-modal-overlay" id="viewEventModal">
+        <div class="event-modal">
+            <div class="modal-form">
+                <h2 id="modalTitle">Информация о мероприятии</h2>
+                <form id="viewEventForm">
+                    <label for="viewTitle">Название</label>
+                    <input type="text" id="viewTitle" readonly>
+                    <label for="viewDescription">Описание</label>
+                    <textarea id="viewDescription" readonly></textarea>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="viewDate">Дата</label>
+                            <input type="date" id="viewDate" readonly>
+                        </div>
+                        <div class="form-group">
+                            <label for="viewTime">Время</label>
+                            <input type="time" id="viewTime" readonly>
+                        </div>
+                    </div>
+                    <label for="viewMaxParticipants">Количество участников</label>
+                    <input type="number" id="viewMaxParticipants" readonly>
+                    <label for="viewLocation">Адрес проведения</label>
+                    <input type="text" id="viewLocation" readonly>
+                </form>
+            </div>
+            <div class="modal-preview">
+                <button class="modal-close" type="button">
+                    <img src="images/cross.svg" alt="Крест">
+                </button>
+                <h4>Просмотр</h4>
+                <div class="event-card3">
+                    <div class="card-image-wrap">
+                        <img src="images/img_0.svg" alt="" class="png2" id="viewPhoto">
+                    </div>
+                    <div class="card-content">
+                        <span class="card-date2" id="viewPreviewDate">дд.мм.гггг</span>
+                        <h3 class="card-title" id="viewPreviewTitle">
+                            Название мероприятия
+                        </h3>
+                        <p class="card-text" id="viewPreviewDescription">
+                            Здесь будет описание мероприятия.
+                        </p>
+                        <img src="images/palochka.svg" alt="">
+                        <div class="card-geo">
+                            <img src="images/geolock.svg" alt="" class="geo-icon">
+                            <span id="viewPreviewLocation">Адрес проведения</span>
+                        </div>
+                        <button class="card-btn" type="button" id="joinEventBtn">Записаться</button>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
     <script src="script.js"></script>
 </body>
 
 </html>
+
