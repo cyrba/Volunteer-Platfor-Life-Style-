@@ -1723,61 +1723,115 @@ if (eyeIcon && passField) {
     });
 }
 
+/*вход и регистрация*/
+const AUTH_API = 'https://voltpu.ru/api/auth';
 
+const authButton = document.querySelector('.btn-login');
+const authMode = document.body.dataset.auth;
+if (authButton && authMode) {
 
+    const fieldLogin = document.getElementById('login-input');
+    const fieldPassword = document.getElementById('password-input');
+    const errorBox = document.getElementById('error-message');
+    const buttonHtml = authButton.innerHTML;
 
+    function showError(text) {
+        errorBox.textContent = text;
+    }
 
-/*регистрация и авторизация*/
-async function register(email, password) {
+    [fieldLogin, fieldPassword].forEach(function (input) {
+        input.addEventListener('input', function () {
+            input.parentElement.classList.remove('input-error');
+            input.placeholder = '';
+            showError('');
+        });
 
-  const regResponse = await fetch('http://104.143.201.89/api/auth/register', {
-   method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({
-                        email: email,
-                        password: password
-                    })
-                }
+        input.addEventListener('keydown', function (event) {
+            if (event.key === 'Enter') authButton.click();
+        });
+    });
+
+    function getRoleFromToken(token) {
+        try {
+            const payload = token.split('.')[1]
+                .replace(/-/g, '+').replace(/_/g, '/');
+            return JSON.parse(atob(payload)).role;
+        } catch (e) {
+            return null;
+        }
+    }
+
+    async function sendAuth(path, email, password) {
+        const response = await fetch(AUTH_API + path,
+            {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    email: email,
+                    password: password
+                })
+            }
+        );
+
+        const data = await response.json().catch(function () {
+            return {};
+        });
+
+        if (!response.ok) {
+            throw new Error(data.message || 'Ошибка сервера, попробуйте позже');
+        }
+        return data;
+    }
+
+    async function login(email, password) {
+        const data = await sendAuth('/login', email, password);
+        
+        /*сщраняем jwt*/
+        localStorage.setItem('token', data.token);
+
+        if (getRoleFromToken(data.token) === 'ORGANIZER') {
+            window.location.href = 'admin.html';
+        } else {
+            window.location.href = 'index.html';
+        }
+    }
+
+    authButton.addEventListener('click', async function (event) {
+        event.preventDefault();
+
+        const email = fieldLogin.value.trim();
+        const password = fieldPassword.value.trim();
+
+        if (email === '' || password === '') {
+            if (email === '') {
+                fieldLogin.parentElement.classList.add('input-error');
+                fieldLogin.placeholder = 'Обязательное поле';
+            }
+            if (password === '') {
+                fieldPassword.parentElement.classList.add('input-error');
+                fieldPassword.placeholder = 'Обязательное поле';
+            }
+            return;
+        }
+
+        try {
+            if (authMode === 'register') {
+                await sendAuth('/register', email, password);
+            }
+
+            await login(email, password);
+        } catch (error) {
+            showError(
+                error instanceof TypeError
+                    ? 'Нет связи с сервером'
+                    : error.message
             );
-
-  if (!regResponse.ok) {
-    const err = await regResponse.json().catch(() => ({}));
-    throw new Error(err.message || 'Не удалось зарегистрироваться');
-  }
-
-  const loginResponse = await fetch('http://104.143.201.89/api/auth/login', {
-    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({
-                        email: email,
-                        password: password
-                    })
-                }
-            );
-
-  const data = await loginResponse.json();
-  if (!loginResponse.ok) throw new Error(data.message || 'Ошибка входа');
-
-  /*сщхраняем Jwt тут*/
-  localStorage.setItem('token', data.token);
-  localStorage.setItem('role', data.role);
-  window.location.href = 'index.html';
+            authButton.innerHTML = buttonHtml;
+            authButton.style.pointerEvents = '';
+        }
+    });
 }
-
-document.querySelector('.btn-login').addEventListener('click', async () => {
-  try {
-    await register(
-      document.getElementById('login-input').value.trim(),
-      document.getElementById('password-input').value
-    );
-  } catch (e) {
-    document.getElementById('error-message').textContent = e.message;
-  }
-});
-
 
 
