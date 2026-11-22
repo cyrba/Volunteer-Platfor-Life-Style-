@@ -1395,3 +1395,62 @@ if (eyeIcon && passField) {
 
   });
 }
+
+
+
+
+
+/*регистрация и авторизация*/
+async function register(email, password) {
+
+  const regResponse = await fetch('http://104.143.201.89/api/auth/register', {
+   method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        email: email,
+                        password: password
+                    })
+                }
+            );
+
+  if (!regResponse.ok) {
+    const err = await regResponse.json().catch(() => ({}));
+    throw new Error(err.message || 'Не удалось зарегистрироваться');
+  }
+
+  const loginResponse = await fetch('http://104.143.201.89/api/auth/login', {
+    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        email: email,
+                        password: password
+                    })
+                }
+            );
+
+  const data = await loginResponse.json();
+  if (!loginResponse.ok) throw new Error(data.message || 'Ошибка входа');
+
+  /*сщхраняем Jwt тут*/
+  localStorage.setItem('token', data.token);
+  localStorage.setItem('role', data.role);
+  window.location.href = 'index.html';
+}
+
+document.querySelector('.btn-login').addEventListener('click', async () => {
+  try {
+    await register(
+      document.getElementById('login-input').value.trim(),
+      document.getElementById('password-input').value
+    );
+  } catch (e) {
+    document.getElementById('error-message').textContent = e.message;
+  }
+});
+
+
+
