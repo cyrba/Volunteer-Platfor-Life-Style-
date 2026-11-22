@@ -5,6 +5,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 
 @Getter
 @Entity
@@ -34,6 +35,6 @@ public class EventParticipant {
     public EventParticipant(Event event, User user) {
         this.event = event;
         this.user = user;
-        this.registeredAt = LocalDateTime.now();
+        this.registeredAt = LocalDateTime.now(ZoneId.of("Asia/Tomsk"));
     }
 }

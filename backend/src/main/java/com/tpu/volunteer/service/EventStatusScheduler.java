@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.List;
 
 @Service
@@ -34,7 +35,7 @@ public class EventStatusScheduler {
     @Scheduled(fixedRate = 60000)
     @Transactional
     public void updateEventStatuses() {
-        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime now = LocalDateTime.now(ZoneId.of("Asia/Tomsk"));
 
         List<Event> activeEvents =
                 eventRepository.findAllByStatus(Event.EventStatus.ACTIVE);
