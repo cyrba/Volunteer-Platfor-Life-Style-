@@ -1,5 +1,6 @@
 package com.tpu.volunteer.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.tpu.volunteer.DTO.UpdateEventRequest;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -21,6 +22,7 @@ public class Event {
         STARTED,
         COMPLETED
     }
+    @JsonIgnore
     @OneToMany(mappedBy = "event")
     private List<PointsTransaction> pointsTransactions = new ArrayList<>();
 
@@ -70,6 +72,7 @@ public class Event {
     private LocalDateTime updatedAt;
     @Enumerated(EnumType.STRING)
     private EventStatus status = EventStatus.ACTIVE;
+
 
     @PrePersist
     protected void onCreate() {
