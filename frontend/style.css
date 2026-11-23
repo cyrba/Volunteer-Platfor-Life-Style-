@@ -752,7 +752,6 @@ html {
     height: 390px;
     min-width: 290px;
     max-width: 290px;
-    min-height: 390px;
     max-height: 390px;
     box-sizing: border-box;
     flex-shrink: 0;
@@ -821,9 +820,11 @@ html {
 
 .card-separator {
     display: block;
-    width: 255.05px;
-    height: 0;
-    border-top: 0.79332px solid #9D9D9D;
+    width: 246px;
+    min-width: 222px;
+    height: 0.5px;
+    min-height: 0.5px;
+    background-color: #E2E2E2;
     flex-shrink: 0;
     margin: 0px auto;
     transform: translateY(0px);
@@ -1763,8 +1764,8 @@ body.auth-page {
 
 .my-events-title1 {
     width: 290px;
-    font-size: 32px;
-    margin: 50px 108px 20px;
+    font-size: 35px;
+    margin: 50px 183px 20px;
     white-space: nowrap;
 }
 
@@ -1776,12 +1777,12 @@ body.auth-page {
 }
 
 .my-events-viewport {
-    width: 1220px;
-    max-width: 100%;
+    width: 1070px;
     min-height: 390px;
     display: flex;
     align-items: center;
     overflow: hidden;
+    box-sizing: border-box;
 }
 
 .my-events-empty {
@@ -1799,17 +1800,93 @@ body.auth-page {
     display: flex;
     flex-direction: row;
     justify-content: flex-start;
-    gap: 20px;
+    gap: 10px;
     width: max-content;
     flex-shrink: 0;
     transition: transform 0.4s ease;
 }
 
 .my-events-track .event-card2 {
-    width: 290px;
-    flex: 0 0 290px;
-    box-sizing: border-box;
+    width: 260px;
+    min-width: 260px;
+    max-width: 260px;
+    flex: 0 0 260px;
+    height: 352.5px;
+    min-height: 352.5px;
+    max-height: 352.5px;
 }
+
+/*#region УМЕНЬШЕННЫЕ ЭЛЕМЕНТЫ КАРТОЧЕК В ЛИЧНОМ КАБИНЕТЕ */
+
+/* Фото */
+.my-events-track .card-image-wrap,
+.my-events-track .png2 {
+    height: 170px;
+    min-height: 170px;
+    max-height: 165px;
+}
+
+.my-events-track .png2 {
+    height: 165px;
+}
+
+/* Дата */
+.my-events-track .card-date2 {
+    font-size: 11px;
+    margin: -3px 0 5px 6px;
+}
+
+/* Область содержимого */
+.my-events-track .card-content {
+    padding: 9px 13px 22px;
+}
+
+/* Разделительная линия */
+.my-events-track .card-separator {
+    width: 222px;
+    margin: 6px 8px 0px;
+}
+
+/* Заголовок */
+.my-events-track .card-title {
+    font-size: 15px;
+    margin-bottom: 4px;
+    padding-left: 6px;
+    padding-right: 6px;
+}
+
+/* Описание */
+.my-events-track .card-text {
+    font-size: 11px;
+    height: 27px;
+    line-height: 13px;
+    margin: 2px 2px 9px;
+    padding: 0 6px;
+}
+
+/* Адрес */
+.my-events-track .card-geo {
+    left: 16px;
+    right: 16px;
+    bottom: 63px;
+    gap: 5px;
+    font-size: 11.5px;
+}
+
+/* Иконка адреса */
+.my-events-track .card-geo .geo-icon {
+    width: 19px;
+    height: 19px;
+}
+
+/*Кнопка Подробнее */
+.my-events-track .card-btn {
+    width: 223px;
+    height: 37px;
+    font-size: 15px;
+    bottom: 15px;
+}
+/*#endregion*/
 
 /* Неактивные стрелки */
 .events-arrow:disabled {
@@ -1818,8 +1895,8 @@ body.auth-page {
 }
 
 .my-event-item {
-    width: 290px;
-    flex: 0 0 290px;
+    width: 260px;
+    flex: 0 0 260px;
     display: flex;
     flex-direction: column;
     gap: 5px;
@@ -1862,31 +1939,34 @@ body.auth-page {
 /*Мои баллы*/
 .my-events-title2 {
     width: 550px;
-    font-size: 32px;
-    margin: 50px 108px 20px;
+    font-size: 35px;
+    margin: 50px 183px 20px;
     white-space: nowrap;
 }
 
 .volunteer-points-wrapper {
     display: flex;
     flex-wrap: nowrap;
+    justify-content: center;
     gap: 30px;
     align-items: stretch;
-    margin: 20px 108px;
-    width: max-content;
+    width: 100%;
+    margin: 20px auto;
+    box-sizing: border-box;
 }
 
 .volunteer-points,
 .last-points {
-    flex: 0 0 600px;
-    width: 550px;
-    height: 300px;
+    flex: 0 0 520px;
+    width: 520px;
+    height: 250px;
     margin: 0;
     background: #FFFFFF;
     box-shadow: 0px 0px 5.6px rgba(0, 0, 0, 0.25);
     border-radius: 25px;
     box-sizing: border-box;
 }
+
 
 .my-events-points {
     padding: 28px 21px 0;
@@ -1940,7 +2020,188 @@ body.auth-page {
     font-weight: bold;
 }
 
+/* ШКАЛА УРОВНЯ ВОЛОНТЁРА */
 
+.points-scale {
+    width: 478px;
+    margin: 25px 21px 0;
+}
+
+.points-scale-labels,
+.points-scale-levels {
+    position: relative;
+    width: 100%;
+    height: 18px;
+    display: block;
+}
+
+.points-scale-labels span,
+.points-scale-levels span {
+    position: absolute;
+    white-space: nowrap;
+    transform: translateX(-50%);
+}
+
+/* 0 и Новичок */
+.points-scale-labels span:nth-child(1),
+.points-scale-levels span:nth-child(1) {
+    left: 0;
+    transform: none;
+}
+
+/* 200 и Активист */
+.points-scale-labels span:nth-child(2),
+.points-scale-levels span:nth-child(2) {
+    left: 33.333%;
+}
+
+/* 600 и Мастер */
+.points-scale-labels span:nth-child(3),
+.points-scale-levels span:nth-child(3) {
+    left: 66.666%;
+}
+
+/* 1200 и Эксперт */
+.points-scale-labels span:nth-child(4),
+.points-scale-levels span:nth-child(4) {
+    right: 0;
+    left: auto;
+    transform: none;
+}
+
+/* Числа */
+.points-scale-labels {
+    margin-bottom: 4px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+/* Названия уровней */
+.points-scale-levels {
+    margin-top: 3px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.points-scale-levels span,
+.points-scale-labels span {
+    color: #D9C8BE;
+    transition: color 0.3s ease;
+}
+
+.points-scale-levels span.active,
+.points-scale-labels span.active {
+    color: #FF7729;
+}
+
+.points-scale-track {
+    position: relative;
+    width: 478px;
+    height: 13px;
+    background: #E8DAD1;
+    border-radius: 10px;
+}
+
+.points-scale-fill {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    width: 0;
+    background: #FF7729;
+    border-radius: 10px;
+}
+
+.points-scale-marker {
+    position: absolute;
+    top: 50%;
+    margin: 0 12px 0;
+    width: 26px;
+    height: 26px;
+    background: #FFFFFF;
+    border: 4px solid #FF7729;
+    border-radius: 50%;
+    box-sizing: border-box;
+    transform: translate(-50%, -50%);
+    transition: left 0.3s ease;
+    z-index: 2;
+}
+
+.points-scale-track {
+    position: relative;
+}
+
+/* Разделители шкалы */
+.points-scale-divider {
+    position: absolute;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 3px;
+    height: 18px;
+    background: #FFFFFF;
+}
+
+.points-scale-divider-1 {
+    left: 33.333%;
+}
+
+.points-scale-divider-2 {
+    left: 66.666%;
+}
+
+/* ПОСЛЕДНИЕ НАЧИСЛЕНИЯ */
+.recent-points-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    margin: 12px 21px 0;
+}
+
+.recent-point-item {
+    display: grid;
+    grid-template-columns: 110px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px;
+    min-height: 38px;
+    border-bottom: 1px solid #E5E5E5;
+    font-size: 15px;
+    box-sizing: border-box;
+}
+
+.recent-point-item:last-child {
+    border-bottom: none;
+}
+
+.recent-point-date {
+    white-space: nowrap;
+}
+
+.recent-point-title {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.recent-point-amount {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    padding: 3px 7px;
+    background: #FFE0C2;
+    border-radius: 15px;
+    white-space: nowrap;
+    font-weight: bold;
+}
+
+.recent-point-star {
+    color: #FF7729;
+    font-size: 18px;
+}
+
+.no-points {
+    color: #8C8C8C;
+    font-size: 15px;
+}
 
 
 /* ОКНО СПИСКА УЧАСТНИКОВ */
@@ -2049,11 +2310,10 @@ body.auth-page {
 
 /*Таблицаа*/
 .participants-table-wrapper {
-    width: 100%;
-    max-width: 100%;
-    min-width: 0;
-    overflow-x: auto;
-    flex: 1;
+    max-height: 450px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    border-bottom: 1px solid #dedede;
 }
 
 .participants-table {
@@ -2062,13 +2322,13 @@ body.auth-page {
     table-layout: fixed;
     font-size: 14px;
     color: #000000;
-    border-collapse: separate;
     border-spacing: 0;
+    border-collapse: collapse;
 }
 
 .participants-table th {
     background: #dedede;
-    height: 52px;
+    height: 50px;
     box-sizing: border-box;
     padding: 0;
     text-align: center;
@@ -2076,7 +2336,7 @@ body.auth-page {
 }
 
 .participants-table td {
-    height: 52px;
+    height: 50px;
     box-sizing: border-box;
     padding: 0 4px;
     text-align: center;
@@ -2113,7 +2373,14 @@ body.auth-page {
 .participant-delete-btn{
     background: transparent;
     border: none;
+    width: auto;
     cursor: pointer;
+}
+
+.participant-delete-btn img {
+    width: auto;
+    height: 16px;
+    object-fit: contain;
 }
 
 .participants-empty {

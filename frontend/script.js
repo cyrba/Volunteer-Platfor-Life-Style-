@@ -301,7 +301,7 @@ function updateMyEventsSlider() {
         Math.max(0, totalPages - 1)
     );
 
-    const pageWidth = 4 * (290 + 20);
+    const pageWidth = 4 * (260 + 10);;
 
     myEventsTrack.style.transform =
         `translateX(-${myEventsPage * pageWidth}px)`;
@@ -337,6 +337,91 @@ const joinEventBtn = document.querySelector('#joinEventBtn');
 
 let joinedEventIds = new Set();
 let currentViewedEventId = null;
+
+// ОБНОВЛЕНИЕ ШКАЛЫ БАЛЛОВ ВОЛОНТЁРА
+
+function updateVolunteerPoints(profile) {
+    const points = Number(profile.totalPoints) || 0;
+
+    const totalPoints = document.querySelector('#totalPoints');
+    const volunteerLevel = document.querySelector('#volunteerLevel');
+    const nextLevelPoints = document.querySelector('#nextLevelPoints');
+
+    const scaleFill = document.querySelector('#pointsScaleFill');
+    const scaleMarker = document.querySelector('#pointsScaleMarker');
+
+    let level;
+    let nextPoints;
+    let progress;
+    let activeLevelIndex;
+
+    if (points < 200) {
+        level = 'Новичок';
+        nextPoints = 200 - points;
+        progress = points / 200 * 33.333;
+        activeLevelIndex = 0;
+
+    } else if (points < 600) {
+        level = 'Активист';
+        nextPoints = 600 - points;
+        progress = 33.333 + (points - 200) / 400 * 33.334;
+        activeLevelIndex = 1;
+
+    } else if (points < 1200) {
+        level = 'Мастер';
+        nextPoints = 1200 - points;
+        progress = 66.667 + (points - 600) / 600 * 33.333;
+        activeLevelIndex = 2;
+
+    } else {
+        level = 'Эксперт';
+        nextPoints = null;
+        progress = 100;
+        activeLevelIndex = 3;
+    }
+
+    if (totalPoints) {
+        totalPoints.textContent = points;
+    }
+
+    if (volunteerLevel) {
+        volunteerLevel.textContent = level;
+    }
+
+    if (nextLevelPoints) {
+        nextLevelPoints.textContent =
+            nextPoints === null ? 'Максимальный уровень' : nextPoints;
+    }
+
+    if (scaleFill) {
+        scaleFill.style.width = `${progress}%`;
+    }
+
+    if (scaleMarker) {
+    const trackWidth = scaleMarker.parentElement.clientWidth;
+    const markerPosition = 21 + (trackWidth - 42) * (progress / 100);
+
+    scaleMarker.style.left = `${markerPosition}px`;
+    console.log('Позиция ползунка:', markerPosition);
+console.log('Фактический left:', getComputedStyle(scaleMarker).left);
+    scaleMarker.style.transform = 'translate(-50%, -50%)';
+}
+
+    // Подсветка названий уровней
+    document.querySelectorAll('.points-scale-levels span')
+        .forEach((label, index) => {
+            label.classList.toggle('active', index <= activeLevelIndex);
+        });
+
+    // Подсветка чисел
+    document.querySelectorAll('.points-scale-labels span')
+        .forEach((number, index) => {
+            number.classList.toggle('active', index <= activeLevelIndex);
+        });
+        console.log('Текущие баллы:', points);
+console.log('Прогресс шкалы:', progress);
+console.log('Ширина шкалы:', scaleMarker?.parentElement.clientWidth);
+}
 
 // Получаем мероприятия, на которые записан пользователь
 async function loadJoinedEvents() {
@@ -376,21 +461,11 @@ async function loadJoinedEvents() {
             throw new Error('Не удалось получить записи пользователя');
         }
 
-        const profile = await response.json();
-        console.log('Общее количество баллов:', profile.totalPoints);
-        console.log('Последние начисления:', profile.recentPointsTransactions);
-        console.log('Данные профиля:', profile);
-        console.log('Баллы:', profile.totalPoints);
-
-        // Отображаем сумму баллов
-        const totalPointsElement = document.querySelector('#totalPoints');
-
-        if (totalPointsElement) {
-            totalPointsElement.textContent = profile.totalPoints ?? 0;
-        }
-
+        const profile = await response.json();4
+        console.log('Профиль после загрузки:', profile);
+console.log('Баллы после загрузки:', profile.totalPoints);
+        updateVolunteerPoints(profile);
         const myEvents = profile.myEvents || [];
-
         // Сортировка мероприятий по статусу
         const statusOrder = {
             ACTIVE: 1,
@@ -573,10 +648,6 @@ function openEventEdit(data, card) {
     editingCard = card;
     editingEventStatus = data.status;
 
-    console.log('Открываем мероприятие:', data);
-console.log('Статус мероприятия:', data.status);
-console.log('ID мероприятия:', data.id);
-
     deleteEventBtn.style.display = 'block';
 
     // Меняем заголовок и кнопку
@@ -660,7 +731,6 @@ if (listEventBtn) {
 
 // Получение списка участников
 async function loadEventParticipants() {
-    console.log('Загрузка участников. ID:', editingEventId);
     try {
         const participantsTable = document.querySelector('.participants-table');
         const participantsEmpty = document.getElementById('participantsEmpty');
@@ -677,13 +747,12 @@ async function loadEventParticipants() {
                 }
             }
         );
-        console.log('Ответ сервера:', response.status);
+
         if (!response.ok) {
             throw new Error('Не удалось загрузить участников');
         }
 
         const participants = await response.json();
-        console.log('Участники с сервера:', participants);
 
         const maxParticipants =
             Number(document.getElementById('maxParticipants').value) || 0;
@@ -945,12 +1014,6 @@ async function compressPhoto(file) {
         }
     );
 
-    console.log(
-        'Размер фотографии:',
-        Math.round(file.size / 1024), 'КБ →',
-        Math.round(compressedFile.size / 1024), 'КБ'
-    );
-
     return compressedFile;
 }
 
@@ -963,8 +1026,8 @@ if (eventForm) {
         const durationInput = document.querySelector('#durationHours');
         const duration = Number(durationInput.value);
 
-        if (!duration || duration < 0.5 || duration > 24) {
-            alert('Укажи длительность от 0.5 до 24 часов');
+        if (!duration || duration < 0.5 || duration > 200) {
+            alert('Укажи длительность от 0.5 до 200 часов');
             durationInput.focus();
             return;
         }
@@ -1214,7 +1277,6 @@ function addEventCard(data, target = null) {
         imageWrap.append(editButton);
 
         editButton.addEventListener('click', function () {
-            console.log('Нажат карандаш!', data);
             openEventEdit(data, card);
         });
     }
@@ -1296,7 +1358,6 @@ function addEventCard(data, target = null) {
             status.className = 'my-event-status';
 
             const eventStatus = String(data.status || '').toUpperCase();
-            console.log('Мероприятие:', data.title, '| Статус:', data.status);
 
             if (eventStatus === 'ACTIVE') {
                 status.textContent = 'Активно';
@@ -1850,5 +1911,4 @@ if (authButton && authMode) {
         }
     });
 }
-
 
