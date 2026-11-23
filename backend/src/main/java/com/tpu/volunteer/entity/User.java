@@ -30,6 +30,8 @@ public class User {
     public void setTotalPoints(Integer totalPoints) {
         this.totalPoints = totalPoints;
     }
+    @Column(unique = true)
+    private String tpuUserId;
 
 
     private String groupUser;
@@ -52,6 +54,14 @@ public class User {
         this.passwordHash = passwordHash;
         this.role = role;
 
+    }
+
+    public User(String tpuUserId, String email, String name, String surname, String role) {
+        this.tpuUserId = tpuUserId;
+        this.email = email;
+        this.name = name;
+        this.surname = surname;
+        this.role = role;
     }
 
     public void setGroupUser(String groupUser) {

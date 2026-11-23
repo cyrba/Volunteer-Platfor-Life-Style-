@@ -19,11 +19,11 @@ public class UserDetailsServiceImpl implements UserDetailsService {
 
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-        User user = userRepository.findByEmail(username)
+        User user = userRepository.findByTpuUserId(username)
                 .orElseThrow(() -> new UsernameNotFoundException("Пользователь не найден"));
         return new org.springframework.security.core.userdetails.User(
-                user.getEmail(),
-                user.getPasswordHash(),
+                user.getTpuUserId(),
+                user.getPasswordHash() != null ? user.getPasswordHash() : "",
                 List.of(new SimpleGrantedAuthority("ROLE_" + user.getRole()))
         );
 
