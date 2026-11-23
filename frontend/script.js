@@ -41,6 +41,24 @@ document.querySelectorAll('.btn-profile').forEach(function (btn) {
     }
 });
 
+document.querySelectorAll('.advantages-button').forEach(function (btn) {
+    if (isLoggedIn()) {
+        btn.textContent = 'Перейти в профиль';
+        btn.href = 'lk.html';
+    } else {
+        btn.textContent = 'Зарегистрироваться';
+        btn.href = 'reg.html';
+    }
+});
+
+
+if (
+    window.location.pathname.endsWith('reg.html') &&
+    isLoggedIn()
+) {
+    window.location.replace('lk.html');
+}
+
 
 // клик по кнопкам «Профиль» и «Мои заявки» в шапке
 document.querySelectorAll('.btn-profile, .btn-applications').forEach(function (btn) {
