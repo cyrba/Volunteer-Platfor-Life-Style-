@@ -124,7 +124,22 @@ public class EventService {
     public void deleteEvent(Long id) {
         Event event = findEventEntityById(id);
 
+        List<PointsTransaction> transactions =
+                pointsTransactionRepository.findAllByEventId(id);
+
+        List<Long> affectedUserIds = transactions.stream()
+                .map(transaction -> transaction.getUser().getId())
+                .distinct()
+                .toList();
+
+        pointsTransactionRepository.deleteAllByEventId(id);
+
+        for (Long userId : affectedUserIds) {
+            updateUserPoints(userId);
+        }
+
         eventParticipantRepository.deleteAllByEventId(id);
+
         String oldPhotoPath = event.getPhotoPath();
 
         TransactionSynchronizationManager.registerSynchronization(
@@ -137,6 +152,15 @@ public class EventService {
         );
 
         eventRepository.delete(event);
+    }
+    @Transactional
+    public void updateUserPoints(Long userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new ResourceNotFoundException("Пользователь не найден"));
+
+        Long totalPoints = pointsTransactionRepository.sumAmountByUserId(userId);
+
+        user.setTotalPoints(totalPoints != null ? Math.toIntExact(totalPoints) : 0);
     }
 
     @Transactional
@@ -173,17 +197,16 @@ public class EventService {
         if (oldStatus == Event.EventStatus.COMPLETED && now.isBefore(endTime)) {
             List<PointsTransaction> transactions =
                     pointsTransactionRepository.findAllByEventId(id);
-            Map<Long, User> affectedUsers = new HashMap<>();
-            for (PointsTransaction transaction : transactions) {
-                User user = transaction.getUser();
-                affectedUsers.put(user.getId(), user);
-            }
-            pointsTransactionRepository.deleteAllByEventId(id);
-            for (User user : affectedUsers.values()) {
-                Long totalPoints = pointsTransactionRepository
-                        .sumAmountByUserId(user.getId());
 
-                user.setTotalPoints(totalPoints.intValue());
+            List<Long> affectedUserIds = transactions.stream()
+                    .map(transaction -> transaction.getUser().getId())
+                    .distinct()
+                    .toList();
+
+            pointsTransactionRepository.deleteAllByEventId(id);
+
+            for (Long userId : affectedUserIds) {
+                updateUserPoints(userId);
             }
             event.setStatus(
                     now.isBefore(event.getDateTime())
