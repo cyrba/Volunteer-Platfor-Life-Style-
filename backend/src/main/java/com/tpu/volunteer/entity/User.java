@@ -31,6 +31,7 @@ public class User {
         this.totalPoints = totalPoints;
     }
 
+
     private String groupUser;
     private String school;
     private String degree;
