@@ -8,6 +8,55 @@ if (header) {
     });
 }
 
+
+// проверка авторизации: профиль и «Мои заявки» только для вошедших
+function isLoggedIn() {
+    const token = localStorage.getItem('token');
+    if (!token) return false;
+
+    try {
+        const payload = JSON.parse(
+            atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))
+        );
+        
+        if (payload.exp && payload.exp * 1000 < Date.now()) {
+            localStorage.removeItem('token');
+            return false;
+        }
+        return true;
+    } catch (e) {
+        localStorage.removeItem('token');
+        return false;
+    }
+}
+
+// кнопка в шапке: Вход и Профиль
+document.querySelectorAll('.btn-profile').forEach(function (btn) {
+    if (isLoggedIn()) {
+        btn.textContent = 'Профиль';
+        btn.setAttribute('href', 'lk.html');
+    } else {
+        btn.textContent = 'Вход';
+        btn.setAttribute('href', 'avtorisation.html');
+    }
+});
+
+
+// клик по кнопкам «Профиль» и «Мои заявки» в шапке
+document.querySelectorAll('.btn-profile, .btn-applications').forEach(function (btn) {
+    btn.addEventListener('click', function (event) {
+        if (!isLoggedIn()) {
+            event.preventDefault();
+            window.location.href = 'avtorisation.html';
+        }
+    });
+});
+
+// если открыли lk.html напрямую по адресу, не войдя - тоже отправляем на вход
+if (window.location.pathname.endsWith('lk.html') && !isLoggedIn()) {
+    window.location.replace('avtorisation.html');
+}
+
 // ПЕРЕХОД К РАЗДЕЛАМ С ДРУГОЙ СТРАНИЦЫ
 
 window.addEventListener('load', function () {
@@ -1795,7 +1844,7 @@ const eyeIcon = document.querySelector('.field-eye');
 const passField = document.getElementById('password-input');
 if (eyeIcon && passField) {
     eyeIcon.addEventListener('click', function () {
-        passField.classList.toggle('show-password');
+        passField.type = passField.type === 'password' ? 'text' : 'password';
 
 
     });

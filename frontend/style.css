@@ -132,6 +132,8 @@ header h1 {
     margin-right: 32px;
 }
 .btn-profile {
+    min-width: 70px;
+    text-align: center;
     padding: 10px 12px;
     border-radius: 2.5px;
     background-color: #009E49;
@@ -1441,13 +1443,18 @@ input[type="time"]::-webkit-calendar-picker-indicator {
   flex-shrink: 0;
 }
 
-#password-input {
-  -webkit-text-security: disc;
+#password-input::-ms-reveal {
+  display: none;
 }
 
-
-#password-input.show-password {
-  -webkit-text-security: none;
+.auth-field input:-webkit-autofill,
+.auth-field input:-webkit-autofill:hover,
+.auth-field input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px #FFEBD1 inset;
+  box-shadow: 0 0 0 1000px #FFEBD1 inset;
+  -webkit-text-fill-color: #898989;
+  caret-color: #898989;
+  transition: background-color 5000s ease-in-out 0s;
 }
 
 
