@@ -79,9 +79,9 @@ public class AuthService {
         Authentication authentication =
                 SecurityContextHolder.getContext().getAuthentication();
 
-        String email = authentication.getName();
+        String tpuUserId = authentication.getName();
 
-        return userRepository.findByEmail(email)
+        return userRepository.findByTpuUserId(tpuUserId)
                 .orElseThrow(() -> new ResourceNotFoundException("Пользователь не найден"));
     }
 
@@ -140,5 +140,24 @@ public class AuthService {
                         transaction.getAmount()
                 ))
                 .toList();
+    }
+    @Transactional
+    public String loginWithTpu(TpuUserResponse tpuUser) {
+        String tpuUserId = String.valueOf(tpuUser.userId());
+
+        User user = userRepository.findByTpuUserId(tpuUserId)
+                .orElseGet(() -> {
+                    User newUser = new User(
+                            tpuUserId,
+                            tpuUser.email(),
+                            tpuUser.firstName(),
+                            tpuUser.lastName(),
+                            "VOLUNTEER"
+                    );
+
+                    return userRepository.save(newUser);
+                });
+
+        return jwtService.generateToken(user);
     }
 }
