@@ -18,7 +18,7 @@ function isLoggedIn() {
         const payload = JSON.parse(
             atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))
         );
-        
+
         if (payload.exp && payload.exp * 1000 < Date.now()) {
             localStorage.removeItem('token');
             return false;
@@ -447,14 +447,14 @@ function updateVolunteerPoints(profile) {
     }
 
     if (scaleMarker) {
-    const trackWidth = scaleMarker.parentElement.clientWidth;
-    const markerPosition = 21 + (trackWidth - 42) * (progress / 100);
+        const trackWidth = scaleMarker.parentElement.clientWidth;
+        const markerPosition = 21 + (trackWidth - 42) * (progress / 100);
 
-    scaleMarker.style.left = `${markerPosition}px`;
-    console.log('Позиция ползунка:', markerPosition);
-console.log('Фактический left:', getComputedStyle(scaleMarker).left);
-    scaleMarker.style.transform = 'translate(-50%, -50%)';
-}
+        scaleMarker.style.left = `${markerPosition}px`;
+        console.log('Позиция ползунка:', markerPosition);
+        console.log('Фактический left:', getComputedStyle(scaleMarker).left);
+        scaleMarker.style.transform = 'translate(-50%, -50%)';
+    }
 
     // Подсветка названий уровней
     document.querySelectorAll('.points-scale-levels span')
@@ -467,9 +467,67 @@ console.log('Фактический left:', getComputedStyle(scaleMarker).left);
         .forEach((number, index) => {
             number.classList.toggle('active', index <= activeLevelIndex);
         });
-        console.log('Текущие баллы:', points);
-console.log('Прогресс шкалы:', progress);
-console.log('Ширина шкалы:', scaleMarker?.parentElement.clientWidth);
+    console.log('Текущие баллы:', points);
+    console.log('Прогресс шкалы:', progress);
+    console.log('Ширина шкалы:', scaleMarker?.parentElement.clientWidth);
+}
+
+// ОТОБРАЖЕНИЕ ПОСЛЕДНИХ НАЧИСЛЕНИЙ
+
+function updateRecentPoints(transactions) {
+    const recentPointsList = document.querySelector('#recentPointsList');
+
+    if (!recentPointsList) return;
+
+    recentPointsList.innerHTML = '';
+
+    if (!transactions || transactions.length === 0) {
+        recentPointsList.innerHTML = `
+            <p class="no-points">Начислений пока нет</p>
+        `;
+        return;
+    }
+
+    const recentTransactions = [...transactions]
+    .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+    .slice(0, 4);
+
+    recentTransactions.forEach(transaction => {
+        const item = document.createElement('div');
+        item.classList.add('recent-point-item');
+
+        const [year, month, day] = transaction.createdAt.split('T')[0].split('-');
+
+        const date = document.createElement('span');
+        date.classList.add('recent-point-date');
+        date.textContent = `${day}.${month}.${year}`;
+
+        const title = document.createElement('span');
+        title.classList.add('recent-point-title');
+        title.textContent = transaction.eventTitle;
+
+        const amount = document.createElement('div');
+        amount.classList.add('recent-point-amount');
+
+        const points = document.createElement('span');
+        points.textContent = transaction.amount > 0
+            ? `+${transaction.amount}`
+            : transaction.amount;
+
+        const star = document.createElement('img');
+        star.classList.add('recent-point-star');
+        star.src = 'images/star.svg';
+        star.alt = 'Баллы';
+
+        amount.append(points, star);
+        item.append(date, title, amount);
+        recentPointsList.appendChild(item);
+    });
+
+    // Проверяем размеры после добавления всех начислений
+    console.log('Количество начислений:', recentPointsList.children.length);
+    console.log('Высота содержимого:', recentPointsList.scrollHeight);
+    console.log('Высота блока:', recentPointsList.clientHeight);
 }
 
 // Получаем мероприятия, на которые записан пользователь
@@ -510,10 +568,11 @@ async function loadJoinedEvents() {
             throw new Error('Не удалось получить записи пользователя');
         }
 
-        const profile = await response.json();4
-        console.log('Профиль после загрузки:', profile);
-console.log('Баллы после загрузки:', profile.totalPoints);
+        const profile = await response.json();
+        console.log('Количество начислений:', profile.recentPointsTransactions?.length);
+        console.table(profile.recentPointsTransactions);
         updateVolunteerPoints(profile);
+        updateRecentPoints(profile.recentPointsTransactions);
         const myEvents = profile.myEvents || [];
         // Сортировка мероприятий по статусу
         const statusOrder = {
@@ -1914,7 +1973,7 @@ if (authButton && authMode) {
 
     async function login(email, password) {
         const data = await sendAuth('/login', email, password);
-        
+
         /*сщраняем jwt*/
         localStorage.setItem('token', data.token);
 

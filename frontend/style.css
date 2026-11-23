@@ -99,6 +99,7 @@ nav a {
     text-decoration: none;
     color: black;
     white-space: nowrap;
+    outline: none;
 }
 .logo-group {
     display: flex;
@@ -2126,7 +2127,7 @@ body.auth-page {
     width: 26px;
     height: 26px;
     background: #FFFFFF;
-    border: 4px solid #FF7729;
+    border: 5.5px solid #FF7729;
     border-radius: 50%;
     box-sizing: border-box;
     transform: translate(-50%, -50%);
@@ -2161,7 +2162,7 @@ body.auth-page {
     display: flex;
     flex-direction: column;
     gap: 0;
-    margin: 12px 21px 0;
+    margin: 17px 21px 0;
 }
 
 .recent-point-item {
@@ -2170,7 +2171,7 @@ body.auth-page {
     align-items: center;
     gap: 10px;
     min-height: 38px;
-    border-bottom: 1px solid #E5E5E5;
+    border-bottom: 1px solid #E2E2E2;
     font-size: 15px;
     box-sizing: border-box;
 }
@@ -2181,35 +2182,39 @@ body.auth-page {
 
 .recent-point-date {
     white-space: nowrap;
+    font-size: 16px;
 }
 
 .recent-point-title {
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
+    font-size: 16px;
+    font-weight: bold;
+    max-width: 235px;
 }
 
 .recent-point-amount {
     display: flex;
     align-items: center;
     gap: 3px;
-    padding: 3px 7px;
+    padding: 3px 5px;
     background: #FFE0C2;
-    border-radius: 15px;
+    border-radius: 25px;
     white-space: nowrap;
-    font-weight: bold;
+    font-size: 16px;
 }
 
 .recent-point-star {
-    color: #FF7729;
-    font-size: 18px;
+    width: 15px;
+    height: 15px;
+    object-fit: contain;
 }
 
 .no-points {
     color: #8C8C8C;
     font-size: 15px;
 }
-
 
 /* ОКНО СПИСКА УЧАСТНИКОВ */
 
