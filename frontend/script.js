@@ -2254,3 +2254,5 @@ document.querySelectorAll('#logoutBtn, .profile-logout').forEach(function (btn) 
         window.location.href = 'index.html';
     });
 });
+
+

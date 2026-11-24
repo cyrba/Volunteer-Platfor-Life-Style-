@@ -1099,9 +1099,6 @@ html {
 
 /*#endregion*/
 
-/*#endregion*/
-
-
 /*#regionАДМИНСКАЯ ЧАСТЬ*/
 /*Кнопка создания мероприятия */
 .create-event-btn {
@@ -2532,7 +2529,7 @@ body.auth-page .auth-main {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    max-width: 1116px;
+    max-width: 1200px;
     margin: 0 auto;
     padding: 20px 60px;
     box-sizing: border-box;
@@ -2541,8 +2538,10 @@ body.auth-page .auth-main {
     color: #fff;
 }
 .lk-banner-title {
-    font-size: 16px;
-    font-weight: 400;
+    font-size: 20px;
+    font-weight: 600;
+    
+
 }
 .lk-banner-date {
     margin-left: auto;
@@ -2564,9 +2563,9 @@ body.auth-page .auth-main {
     display: flex;
     align-items: center;
     gap: 28px;
-    max-width: 1020px;
+    max-width: 1060px;
     min-height: 250px;
-    margin: 16px auto 0;
+    margin: 17px auto 0;
     padding: 24px 32px;
     box-sizing: border-box;
     background: #FFFFFF;
@@ -2581,14 +2580,15 @@ body.auth-page .auth-main {
     background: #E2E2E2;
 }
 .profile-name {
-    margin: 0 20px 12px;
-    font-size: 27px;
+    margin: 15px 20px 18px;
+    font-size: 24px;
     color: #000000;
 }
 .profile-info p,
 .profile-study p {
-    margin: 20px 20px;
-    font-size: 15px;
+    margin: 22px 20px 16px;
+    font-size: 16px;
+
     color: #303030;
 }
 .profile-info span,
@@ -2599,6 +2599,8 @@ body.auth-page .auth-main {
 .profile-study b {
     font-weight: 400;
     color: #000000;
+
+    margin-left: 5px;
 }
 .profile-divider {
     align-self: stretch;
@@ -2608,12 +2610,12 @@ body.auth-page .auth-main {
 .profile-edit {
     position: absolute;
     top: 14px;
-    right: 16px;
+    right: 11px;
     background: none;
     border: none;
     cursor: pointer;
 }
-.profile-edit img { width: 18px; height: 18px; }
+.profile-edit img { width: 24px; height: 24px; }
 
 
 
@@ -2634,7 +2636,7 @@ body.auth-page .auth-main {
 
 .profile-modal {
     position: relative;
-    width: 715px;
+    width: 700px;
     max-width: 95vw;
     height: 520px;
     max-height: 95vh;
@@ -2655,17 +2657,17 @@ body.auth-page .auth-main {
 
 .profile-modal-close img {
     display: block;
-    width: 18px;
-    height: 18px;
+    width: 24px;
+    height: 24px;
 }
 
 .profile-modal {
     position: relative;
     display: grid;
     grid-template-columns: 1.44fr 1fr;
-    width: 715px;
+    width: 714px;
     max-width: 95vw;
-    height: 600px;
+    height: 612px;
     max-height: 95vh;
     background: #FFFFFF;
     border-radius: 11px;
@@ -2673,12 +2675,12 @@ body.auth-page .auth-main {
 }
 
 .profile-modal-left {
-    padding: 36px 20px 0;
+    padding: 47px 20px 24px;
     overflow-y: auto;
 }
 
 .profile-modal-title {
-    margin: 0 0 16px;
+    margin: 0px 0 15px;
     font-size: 22px;
     line-height: 1;
 }
@@ -2689,22 +2691,22 @@ body.auth-page .auth-main {
 }
 
 .profile-form label {
-    margin: 12px 0 4px;
-    font-size: 14px;
+    margin: 10px 0 9px;
+    font-size: 15.71px;
     font-weight: 700;
     color: #111;
 }
 
 .profile-form input:not([hidden]) {
     width: 100%;
-    height: 36px;
+    height: 43px;
     box-sizing: border-box;
     padding: 0 10px;
     border: 0.71px solid #FF8945;
     border-radius: 4px;
     background: rgba(255, 235, 209, 0.15);
     font-family: Arial, sans-serif;
-    font-size: 13px;
+    font-size: 15px;
 }
 
 .profile-form input:disabled {
@@ -2737,15 +2739,15 @@ body.auth-page .auth-main {
     border: none;
     cursor: pointer;
     font: inherit;
-    font-size: 14px;
+    font-size: 16px;
     font-weight: 700;
     color: #FF8945;
     text-decoration: underline;
 }
 
 .profile-photo-link img {
-    width: 18px;
-    height: 18px;
+    width: 22px;
+    height: 22px;
 }
 
 
@@ -2757,7 +2759,7 @@ body.auth-page .auth-main {
 
 .profile-modal-subtitle {
     margin: 0 0 16px;
-    font-size: 17px;
+    font-size: 19px;
     font-weight: 700;
     color: #3E3E3E;
 }
@@ -2797,7 +2799,7 @@ body.auth-page .auth-main {
 .study-label {
     display: block;
     margin: 10px 0 2px;
-    font-size: 14px;
+    font-size: 15px;
     font-weight: 700;
     color: #111;
 }
@@ -2811,7 +2813,7 @@ body.auth-page .auth-main {
     border-bottom: 1px solid transparent;
     background: transparent;
     font-family: inherit;
-    font-size: 12px;
+    font-size: 14px;
     color: #3E3E3E;
     outline: none;
 }
@@ -2851,7 +2853,7 @@ body.auth-page .auth-main {
 
 .profile-logout {
     position: absolute;
-    right: 18px;        
+    right: 15px;        
     bottom: 18px;       
     padding: 0;
     background: none;
@@ -2861,8 +2863,8 @@ body.auth-page .auth-main {
 
 .profile-logout img {
     display: block;
-    width: 22px;
-    height: 22px;
+    width: 24px;
+    height: 24px;
 }
 /*#endregion*/
 
@@ -3039,3 +3041,4 @@ body.auth-page .auth-main {
     height: 24px;
     object-fit: contain;
 }
+
