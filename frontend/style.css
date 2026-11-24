@@ -2882,6 +2882,28 @@ body.auth-page .auth-main {
     );
 }
 
+.site-footer{
+    min-height: 220px;
+    height: 220px;
+    background-color: #000000;
+    box-sizing: border-box;
+    margin-top: auto;
+    background: radial-gradient(73.3% 338.94% at 26.7% 160.61%, rgba(93, 73, 62, 0.97) 5.77%, rgba(28, 28, 28, 0.97) 100%)
+}
+    
+.site-footer-index {
+    position: relative;
+    width: 100%;
+    height: calc(375px * var(--footer-scale, 1));
+    min-height: 0;
+    overflow: hidden;
+    background: radial-gradient(
+        73.3% 338.94% at 26.7% 160.61%,
+        rgba(93, 73, 62, 0.97) 5.77%,
+        rgba(28, 28, 28, 0.97) 100%
+    );
+}
+
 .footer-inner {
     position: absolute;
     top: 0;
