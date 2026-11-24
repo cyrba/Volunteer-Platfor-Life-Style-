@@ -1,5 +1,6 @@
 package com.tpu.volunteer.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.tpu.volunteer.DTO.UpdateEventRequest;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -7,6 +8,7 @@ import lombok.NoArgsConstructor;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -20,6 +22,7 @@ public class Event {
         STARTED,
         COMPLETED
     }
+    @JsonIgnore
     @OneToMany(mappedBy = "event")
     private List<PointsTransaction> pointsTransactions = new ArrayList<>();
 
@@ -70,15 +73,16 @@ public class Event {
     @Enumerated(EnumType.STRING)
     private EventStatus status = EventStatus.ACTIVE;
 
+
     @PrePersist
     protected void onCreate() {
-        createdAt = LocalDateTime.now();
-        updatedAt = LocalDateTime.now();
+        createdAt = LocalDateTime.now(ZoneId.of("Asia/Tomsk"));
+        updatedAt = LocalDateTime.now(ZoneId.of("Asia/Tomsk"));
     }
 
     @PreUpdate
     protected void onUpdate() {
-        updatedAt = LocalDateTime.now();
+        updatedAt = LocalDateTime.now(ZoneId.of("Asia/Tomsk"));
     }
 
     public Event(String title, String description, LocalDateTime dateTime, String location,

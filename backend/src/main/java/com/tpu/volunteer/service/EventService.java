@@ -24,6 +24,7 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -123,7 +124,22 @@ public class EventService {
     public void deleteEvent(Long id) {
         Event event = findEventEntityById(id);
 
+        List<PointsTransaction> transactions =
+                pointsTransactionRepository.findAllByEventId(id);
+
+        List<Long> affectedUserIds = transactions.stream()
+                .map(transaction -> transaction.getUser().getId())
+                .distinct()
+                .toList();
+
+        pointsTransactionRepository.deleteAllByEventId(id);
+
+        for (Long userId : affectedUserIds) {
+            updateUserPoints(userId);
+        }
+
         eventParticipantRepository.deleteAllByEventId(id);
+
         String oldPhotoPath = event.getPhotoPath();
 
         TransactionSynchronizationManager.registerSynchronization(
@@ -136,6 +152,15 @@ public class EventService {
         );
 
         eventRepository.delete(event);
+    }
+    @Transactional
+    public void updateUserPoints(Long userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new ResourceNotFoundException("Пользователь не найден"));
+
+        Long totalPoints = pointsTransactionRepository.sumAmountByUserId(userId);
+
+        user.setTotalPoints(totalPoints != null ? Math.toIntExact(totalPoints) : 0);
     }
 
     @Transactional
@@ -164,7 +189,7 @@ public class EventService {
                 );
             }
         }
-        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime now = LocalDateTime.now(ZoneId.of("Asia/Tomsk"));
 
         LocalDateTime endTime = event.getDateTime()
                 .plusSeconds(Math.round(event.getDurationHours() * 3600));
@@ -172,17 +197,16 @@ public class EventService {
         if (oldStatus == Event.EventStatus.COMPLETED && now.isBefore(endTime)) {
             List<PointsTransaction> transactions =
                     pointsTransactionRepository.findAllByEventId(id);
-            Map<Long, User> affectedUsers = new HashMap<>();
-            for (PointsTransaction transaction : transactions) {
-                User user = transaction.getUser();
-                affectedUsers.put(user.getId(), user);
-            }
-            pointsTransactionRepository.deleteAllByEventId(id);
-            for (User user : affectedUsers.values()) {
-                Long totalPoints = pointsTransactionRepository
-                        .sumAmountByUserId(user.getId());
 
-                user.setTotalPoints(totalPoints.intValue());
+            List<Long> affectedUserIds = transactions.stream()
+                    .map(transaction -> transaction.getUser().getId())
+                    .distinct()
+                    .toList();
+
+            pointsTransactionRepository.deleteAllByEventId(id);
+
+            for (Long userId : affectedUserIds) {
+                updateUserPoints(userId);
             }
             event.setStatus(
                     now.isBefore(event.getDateTime())

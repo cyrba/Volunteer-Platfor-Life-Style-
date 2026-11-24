@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.List;
 
 @Service
@@ -22,19 +23,21 @@ public class EventStatusScheduler {
     private final EventParticipantRepository eventParticipantRepository;
     private final PointsTransactionRepository pointsTransactionRepository;
     private final UserRepository userRepository;
+    private final EventService eventService;
 
-    public EventStatusScheduler(EventRepository eventRepository, EventParticipantRepository eventParticipantRepository, PointsTransactionRepository pointsTransactionRepository, UserRepository userRepository) {
+    public EventStatusScheduler(EventRepository eventRepository, EventParticipantRepository eventParticipantRepository, PointsTransactionRepository pointsTransactionRepository, UserRepository userRepository, EventService eventService) {
         this.eventRepository = eventRepository;
         this.eventParticipantRepository = eventParticipantRepository;
         this.pointsTransactionRepository = pointsTransactionRepository;
         this.userRepository = userRepository;
+        this.eventService = eventService;
     }
     @Value("${app.points.per-hour}") Long pointsPerHour;
 
     @Scheduled(fixedRate = 60000)
     @Transactional
     public void updateEventStatuses() {
-        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime now = LocalDateTime.now(ZoneId.of("Asia/Tomsk"));
 
         List<Event> activeEvents =
                 eventRepository.findAllByStatus(Event.EventStatus.ACTIVE);
@@ -81,13 +84,8 @@ public class EventStatusScheduler {
                         new PointsTransaction(event, user, points);
 
                 pointsTransactionRepository.save(pointsTransaction);
+                eventService.updateUserPoints(user.getId());
             }
-
-            Long totalPoints = pointsTransactionRepository
-                    .sumAmountByUserId(user.getId());
-
-            user.setTotalPoints(totalPoints.intValue());
-            userRepository.save(user);
         }
 
         event.setStatus(Event.EventStatus.COMPLETED);
