@@ -1899,7 +1899,7 @@ if (checkLoginBtn) {
             input.placeholder = '';
         });
     });
-rofileModal
+profileModal
     checkLoginBtn.addEventListener('click', function (event) {
         const loginVal = fieldLogin.value.trim();
         const passVal = fieldPassword.value.trim();
