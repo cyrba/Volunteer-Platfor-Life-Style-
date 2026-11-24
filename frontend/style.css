@@ -1,3 +1,20 @@
+/*ШРИФТЫ*/
+@font-face {
+    font-family: "ALS Sirius";
+    src: url("fonts/ALS_Sirius_Regular_0.95.otf") format("opentype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "ALS Sirius";
+    src: url("fonts/ALS_Sirius_Bold_0.95.otf") format("opentype");
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+}
+
 /*ограничивает ширину содержимого до 1440px*/
 .container {
     max-width: 1440px;
@@ -1819,6 +1836,9 @@ body.auth-page .auth-main {
 }
 
 /*#region ЛИЧНЫЙ КАБИНЕТ*/
+html {
+    scrollbar-gutter: stable;
+} 
 
 /* Основной контейнер */
 .lk-container {
