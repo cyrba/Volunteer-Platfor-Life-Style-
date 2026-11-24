@@ -466,14 +466,16 @@ function updateVolunteerPoints(profile) {
     }
 
     if (scaleMarker) {
-        const trackWidth = scaleMarker.parentElement.clientWidth;
-        const markerPosition = 21 + (trackWidth - 42) * (progress / 100);
+    const trackWidth = scaleMarker.parentElement.clientWidth;
+    const markerWidth = scaleMarker.offsetWidth;
 
-        scaleMarker.style.left = `${markerPosition}px`;
-        console.log('Позиция ползунка:', markerPosition);
-        console.log('Фактический left:', getComputedStyle(scaleMarker).left);
-        scaleMarker.style.transform = 'translate(-50%, -50%)';
-    }
+    const markerPosition =
+        markerWidth / 2 +
+        (trackWidth - markerWidth) * (progress / 100);
+
+    scaleMarker.style.left = `${markerPosition}px`;
+    scaleMarker.style.transform = 'translate(-50%, -50%)';
+}
 
     // Подсветка названий уровней
     document.querySelectorAll('.points-scale-levels span')
