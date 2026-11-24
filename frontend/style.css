@@ -1850,11 +1850,14 @@ html {
     box-sizing: border-box;
 }
 
+.lk-container .lk-container {
+    padding-top: 0;
+}
 /* Общие заголовки */
 .my-events-title1,
 .my-events-title2 {
     width: 1070px;
-    margin: 50px 183px 30px;
+    margin: 30px 183px 30px;
     white-space: nowrap;
     font-size: 35px;
     box-sizing: border-box;
@@ -2577,25 +2580,27 @@ html {
     color: #fff;
 }
 
+
+
 /* белая карточка */
 .profile-card {
     position: relative;
     display: flex;
     align-items: center;
     gap: 28px;
-    max-width: 1060px;
-    min-height: 250px;
+    max-width: 1090px;
+    height: 270px;
     margin: 17px auto 0;
     padding: 24px 32px;
     box-sizing: border-box;
     background: #FFFFFF;
-    border-radius: 20px;
-    box-shadow: 0 4px 16px rgba(247, 126, 22, 0.12);
+    border-radius: 15px;
+    box-shadow: 0px 0px 5.6px rgba(0, 0, 0, 0.25);
 }
 .profile-avatar {
-    flex: 0 0 150px;
-    width: 150px;
-    height: 150px;
+    flex: 0 0 170px;
+    width: 170px;
+    height: 170px;
     border-radius: 50%;
     background: #E2E2E2;
 }
@@ -2604,27 +2609,35 @@ html {
     font-size: 24px;
     color: #000000;
 }
+
+.profile-info {
+    flex-shrink: 0;
+}
+
+.profile-study {
+    margin-right: 0;
+}
+
 .profile-info p,
 .profile-study p {
-    margin: 22px 20px 16px;
+    margin: 14px 20px;
     font-size: 16px;
-
     color: #303030;
 }
-.profile-info span,
-.profile-study span {
-    color: #898989;
-}
-.profile-info b,
-.profile-study b {
-    font-weight: 400;
-    color: #000000;
 
-    margin-left: 5px;
+.profile-study p {
+    margin: 14px 20px 14px 0;
 }
+
+.profile-info p {
+    white-space: nowrap;
+}
+
 .profile-divider {
     align-self: stretch;
     width: 1px;
+    margin-left: auto;
+    margin-right: 10px;
     background: #E2E2E2;
 }
 .profile-edit {

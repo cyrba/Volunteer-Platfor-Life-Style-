@@ -39,5 +39,6 @@ public class ProfileResponse {
         this.registeredDate = user.getRegisteredDate();
         this.myEvents = myEvents;
         this.recentPointsTransactions = recentPointsTransactions;
+        
     }
 }
