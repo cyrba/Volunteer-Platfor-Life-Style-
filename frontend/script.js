@@ -408,6 +408,7 @@ let currentViewedEventId = null;
 // ОБНОВЛЕНИЕ ШКАЛЫ БАЛЛОВ ВОЛОНТЁРА
 
 function updateVolunteerPoints(profile) {
+    fillProfile(profile);
     const points = Number(profile.totalPoints) || 0;
 
     const totalPoints = document.querySelector('#totalPoints');
@@ -2038,3 +2039,216 @@ if (authButton && authMode) {
     });
 }
 
+
+
+
+// ОКНО РЕДАКТИРОВАНИЯ ПРОФИЛЯ
+let currentProfile = null;
+
+function formatDate(iso) {
+    if (!iso) return '—';
+    const [y, m, d] = iso.split('-');
+    return `${d}.${m}.${y}`;
+}
+
+
+function fillProfile(p) {
+    currentProfile = p;
+
+    const set = (id, value) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = value || '—';
+    };
+
+    set('profileName', `${p.name || ''} ${p.surname || ''}`.trim());
+    set('profileRegDate', formatDate(p.registeredDate));
+    set('profileBirth', formatDate(p.birthDate));
+    set('profileEmail', p.email);
+    set('profilePhone', p.phoneNumber);
+    set('profileLevel', p.degree);
+    set('profileSchool', p.school);
+    set('profileGroup', p.groupUser);
+    set('profileDirection', p.direction);
+
+    const cardAvatar = document.querySelector('.profile-avatar');
+    if (cardAvatar && p.photoPath) {
+        cardAvatar.style.backgroundImage = `url(https://voltpu.ru/${p.photoPath})`;
+    }
+}
+
+function fillProfileForm(p) {
+    if (!p) return;
+
+    const val = (id, value) => {
+        const el = document.getElementById(id);
+        if (el) el.value = value || '';
+    };
+
+    val('pfName', p.name);
+    val('pfSurname', p.surname);
+    val('pfRegDate', p.registeredDate);
+    val('pfBirth', p.birthDate);
+    val('pfEmail', p.email);
+    val('pfPhone', p.phoneNumber);
+    val('pfSchool', p.school);
+    val('pfDegree', p.degree);
+    val('pfGroup', p.groupUser);
+    val('pfDirection', p.direction);
+
+    const avatar = document.getElementById('pfAvatar');
+    if (avatar) {
+        avatar.style.backgroundImage = p.photoPath
+            ? `url(https://voltpu.ru/${p.photoPath})`
+            : '';
+    }
+
+    const photoInput = document.getElementById('pfPhotoInput');
+    if (photoInput) photoInput.value = '';
+}
+
+const profileModal = document.querySelector('#profileModal');
+const profileEditBtn = document.querySelector('.profile-edit');
+const profileModalClose = document.querySelector('#profileModalClose');
+const profileForm = document.querySelector('#profileForm');
+const pfPhotoBtn = document.querySelector('#pfPhotoBtn');
+const pfPhotoInput = document.querySelector('#pfPhotoInput');
+const pfAvatar = document.querySelector('#pfAvatar');
+
+
+function collectProfileData() {
+    const get = id => document.getElementById(id).value.trim();
+    return {
+        name: get('pfName'),
+        surname: get('pfSurname'),
+        phoneNumber: get('pfPhone'),
+        school: get('pfSchool'),
+        degree: get('pfDegree'),
+        groupUser: get('pfGroup'),
+        direction: get('pfDirection'),
+        birthDate: get('pfBirth')
+    };
+}
+
+
+function hasProfileChanges() {
+    if (pfPhotoInput.files[0]) return true;
+
+    const data = collectProfileData();
+    const saved = currentProfile || {};
+
+    return Object.keys(data).some(key => (data[key] || '') !== (saved[key] || ''));
+}
+
+
+async function saveProfile() {
+    const token = localStorage.getItem('token');
+    if (!token) {
+        alert('Для сохранения необходимо авторизоваться!');
+        return false;
+    }
+
+    const formData = new FormData();
+    Object.entries(collectProfileData()).forEach(([key, value]) => {
+        if (key === 'birthDate' && !value) return;   
+        formData.append(key, value);
+    });
+
+    const photo = pfPhotoInput.files[0];
+    if (photo) formData.append('photo', photo);
+
+    try {
+        const response = await fetch(`${AUTH_API}/me`, {
+            method: 'PATCH',
+            headers: { 'Authorization': `Bearer ${token}` },
+            body: formData
+        });
+
+        if (response.status === 401 || response.status === 403) {
+            throw new Error('Сессия истекла. Войдите в аккаунт заново.');
+        }
+
+        if (!response.ok) {
+            const err = await response.json().catch(() => null);
+            throw new Error(err?.message || 'Не удалось сохранить профиль');
+        }
+
+        fillProfile(await response.json());   
+        return true;
+
+    } catch (error) {
+        console.error(error);
+        alert(error.message);
+        return false;
+    }
+}
+
+if (profileModal && profileEditBtn) {
+    let isClosing = false;
+
+    function openProfileModal() {
+        if (!currentProfile) {
+            alert('Не удалось загрузить профиль. Войдите в аккаунт заново.');
+            return;
+        }
+        fillProfileForm(currentProfile);
+        profileModal.classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
+
+    
+    async function closeProfileModal() {
+        if (isClosing) return;
+        isClosing = true;
+
+        try {
+            if (hasProfileChanges()) {
+                const saved = await saveProfile();
+                if (!saved) return;   
+            }
+            profileModal.classList.remove('active');
+            document.body.style.overflow = '';
+        } finally {
+            isClosing = false;
+        }
+    }
+
+    profileEditBtn.addEventListener('click', openProfileModal);
+    profileModalClose?.addEventListener('click', closeProfileModal);
+
+    profileModal.addEventListener('click', function (e) {
+        if (e.target === profileModal) closeProfileModal();
+    });
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && profileModal.classList.contains('active')) {
+            closeProfileModal();
+        }
+    });
+
+
+    profileForm?.addEventListener('submit', function (e) {
+        e.preventDefault();
+        closeProfileModal();
+    });
+
+    // выбор фото 
+    pfPhotoBtn?.addEventListener('click', () => pfPhotoInput.click());
+
+    pfPhotoInput?.addEventListener('change', () => {
+        const file = pfPhotoInput.files[0];
+        if (file && pfAvatar) {
+            pfAvatar.style.backgroundImage = `url(${URL.createObjectURL(file)})`;
+        }
+    });
+}
+
+
+// ВЫХОД ИЗ АККАУНТА
+document.querySelectorAll('#logoutBtn, .profile-logout').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+        if (!confirm('Выйти из аккаунта?')) return;
+
+        localStorage.removeItem('token');   
+        window.location.href = 'index.html';
+    });
+});

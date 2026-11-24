@@ -2411,3 +2411,344 @@ body.auth-page {
 .participants-empty {
     display: none;
 }
+
+
+
+
+/* оранжевая плашка */
+.lk-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    max-width: 1116px;
+    margin: 0 auto;
+    padding: 20px 60px;
+    box-sizing: border-box;
+    border-radius: 0 0 20px 20px;          
+    background: linear-gradient(90deg, #FF8945 0%, #FF9860 100%);
+    color: #fff;
+}
+.lk-banner-title {
+    font-size: 16px;
+    font-weight: 400;
+}
+.lk-banner-date {
+    margin-left: auto;
+    margin-right: 24px;
+    font-size: 11px;
+    opacity: 0.85;
+}
+.lk-banner-exit {
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    color: #fff;
+}
+
+/* белая карточка */
+.profile-card {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    max-width: 1020px;
+    min-height: 250px;
+    margin: 16px auto 0;
+    padding: 24px 32px;
+    box-sizing: border-box;
+    background: #FFFFFF;
+    border-radius: 20px;
+    box-shadow: 0 4px 16px rgba(247, 126, 22, 0.12);
+}
+.profile-avatar {
+    flex: 0 0 150px;
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    background: #E2E2E2;
+}
+.profile-name {
+    margin: 0 20px 12px;
+    font-size: 27px;
+    color: #000000;
+}
+.profile-info p,
+.profile-study p {
+    margin: 20px 20px;
+    font-size: 15px;
+    color: #303030;
+}
+.profile-info span,
+.profile-study span {
+    color: #898989;
+}
+.profile-info b,
+.profile-study b {
+    font-weight: 400;
+    color: #000000;
+}
+.profile-divider {
+    align-self: stretch;
+    width: 1px;
+    background: #E2E2E2;
+}
+.profile-edit {
+    position: absolute;
+    top: 14px;
+    right: 16px;
+    background: none;
+    border: none;
+    cursor: pointer;
+}
+.profile-edit img { width: 18px; height: 18px; }
+
+
+
+/*oкно редактирования профиля */
+.profile-modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);   
+    z-index: 1000;
+    justify-content: center;
+    align-items: center;
+}
+
+.profile-modal-overlay.active {
+    display: flex;
+}
+
+.profile-modal {
+    position: relative;
+    width: 715px;
+    max-width: 95vw;
+    height: 520px;
+    max-height: 95vh;
+    background: #FFFFFF;
+    border-radius: 11px;
+    overflow: hidden;
+}
+
+.profile-modal-close {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+}
+
+.profile-modal-close img {
+    display: block;
+    width: 18px;
+    height: 18px;
+}
+
+.profile-modal {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1.44fr 1fr;
+    width: 715px;
+    max-width: 95vw;
+    height: 600px;
+    max-height: 95vh;
+    background: #FFFFFF;
+    border-radius: 11px;
+    overflow: hidden;
+}
+
+.profile-modal-left {
+    padding: 36px 20px 0;
+    overflow-y: auto;
+}
+
+.profile-modal-title {
+    margin: 0 0 16px;
+    font-size: 22px;
+    line-height: 1;
+}
+
+.profile-form {
+    display: flex;
+    flex-direction: column;
+}
+
+.profile-form label {
+    margin: 12px 0 4px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #111;
+}
+
+.profile-form input:not([hidden]) {
+    width: 100%;
+    height: 36px;
+    box-sizing: border-box;
+    padding: 0 10px;
+    border: 0.71px solid #FF8945;
+    border-radius: 4px;
+    background: rgba(255, 235, 209, 0.15);
+    font-family: Arial, sans-serif;
+    font-size: 13px;
+}
+
+.profile-form input:disabled {
+    color: #3E3E3E;
+    cursor: not-allowed;
+}
+
+.profile-form-row {
+    display: flex;
+    gap: 16px;
+}
+
+.profile-form-group {
+    flex: 1;
+}
+
+.profile-form-group label {
+    display: block;
+    margin-top: 0;
+}
+
+.profile-photo-link {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    align-self: flex-start;
+    margin: 18px 0 20px;
+    padding: 0;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    color: #FF8945;
+    text-decoration: underline;
+}
+
+.profile-photo-link img {
+    width: 18px;
+    height: 18px;
+}
+
+
+.profile-modal-right {
+    padding: 36px 14px 20px;
+    background: #F5F5F5;
+    overflow-y: auto;
+}
+
+.profile-modal-subtitle {
+    margin: 0 0 16px;
+    font-size: 17px;
+    font-weight: 700;
+    color: #3E3E3E;
+}
+
+.profile-modal-avatar {
+    width: 150px;
+    height: 150px;
+    margin: 0 auto 36px;
+    border-radius: 50%;
+    background: #E2E2E2 center / cover no-repeat;
+}
+
+.profile-study-box {
+    padding: 12px 14px;
+    border: 1px solid #FF8945;
+    border-radius: 12px;
+    background: #FFF9F3;
+}
+
+.study-label {
+    margin: 10px 0 2px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #111;
+}
+
+.study-label:first-child {
+    margin-top: 0;
+}
+
+.study-value {
+    margin: 0;
+    font-size: 12px;
+    color: #3E3E3E;
+}
+
+.study-label {
+    display: block;
+    margin: 10px 0 2px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #111;
+}
+
+
+.study-input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 2px 0;
+    border: none;
+    border-bottom: 1px solid transparent;
+    background: transparent;
+    font-family: inherit;
+    font-size: 12px;
+    color: #3E3E3E;
+    outline: none;
+}
+.study-input:hover,
+.study-input:focus {
+    border-bottom-color: #FF8945;
+}
+
+.profile-save-btn {
+    align-self: flex-start;
+    padding: 10px 28px;
+    border: none;
+    border-radius: 8px;
+    background: #FF8945;
+    color: #fff;
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+}
+.profile-save-btn:hover { background: #FF792E; }
+.profile-save-btn:disabled { opacity: 0.6; cursor: default; }
+
+.profile-modal-avatar,
+.profile-avatar {
+    background: #E2E2E2 center / cover no-repeat;
+}
+
+
+.info-icon {
+    width: 21px;
+    height: 21px;
+    margin-right: 9px;
+    vertical-align: middle;   
+    object-fit: contain;
+}
+
+
+.profile-logout {
+    position: absolute;
+    right: 18px;        
+    bottom: 18px;       
+    padding: 0;
+    background: none;
+    border: none;
+    cursor: pointer;
+}
+
+.profile-logout img {
+    display: block;
+    width: 22px;
+    height: 22px;
+}

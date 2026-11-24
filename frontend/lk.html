@@ -33,7 +33,43 @@
         </div>
     </header>
     <div class="container">
-        <div class="container lk-container">   
+        <div class="container lk-container"> 
+            <div class="lk-banner">
+    <span class="lk-banner-title">Личный кабинет</span>
+    <span class="lk-banner-date" id="lkDate"></span>
+    <button class="lk-banner-exit" type="button" id="logoutBtn" aria-label="Выйти">
+        
+    </button>
+</div>
+
+<div class="profile-card">
+    <div class="profile-avatar"></div>
+
+    <div class="profile-info">
+    <h2 class="profile-name" id="profileName">—</h2>
+    <p><img class="info-icon" src="images/calendar.svg" alt=""><span>Дата регистрации:</span> <b id="profileRegDate">—</b></p>
+    <p><img class="info-icon" src="images/cake.svg" alt=""><span>Дата рождения:</span> <b id="profileBirth">—</b></p>
+    <p><img class="info-icon" src="images/mail.svg" alt=""><span>E-mail:</span> <b id="profileEmail">—</b></p>
+    <p><img class="info-icon" src="images/phone.svg" alt=""><span>Телефон:</span> <b id="profilePhone">—</b></p>
+</div>
+
+    <div class="profile-divider"></div>
+
+    <div class="profile-study">
+        <p><span>Уровень образования:</span> <b id="profileLevel">—</b></p>
+        <p><span>Школа:</span> <b id="profileSchool">—</b></p>
+        <p><span>Номер группы:</span> <b id="profileGroup">—</b></p>
+        <p><span>Направление подготовки:</span> <b id="profileDirection">—</b></p>
+    </div>
+
+    <button class="profile-edit" type="button" aria-label="Редактировать">
+        <img src="images/pencil.svg" alt="">
+    </button>
+    <button class="profile-logout" type="button" aria-label="Выйти">
+    <img src="images/exit.svg" alt="">
+</button>
+</div>  
+
             <section class="my-events">
                 <h2 class="my-events-title1">Мои мероприятия</h2>
                 <div class="my-events-wrapper">
@@ -67,26 +103,6 @@
                             <span id="nextLevelPoints">—</span>
                         </div>
                     </div>
-                    <div class="points-scale">
-                        <div class="points-scale-labels">
-                            <span>0</span>
-                            <span>200</span>
-                            <span>600</span>
-                            <span>1200</span>
-                        </div>
-                        <div class="points-scale-track">
-                            <div class="points-scale-fill" id="pointsScaleFill"></div>
-                            <div class="points-scale-marker" id="pointsScaleMarker"></div>
-                            <div class="points-scale-divider points-scale-divider-1"></div>
-                            <div class="points-scale-divider points-scale-divider-2"></div>
-                        </div>
-                        <div class="points-scale-levels">
-                            <span>Новичок</span>
-                            <span>Активист</span>
-                            <span>Мастер</span>
-                            <span>Эксперт</span>
-                        </div>
-                    </div>
                 </div>
                 <div class="last-points">
                     <h3 class="my-events-points">Последние начисления</h3>
@@ -94,7 +110,6 @@
                         <p class="no-points">Начислений пока нет</p>
                     </div>
                 </div>
-                
             </div>
         </div>
     </div>
@@ -151,6 +166,73 @@
             </div>
         </div>
     </div>
+    <div class="profile-modal-overlay" id="profileModal">
+    <div class="profile-modal">
+        <button class="profile-modal-close" type="button" id="profileModalClose" aria-label="Закрыть">
+            <img src="images/cross.svg" alt="">
+        </button>
+       <div class="profile-modal-left">
+    <h2 class="profile-modal-title">Личная информация</h2>
+
+    <form id="profileForm" class="profile-form" autocomplete="off">
+        <div class="profile-form-row">
+            <div class="profile-form-group">
+                <label for="pfName">Имя</label>
+                <input type="text" id="pfName" name="name">
+            </div>
+            <div class="profile-form-group">
+                <label for="pfSurname">Фамилия</label>
+                <input type="text" id="pfSurname" name="surname">
+            </div>
+        </div>
+
+        <label for="pfRegDate">Дата регистрации</label>
+        <input type="date" id="pfRegDate" disabled>
+
+        <label for="pfBirth">Дата рождения</label>
+        <input type="date" id="pfBirth" name="birthDate">
+
+        <label for="pfEmail">E-mail</label>
+        <input type="email" id="pfEmail" disabled>
+
+        <label for="pfPhone">Телефон</label>
+        <input type="tel" id="pfPhone" name="phoneNumber">
+
+        <input type="file" id="pfPhotoInput" accept="image/*" hidden>
+        <button type="button" class="profile-photo-link" id="pfPhotoBtn">
+            <img src="images/folder.svg" alt="">
+            <span>Изменить фотографию профиля</span>
+        </button>
+    </form>
+</div>
+
+<div class="profile-modal-right">
+    <h3 class="profile-modal-subtitle">Фото профиля</h3>
+    <div class="profile-modal-avatar" id="pfAvatar"></div>
+
+    <h3 class="profile-modal-subtitle">Информация об обучении</h3>
+<div class="profile-study-box">
+    <label class="study-label" for="pfSchool">Школа:</label>
+    <input class="study-input" type="text" id="pfSchool" name="school" form="profileForm">
+
+    <label class="study-label" for="pfDegree">Уровень образования:</label>
+    <input class="study-input" type="text" id="pfDegree" name="degree" form="profileForm" list="degreeList">
+    <datalist id="degreeList">
+        <option value="Бакалавриат">
+        <option value="Магистратура">
+        <option value="Специалитет">
+        <option value="Аспирантура">
+    </datalist>
+
+    <label class="study-label" for="pfGroup">Номер группы:</label>
+    <input class="study-input" type="text" id="pfGroup" name="groupUser" form="profileForm">
+
+    <label class="study-label" for="pfDirection">Направление подготовки:</label>
+    <input class="study-input" type="text" id="pfDirection" name="direction" form="profileForm">
+</div>
+</div> 
+    </div>
+</div>
     <script src="script.js"></script>
 </body>
 
