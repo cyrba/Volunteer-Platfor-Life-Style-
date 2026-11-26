@@ -31,7 +31,7 @@ public class JwtService {
         Date expiration = new Date(now.getTime() + expirationMs);
 
         return Jwts.builder()
-                .subject(user.getTpuUserId())
+                .subject(user.getId().toString())
                 .claim("role", user.getRole())
                 .issuedAt(now)
                 .expiration(expiration)
@@ -39,17 +39,17 @@ public class JwtService {
                 .compact();
     }
 
-    public String extractTpuUserId(String token) {
-        return Jwts.parser().
-                verifyWith(secretKey).
-                build().
-                parseSignedClaims(token).
-                getPayload().
-                getSubject();
+    public String extractUserId(String token) {
+        return Jwts.parser()
+                .verifyWith(secretKey)
+                .build()
+                .parseSignedClaims(token)
+                .getPayload()
+                .getSubject();
     }
 
     public Boolean isTokenValid(String token, UserDetails userDetails) {
-        String tpuUserId = extractTpuUserId(token);
-        return tpuUserId.equals(userDetails.getUsername());
+        String userId = extractUserId(token);
+        return userId.equals(userDetails.getUsername());
     }
 }

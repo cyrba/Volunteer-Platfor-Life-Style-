@@ -56,11 +56,12 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         String token = tokenCookie.get();
         try {
-            String tpuUserId = jwtService.extractTpuUserId(token);
+            String userId = jwtService.extractUserId(token);
+
 
             if (SecurityContextHolder.getContext().getAuthentication() == null) {
                 UserDetails userDetails =
-                        userDetailsService.loadUserByUsername(tpuUserId);
+                        userDetailsService.loadUserByUsername(userId);
 
                 if (jwtService.isTokenValid(token, userDetails)) {
                     UsernamePasswordAuthenticationToken authentication =

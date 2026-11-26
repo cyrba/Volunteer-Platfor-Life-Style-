@@ -30,31 +30,81 @@ public class AuthController {
     private final String frontendUrl;
     private final boolean cookieSecure;
     private final long jwtExpirationMs;
+    private final boolean tpuAuthEnabled;
 
     public AuthController(
             AuthService authService,
             TpuOAuthService tpuOAuthService,
             @Value("${app.frontend.url}") String frontendUrl,
             @Value("${app.auth.cookie-secure}") boolean cookieSecure,
-            @Value("${jwt.expiration-ms}") long jwtExpirationMs
+            @Value("${jwt.expiration-ms}") long jwtExpirationMs,
+            @Value("${app.auth.tpu-enabled:false}") boolean tpuAuthEnabled
     ) {
         this.authService = authService;
         this.tpuOAuthService = tpuOAuthService;
         this.frontendUrl = frontendUrl;
         this.cookieSecure = cookieSecure;
         this.jwtExpirationMs = jwtExpirationMs;
+        this.tpuAuthEnabled = tpuAuthEnabled;
+    }
+
+    private void requireTpuAuth() {
+        if (!tpuAuthEnabled) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "TPU авторизация отключена"
+            );
+        }
+    }
+
+    private void requireRegularAuth() {
+        if (tpuAuthEnabled) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "Обычная авторизация отключена"
+            );
+        }
     }
 
     @PostMapping("/register")
     public void register(@Valid @RequestBody RegisterRequest request) {
+        requireRegularAuth();
         authService.registerUser(request);
     }
 
     @PostMapping("/login")
-    public LoginResponse login(@Valid @RequestBody LoginRequest request) {
-        return authService.loginUser(request);
-    }
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void login(
+            @Valid @RequestBody LoginRequest request,
+            HttpServletResponse response
+    ) {
+        requireRegularAuth();
 
+        LoginResponse loginResponse = authService.loginUser(request);
+
+        ResponseCookie jwtCookie = ResponseCookie.from("JWT", loginResponse.getToken())
+                .httpOnly(true)
+                .secure(cookieSecure)
+                .sameSite("Lax")
+                .path("/")
+                .maxAge(Duration.ofMillis(jwtExpirationMs))
+                .build();
+
+        response.addHeader(HttpHeaders.SET_COOKIE, jwtCookie.toString());
+    }
+    @PostMapping("/logout")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void logout(HttpServletResponse response) {
+        ResponseCookie jwtCookie = ResponseCookie.from("JWT", "")
+                .httpOnly(true)
+                .secure(cookieSecure)
+                .sameSite("Lax")
+                .path("/")
+                .maxAge(Duration.ZERO)
+                .build();
+
+        response.addHeader(HttpHeaders.SET_COOKIE, jwtCookie.toString());
+    }
     @GetMapping("/me")
     public ProfileResponse getProfile() {
         return authService.getProfile();
@@ -71,15 +121,18 @@ public class AuthController {
 
     @GetMapping("/tpu")
     public RedirectView loginWithTpu(HttpSession session) {
+        requireTpuAuth();
+
         String state = UUID.randomUUID().toString();
-
         session.setAttribute("tpu_oauth_state", state);
-
         String authorizationUrl = tpuOAuthService.buildAuthorizationUrl(state);
 
         return new RedirectView(authorizationUrl);
     }
-
+    @GetMapping("/admin-access")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void checkAdminAccess() {
+    }
     @GetMapping("/tpu/callback")
     public RedirectView tpuCallback(
             @RequestParam String code,
@@ -87,20 +140,21 @@ public class AuthController {
             HttpSession session,
             HttpServletResponse response
     ) {
+        requireTpuAuth();
         String savedState = (String) session.getAttribute("tpu_oauth_state");
-
         if (savedState == null || !savedState.equals(state)) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
                     "Некорректный state"
             );
         }
-        session.removeAttribute("tpu_oauth_state");
 
+        session.removeAttribute("tpu_oauth_state");
         TpuTokenResponse tpuToken = tpuOAuthService.exchangeCode(code, state);
 
         TpuUserResponse tpuUser =
                 tpuOAuthService.getUserInfo(tpuToken.accessToken());
+
         String jwt = authService.loginWithTpu(tpuUser);
         ResponseCookie jwtCookie = ResponseCookie.from("JWT", jwt)
                 .httpOnly(true)
@@ -109,7 +163,9 @@ public class AuthController {
                 .path("/")
                 .maxAge(Duration.ofMillis(jwtExpirationMs))
                 .build();
+
         response.addHeader(HttpHeaders.SET_COOKIE, jwtCookie.toString());
+
         return new RedirectView(frontendUrl);
     }
 }
