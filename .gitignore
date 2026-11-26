@@ -3,7 +3,6 @@
 .env
 uploads/
 target/
-target/
 .classpath
 .project
 .settings/

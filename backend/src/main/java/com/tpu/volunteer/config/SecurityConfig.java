@@ -29,6 +29,8 @@ public class SecurityConfig {
         http
                 .csrf(csrf -> csrf.disable())
 
+                .cors(org.springframework.security.config.Customizer.withDefaults())
+
                 .sessionManagement(session ->
                         session.sessionCreationPolicy(
                                 SessionCreationPolicy.STATELESS
@@ -55,9 +57,13 @@ public class SecurityConfig {
 
                         .requestMatchers(HttpMethod.GET, "/api/events/*/participants")
                         .hasRole("ORGANIZER")
+                        .requestMatchers(HttpMethod.GET, "/api/auth/admin-access")
+                        .hasRole("ORGANIZER")
 
                         .requestMatchers(HttpMethod.DELETE, "/api/events/*/participants/*")
                         .hasRole("ORGANIZER")
+                        .requestMatchers("/api/auth/me").authenticated()
+                        .requestMatchers(HttpMethod.POST, "/api/auth/logout").authenticated()
 
                         .anyRequest().permitAll()
                 )

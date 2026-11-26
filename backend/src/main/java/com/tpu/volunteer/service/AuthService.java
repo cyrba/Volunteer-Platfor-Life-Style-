@@ -78,11 +78,20 @@ public class AuthService {
     private User getCurrentUser() {
         Authentication authentication =
                 SecurityContextHolder.getContext().getAuthentication();
-
-        String tpuUserId = authentication.getName();
-
-        return userRepository.findByTpuUserId(tpuUserId)
-                .orElseThrow(() -> new ResourceNotFoundException("Пользователь не найден"));
+        if (authentication == null ||
+                !authentication.isAuthenticated() ||
+                "anonymousUser".equals(authentication.getName())) {
+            throw new ResourceNotFoundException("Пользователь не авторизован");
+        }
+        Long userId;
+        try {
+            userId = Long.parseLong(authentication.getName());
+        } catch (NumberFormatException exception) {
+            throw new ResourceNotFoundException("Некорректный ID пользователя");
+        }
+        return userRepository.findById(userId)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Пользователь не найден"));
     }
 
     @Transactional(readOnly = true)
@@ -127,7 +136,14 @@ public class AuthService {
     private List<ProfileEventResponse> getMyEvents(Long userId) {
         return eventParticipantRepository.findAllByUserId(userId)
                 .stream()
-                .map(participant -> new ProfileEventResponse(participant.getEvent()))
+                .map(participant -> {
+                    var event = participant.getEvent();
+
+                    long currentParticipants =
+                            eventParticipantRepository.countByEventId(event.getId());
+
+                    return new ProfileEventResponse(event, currentParticipants);
+                })
                 .toList();
     }
     private List<PointsTransactionResponse> getRecentPointsTransactions(Long userId) {
@@ -160,4 +176,5 @@ public class AuthService {
 
         return jwtService.generateToken(user);
     }
+
 }
