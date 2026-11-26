@@ -1,3 +1,4 @@
+
 package com.tpu.volunteer.DTO;
 
 import com.tpu.volunteer.entity.Event;
@@ -15,8 +16,10 @@ public class ProfileEventResponse {
     private final String location;
     private final String photoPath;
     private final Event.EventStatus status;
+    private final Long currentParticipants;
+    private final Integer maxParticipants;
 
-    public ProfileEventResponse(Event event) {
+    public ProfileEventResponse(Event event, Long currentParticipants) {
         this.id = event.getId();
         this.title = event.getTitle();
         this.description = event.getDescription();
@@ -24,5 +27,7 @@ public class ProfileEventResponse {
         this.location = event.getLocation();
         this.photoPath = event.getPhotoPath();
         this.status = event.getStatus();
+        this.currentParticipants = currentParticipants;
+        this.maxParticipants = event.getMaxParticipants();
     }
 }
