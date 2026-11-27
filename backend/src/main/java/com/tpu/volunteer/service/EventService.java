@@ -81,9 +81,9 @@ public class EventService {
         Authentication authentication =
                 SecurityContextHolder.getContext().getAuthentication();
 
-        String email = authentication.getName();
+        Long userId = Long.parseLong(authentication.getName());
 
-        return userRepository.findByEmail(email)
+        return userRepository.findById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("Пользователь не найден"));
     }
 
