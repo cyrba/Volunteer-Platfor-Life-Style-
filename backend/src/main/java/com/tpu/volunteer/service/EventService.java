@@ -27,6 +27,8 @@ import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.List;
 
+import static com.tpu.volunteer.entity.Event.EventStatus.*;
+
 @Service
 public class EventService {
 
@@ -110,6 +112,10 @@ public class EventService {
             throw new ResourceConflictException("Вы уже записаны на это событие");
         }
 
+        if (event.getStatus() != ACTIVE || !LocalDateTime.now(ZoneId.of("Asia/Tomsk")).isBefore(event.getDateTime())) {
+            throw new ResourceConflictException("Запись на мероприятие закрыта");
+        }
+
         long currentParticipants = eventParticipantRepository.countByEventId(eventId);
 
         if (currentParticipants >= event.getMaxParticipants()) {
@@ -123,13 +129,16 @@ public class EventService {
 
     @Transactional
     public void cancelJoinEvent(Long eventId) {
-        findEventEntityById(eventId);
+        Event event = findEventEntityById(eventId);
         User user = getCurrentUser();
 
         if (!eventParticipantRepository.existsByEventIdAndUserId(eventId, user.getId())) {
             throw new ResourceConflictException("Вы не записаны на это событие");
         }
-
+        if (event.getStatus() == Event.EventStatus.COMPLETED) {
+            pointsTransactionRepository.deleteByEventIdAndUserId(eventId, user.getId());
+            updateUserPoints(user.getId());
+        }
         eventParticipantRepository.deleteByEventIdAndUserId(eventId, user.getId());
     }
 
@@ -209,7 +218,7 @@ public class EventService {
         LocalDateTime endTime = event.getDateTime()
                 .plusSeconds(Math.round(event.getDurationHours() * 3600));
 
-        if (oldStatus == Event.EventStatus.COMPLETED && now.isBefore(endTime)) {
+        if (oldStatus == COMPLETED && now.isBefore(endTime)) {
             List<PointsTransaction> transactions =
                     pointsTransactionRepository.findAllByEventId(id);
 
@@ -226,14 +235,14 @@ public class EventService {
 
             event.setStatus(
                     now.isBefore(event.getDateTime())
-                            ? Event.EventStatus.ACTIVE
-                            : Event.EventStatus.STARTED
+                            ? ACTIVE
+                            : STARTED
             );
 
-        } else if (oldStatus == Event.EventStatus.STARTED
+        } else if (oldStatus == STARTED
                 && now.isBefore(event.getDateTime())) {
 
-            event.setStatus(Event.EventStatus.ACTIVE);
+            event.setStatus(ACTIVE);
         }
 
         return event;
@@ -259,5 +268,21 @@ public class EventService {
         }
 
         eventParticipantRepository.deleteByEventIdAndUserId(eventId, userId);
+    }
+
+    private void addPoints(Event event, User user, int amount) {
+        PointsTransaction transaction =
+                new PointsTransaction(event, user, amount);
+
+        pointsTransactionRepository.save(transaction);
+        updateUserPoints(user.getId());
+    }
+
+    private void removePoints(Event event, User user, int amount) {
+        PointsTransaction transaction =
+                new PointsTransaction(event, user, -amount);
+
+        pointsTransactionRepository.save(transaction);
+        updateUserPoints(user.getId());
     }
 }
