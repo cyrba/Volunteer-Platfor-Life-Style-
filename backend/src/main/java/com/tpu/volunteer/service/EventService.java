@@ -25,19 +25,24 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDateTime;
 import java.time.ZoneId;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 @Service
 public class EventService {
+
     private final EventRepository eventRepository;
     private final FileStorageService fileStorageService;
     private final EventParticipantRepository eventParticipantRepository;
     private final UserRepository userRepository;
     private final PointsTransactionRepository pointsTransactionRepository;
 
-    public EventService(EventRepository eventRepository, FileStorageService fileStorageService, EventParticipantRepository eventParticipantRepository, UserRepository userRepository, PointsTransactionRepository pointsTransactionRepository) {
+    public EventService(
+            EventRepository eventRepository,
+            FileStorageService fileStorageService,
+            EventParticipantRepository eventParticipantRepository,
+            UserRepository userRepository,
+            PointsTransactionRepository pointsTransactionRepository
+    ) {
         this.eventRepository = eventRepository;
         this.fileStorageService = fileStorageService;
         this.eventParticipantRepository = eventParticipantRepository;
@@ -45,7 +50,7 @@ public class EventService {
         this.pointsTransactionRepository = pointsTransactionRepository;
     }
 
-    public List<Event> getAllEvents(){
+    public List<Event> getAllEvents() {
         return eventRepository.findAllByOrderByDateTimeDesc();
     }
 
@@ -57,13 +62,14 @@ public class EventService {
     public EventResponse getEventById(Long id) {
         Event event = findEventEntityById(id);
 
-        long participantsCount = eventParticipantRepository.countByEventId(id);
+        long currentParticipants = eventParticipantRepository.countByEventId(id);
 
-        return new EventResponse(event, participantsCount);
+        return new EventResponse(event, currentParticipants);
     }
 
     public Event createEvent(CreateEventRequest request, MultipartFile photo) {
         String photoPath = fileStorageService.saveImage(photo);
+
         Event event = new Event(
                 request.getTitle(),
                 request.getDescription(),
@@ -96,9 +102,9 @@ public class EventService {
             throw new ResourceConflictException("Вы уже записаны на это событие");
         }
 
-        long participantsCount = eventParticipantRepository.countByEventId(eventId);
+        long currentParticipants = eventParticipantRepository.countByEventId(eventId);
 
-        if (participantsCount >= event.getMaxParticipants()) {
+        if (currentParticipants >= event.getMaxParticipants()) {
             throw new ResourceConflictException("На событии нет свободных мест");
         }
 
@@ -109,7 +115,6 @@ public class EventService {
 
     @Transactional
     public void cancelJoinEvent(Long eventId) {
-
         findEventEntityById(eventId);
         User user = getCurrentUser();
 
@@ -153,6 +158,7 @@ public class EventService {
 
         eventRepository.delete(event);
     }
+
     @Transactional
     public void updateUserPoints(Long userId) {
         User user = userRepository.findById(userId)
@@ -189,6 +195,7 @@ public class EventService {
                 );
             }
         }
+
         LocalDateTime now = LocalDateTime.now(ZoneId.of("Asia/Tomsk"));
 
         LocalDateTime endTime = event.getDateTime()
@@ -208,11 +215,13 @@ public class EventService {
             for (Long userId : affectedUserIds) {
                 updateUserPoints(userId);
             }
+
             event.setStatus(
                     now.isBefore(event.getDateTime())
                             ? Event.EventStatus.ACTIVE
                             : Event.EventStatus.STARTED
             );
+
         } else if (oldStatus == Event.EventStatus.STARTED
                 && now.isBefore(event.getDateTime())) {
 
@@ -221,6 +230,7 @@ public class EventService {
 
         return event;
     }
+
     @Transactional(readOnly = true)
     public List<EventParticipantResponse> getEventParticipants(Long eventId) {
         findEventEntityById(eventId);
@@ -231,6 +241,7 @@ public class EventService {
                 .map(EventParticipantResponse::new)
                 .toList();
     }
+
     @Transactional
     public void removeEventParticipant(Long eventId, Long userId) {
         findEventEntityById(eventId);
@@ -241,5 +252,4 @@ public class EventService {
 
         eventParticipantRepository.deleteByEventIdAndUserId(eventId, userId);
     }
-
 }

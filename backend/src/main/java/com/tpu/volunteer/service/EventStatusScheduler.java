@@ -22,14 +22,12 @@ public class EventStatusScheduler {
     private final EventRepository eventRepository;
     private final EventParticipantRepository eventParticipantRepository;
     private final PointsTransactionRepository pointsTransactionRepository;
-    private final UserRepository userRepository;
     private final EventService eventService;
 
-    public EventStatusScheduler(EventRepository eventRepository, EventParticipantRepository eventParticipantRepository, PointsTransactionRepository pointsTransactionRepository, UserRepository userRepository, EventService eventService) {
+    public EventStatusScheduler(EventRepository eventRepository, EventParticipantRepository eventParticipantRepository, PointsTransactionRepository pointsTransactionRepository, EventService eventService) {
         this.eventRepository = eventRepository;
         this.eventParticipantRepository = eventParticipantRepository;
         this.pointsTransactionRepository = pointsTransactionRepository;
-        this.userRepository = userRepository;
         this.eventService = eventService;
     }
     @Value("${app.points.per-hour}") Long pointsPerHour;
