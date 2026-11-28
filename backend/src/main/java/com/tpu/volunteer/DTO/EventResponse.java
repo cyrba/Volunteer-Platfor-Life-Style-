@@ -12,23 +12,27 @@ public class EventResponse {
     private final String description;
     private final LocalDateTime dateTime;
     private final String location;
+
     private final Integer maxParticipants;
-    private final long participantsCount;
+    private final long currentParticipants;
     private final long remainingPlaces;
+
     private final Double durationHours;
     private final LocalDateTime createdAt;
     private final LocalDateTime updatedAt;
     private final String photoPath;
 
-    public EventResponse(Event event, long participantsCount) {
+    public EventResponse(Event event, long currentParticipants) {
         this.id = event.getId();
         this.title = event.getTitle();
         this.description = event.getDescription();
         this.dateTime = event.getDateTime();
         this.location = event.getLocation();
+
         this.maxParticipants = event.getMaxParticipants();
-        this.participantsCount = participantsCount;
-        this.remainingPlaces = Math.max(0, event.getMaxParticipants() - participantsCount);
+        this.currentParticipants = currentParticipants;
+        this.remainingPlaces = Math.max(0, event.getMaxParticipants() - currentParticipants);
+
         this.durationHours = event.getDurationHours();
         this.createdAt = event.getCreatedAt();
         this.updatedAt = event.getUpdatedAt();
