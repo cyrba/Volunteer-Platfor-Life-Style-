@@ -21,4 +21,5 @@ public interface EventParticipantRepository extends JpaRepository<EventParticipa
     void deleteAllByEventId(Long eventId);
 
 
+    List<EventParticipant> findAllByEventId(Long eventId);
 }

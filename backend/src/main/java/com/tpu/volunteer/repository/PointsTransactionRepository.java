@@ -23,4 +23,7 @@ public interface PointsTransactionRepository extends JpaRepository<PointsTransac
 
     @Query("SELECT COALESCE(SUM(p.amount), 0) FROM PointsTransaction p WHERE p.user.id = :userId")
     Long sumAmountByUserId(@Param("userId") Long userId);
+
+    void deleteByEventIdAndUserId(Long eventId, Long id);
+
 }
