@@ -25,7 +25,7 @@ public class EventsConroller {
     }
 
     @GetMapping
-    public List<Event> getAllEvents(){
+    public List<EventResponse> getAllEvents() {
         return eventService.getAllEvents();
     }
     @GetMapping("/{id}")

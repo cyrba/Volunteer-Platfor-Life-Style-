@@ -50,8 +50,16 @@ public class EventService {
         this.pointsTransactionRepository = pointsTransactionRepository;
     }
 
-    public List<Event> getAllEvents() {
-        return eventRepository.findAllByOrderByDateTimeDesc();
+    public List<EventResponse> getAllEvents() {
+        return eventRepository.findAllByOrderByDateTimeDesc()
+                .stream()
+                .map(event -> {
+                    long currentParticipants =
+                            eventParticipantRepository.countByEventId(event.getId());
+
+                    return new EventResponse(event, currentParticipants);
+                })
+                .toList();
     }
 
     private Event findEventEntityById(Long id) {
