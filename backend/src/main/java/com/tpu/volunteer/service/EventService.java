@@ -58,7 +58,6 @@ public class EventService {
                 .map(event -> {
                     long currentParticipants =
                             eventParticipantRepository.countByEventId(event.getId());
-
                     return new EventResponse(event, currentParticipants);
                 })
                 .toList();
@@ -135,9 +134,8 @@ public class EventService {
         if (!eventParticipantRepository.existsByEventIdAndUserId(eventId, user.getId())) {
             throw new ResourceConflictException("Вы не записаны на это событие");
         }
-        if (event.getStatus() == Event.EventStatus.COMPLETED) {
-            pointsTransactionRepository.deleteByEventIdAndUserId(eventId, user.getId());
-            updateUserPoints(user.getId());
+        if (event.getStatus() != Event.EventStatus.ACTIVE || !LocalDateTime.now(ZoneId.of("Asia/Tomsk")).isBefore(event.getDateTime())) {
+            throw new ResourceConflictException("Нельзя выписаться с начавшегося или прошедшего события");
         }
         eventParticipantRepository.deleteByEventIdAndUserId(eventId, user.getId());
     }
@@ -212,12 +210,9 @@ public class EventService {
                 );
             }
         }
-
         LocalDateTime now = LocalDateTime.now(ZoneId.of("Asia/Tomsk"));
-
         LocalDateTime endTime = event.getDateTime()
                 .plusSeconds(Math.round(event.getDurationHours() * 3600));
-
         if (oldStatus == COMPLETED && now.isBefore(endTime)) {
             List<PointsTransaction> transactions =
                     pointsTransactionRepository.findAllByEventId(id);
