@@ -21,6 +21,7 @@ public class EventResponse {
     private final LocalDateTime createdAt;
     private final LocalDateTime updatedAt;
     private final String photoPath;
+    private final String status;
 
     public EventResponse(Event event, long currentParticipants) {
         this.id = event.getId();
@@ -28,6 +29,7 @@ public class EventResponse {
         this.description = event.getDescription();
         this.dateTime = event.getDateTime();
         this.location = event.getLocation();
+        this.status = String.valueOf(event.getStatus());
 
         this.maxParticipants = event.getMaxParticipants();
         this.currentParticipants = currentParticipants;
