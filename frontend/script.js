@@ -712,65 +712,41 @@ if (document.querySelector('#myEventsTrack')) {
 }
 
 // ПРОВЕРКА ВРЕМЕНИ МЕРОПРИЯТИЯ
-function getTomskNowMs() {
-    const parts = new Intl.DateTimeFormat('en-GB', {
-        timeZone: 'Asia/Tomsk',
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit',
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit',
-        hourCycle: 'h23'
-    }).formatToParts(new Date());
-
-    const values = Object.fromEntries(
-        parts.map(part => [part.type, part.value])
-    );
-
-    return Date.UTC(
-        Number(values.year),
-        Number(values.month) - 1,
-        Number(values.day),
-        Number(values.hour),
-        Number(values.minute),
-        Number(values.second)
-    );
-}
-
 function getEventTimeStatus(event) {
-    if (!event?.dateTime) {
-        return { started: false, ended: false, valid: false };
+    if (!event || !event.dateTime) {
+        return {
+            started: false,
+            ended: false,
+            valid: false
+        };
     }
 
-    const [datePart, timePart] = event.dateTime.split('T');
+    const startTime = new Date(event.dateTime);
 
-    if (!datePart || !timePart) {
-        return { started: false, ended: false, valid: false };
+    if (Number.isNaN(startTime.getTime())) {
+        return {
+            started: false,
+            ended: false,
+            valid: false
+        };
     }
 
-    const [year, month, day] = datePart.split('-').map(Number);
-    const [hours, minutes, seconds = '0'] = timePart.split(':');
-
-    const startTime = Date.UTC(
-        year,
-        month - 1,
-        day,
-        Number(hours),
-        Number(minutes),
-        Number(seconds)
-    );
-
-    const now = getTomskNowMs();
+    const now = new Date();
     const duration = Number(event.durationHours);
 
     const started = now >= startTime;
 
-    const ended = Number.isFinite(duration) && duration > 0
-        ? now >= startTime + duration * 60 * 60 * 1000
+    const validDuration = Number.isFinite(duration) && duration > 0;
+
+    const ended = validDuration
+        ? now >= new Date(startTime.getTime() + duration * 60 * 60 * 1000)
         : event.status === 'COMPLETED';
 
-    return { started, ended, valid: true };
+    return {
+        started,
+        ended,
+        valid: true
+    };
 }
 
 // Обновляем текст кнопки
@@ -1598,47 +1574,21 @@ function addEventCard(data, target = null) {
 
     geo.append(geoIcon, address);
 
-    // Кнопка карточки
+    // Кнопка
     const button = document.createElement('button');
     button.className = 'card-btn';
     button.type = 'button';
-
-    if (target?.id === 'myEventsTrack') {
-        // Надпись всегда одинаковая
-        button.textContent = 'Отменить запись';
-
-        const timeStatus = getEventTimeStatus(data);
-
-        const eventStarted =
-            timeStatus.started ||
-            data.status === 'STARTED' ||
-            data.status === 'COMPLETED';
-
-        if (eventStarted) {
-            button.disabled = true;
-            button.classList.add('join-event-disabled');
-        } else {
-            button.addEventListener('click', async function () {
-                await openEventView(data);
-
-                if (joinEventBtn && !joinEventBtn.disabled) {
-                    joinEventBtn.click();
-                }
-            });
-        }
-
+    button.textContent = 'Подробнее';
+    if (createButton && modal && modalWindow) {
+        // На административной панели открываем редактирование
+        button.addEventListener('click', function () {
+            openEventEdit(data, card);
+        });
     } else {
-        button.textContent = 'Подробнее';
-
-        if (createButton && modal && modalWindow) {
-            button.addEventListener('click', function () {
-                openEventEdit(data, card);
-            });
-        } else {
-            button.addEventListener('click', function () {
-                openEventView(data);
-            });
-        }
+        // На остальных страницах открываем просмотр
+        button.addEventListener('click', function () {
+            openEventView(data);
+        });
     }
 
     // Собираем содержимое
