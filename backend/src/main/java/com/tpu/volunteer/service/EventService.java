@@ -26,6 +26,8 @@ import org.springframework.web.multipart.MultipartFile;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 import static com.tpu.volunteer.entity.Event.EventStatus.*;
 
@@ -53,11 +55,18 @@ public class EventService {
     }
 
     public List<EventResponse> getAllEvents() {
+
+        Map<Long, Long> participantCounts =
+                eventParticipantRepository.countParticipantsByEvents()
+                        .stream()
+                        .collect(Collectors.toMap(
+                                row -> (Long) row[0],
+                                row -> (Long) row[1]
+                        ));
+
         return eventRepository.findAllByOrderByDateTimeDesc()
-                .stream()
-                .map(event -> {
-                    long currentParticipants =
-                            eventParticipantRepository.countByEventId(event.getId());
+                .stream().map(event -> {
+                    long currentParticipants = participantCounts.getOrDefault(event.getId(), 0L);
                     return new EventResponse(event, currentParticipants);
                 })
                 .toList();
