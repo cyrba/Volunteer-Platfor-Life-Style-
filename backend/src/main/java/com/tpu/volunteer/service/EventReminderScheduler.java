@@ -1,3 +1,4 @@
+
 package com.tpu.volunteer.service;
 
 import com.tpu.volunteer.entity.Event;
@@ -11,6 +12,10 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.time.ZoneId;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 public class EventReminderScheduler {
@@ -39,20 +44,55 @@ public class EventReminderScheduler {
         LocalDateTime now = LocalDateTime.now(ZONE);
         LocalDateTime limit = now.plusHours(24);
 
-        for (Event event : eventRepository.findAll()) {
-            if (event.getStatus() != Event.EventStatus.ACTIVE) {
-                continue;
-            }
-            if (event.getDateTime().isBefore(now)
-                    || event.getDateTime().isAfter(limit)) {
-                continue;
-            }
-            for (EventParticipant participant :
-                    participantRepository.findAllByEventId(event.getId())) {
+        List<Event> events = eventRepository
+                .findAllByStatusAndDateTimeBetween(
+                        Event.EventStatus.ACTIVE,
+                        now,
+                        limit
+                );
+
+        if (events.isEmpty()) {
+            return;
+        }
+
+        List<Long> eventIds = events.stream()
+                .map(Event::getId)
+                .toList();
+
+        Map<Long, List<EventParticipant>> participantsByEventId =
+                participantRepository.findAllByEventIdIn(eventIds)
+                        .stream()
+                        .collect(Collectors.groupingBy(
+                                participant -> participant.getEvent().getId()
+                        ));
+        Map<Long, Set<Long>> remindedUsersByEventId =
+                reminderRepository.findRemindedUserIdsByEventIds(eventIds)
+                        .stream()
+                        .collect(Collectors.groupingBy(
+                                row -> (Long) row[0],
+                                Collectors.mapping(
+                                        row -> (Long) row[1],
+                                        Collectors.toSet()
+                                )
+                        ));
+
+        for (Event event : events) {
+            Set<Long> remindedUserIds =
+                    remindedUsersByEventId.computeIfAbsent(
+                            event.getId(),
+                            id -> new java.util.HashSet<>()
+                    );
+
+            List<EventParticipant> participants =
+                    participantsByEventId.getOrDefault(
+                            event.getId(),
+                            List.of()
+                    );
+
+            for (EventParticipant participant : participants) {
                 Long userId = participant.getUser().getId();
 
-                if (reminderRepository.existsByEventIdAndUserId(
-                        event.getId(), userId)) {
+                if (remindedUserIds.contains(userId)) {
                     continue;
                 }
 
@@ -71,9 +111,11 @@ public class EventReminderScheduler {
                         event.getDateTime(),
                         event.getLocation()
                 );
+
                 try {
                     emailService.sendEmail(email, "Напоминание о мероприятии", message);
                     reminderRepository.save(new EventReminder(event, participant.getUser()));
+                    remindedUserIds.add(userId);
                 } catch (Exception e) {
                     System.err.println("Не удалось отправить напоминание пользователю " + userId + ": " + e.getMessage());
                 }

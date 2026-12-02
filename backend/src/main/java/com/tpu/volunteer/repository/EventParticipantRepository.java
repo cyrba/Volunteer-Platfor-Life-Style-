@@ -4,8 +4,10 @@ import com.tpu.volunteer.entity.EventParticipant;
 import com.tpu.volunteer.entity.User;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -15,6 +17,15 @@ public interface EventParticipantRepository extends JpaRepository<EventParticipa
 
     long countByEventId(Long eventId);
     Optional<EventParticipant> findByEventIdAndUserId(Long eventId, Long userId);
+    @Query("""
+    SELECT ep.event.id, COUNT(ep.id)
+    FROM EventParticipant ep
+    GROUP BY ep.event.id
+    """)
+    List<Object[]> countParticipantsByEvents();
+    @EntityGraph(attributePaths = {"user", "event"})
+    List<EventParticipant> findAllByEventIdIn(Collection<Long> eventIds);
+
 
     List<EventParticipant> findAllByUserId(Long userId);
     List<EventParticipant> findAllByEventIdOrderByRegisteredAtAsc(Long eventId);
