@@ -1,3 +1,4 @@
+
 package com.tpu.volunteer.service;
 
 import com.tpu.volunteer.entity.Event;
@@ -15,27 +16,43 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.time.ZoneId;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 public class EventStatusScheduler {
+
     private final EventRepository eventRepository;
     private final EventParticipantRepository eventParticipantRepository;
     private final PointsTransactionRepository pointsTransactionRepository;
-    private final EventService eventService;
+    private final UserRepository userRepository;
 
-    public EventStatusScheduler(EventRepository eventRepository, EventParticipantRepository eventParticipantRepository, PointsTransactionRepository pointsTransactionRepository, EventService eventService) {
+    public EventStatusScheduler(
+            EventRepository eventRepository,
+            EventParticipantRepository eventParticipantRepository,
+            PointsTransactionRepository pointsTransactionRepository,
+            UserRepository userRepository
+    ) {
         this.eventRepository = eventRepository;
         this.eventParticipantRepository = eventParticipantRepository;
         this.pointsTransactionRepository = pointsTransactionRepository;
-        this.eventService = eventService;
+        this.userRepository = userRepository;
     }
-    @Value("${app.points.per-hour}") Long pointsPerHour;
+
+    @Value("${app.points.per-hour}")
+    Long pointsPerHour;
 
     @Scheduled(fixedRate = 60000)
     @Transactional
     public void updateEventStatuses() {
         LocalDateTime now = LocalDateTime.now(ZoneId.of("Asia/Tomsk"));
+
+        List<Event> eventsToComplete = new ArrayList<>();
 
         List<Event> activeEvents =
                 eventRepository.findAllByStatus(Event.EventStatus.ACTIVE);
@@ -45,7 +62,7 @@ public class EventStatusScheduler {
                     .plusSeconds(Math.round(event.getDurationHours() * 3600));
 
             if (!now.isBefore(endTime)) {
-                completeEvent(event);
+                eventsToComplete.add(event);
             } else if (!now.isBefore(event.getDateTime())) {
                 event.setStatus(Event.EventStatus.STARTED);
             }
@@ -59,33 +76,89 @@ public class EventStatusScheduler {
                     .plusSeconds(Math.round(event.getDurationHours() * 3600));
 
             if (!now.isBefore(endTime)) {
-                completeEvent(event);
+                eventsToComplete.add(event);
             }
         }
-    }
-    private void completeEvent(Event event) {
-        List<EventParticipant> participants =
-                eventParticipantRepository.findAllByEventIdOrderByRegisteredAtAsc(event.getId());
 
-        int points = (int) Math.round(
-                event.getDurationHours() * pointsPerHour
-        );
+        completeEvents(eventsToComplete);
+    }
+
+    private void completeEvents(List<Event> events) {
+        if (events.isEmpty()) {
+            return;
+        }
+
+        List<Long> eventIds = events.stream()
+                .map(Event::getId)
+                .toList();
+
+        List<EventParticipant> participants =
+                eventParticipantRepository.findAllByEventIdIn(eventIds);
+
+        List<Object[]> existingTransactions =
+                pointsTransactionRepository.findEventUserIdsByEventIds(eventIds);
+
+        Map<Long, Set<Long>> alreadyReceived = new HashMap<>();
+
+        for (Object[] row : existingTransactions) {
+            Long eventId = (Long) row[0];
+            Long userId = (Long) row[1];
+
+            alreadyReceived
+                    .computeIfAbsent(eventId, id -> new HashSet<>())
+                    .add(userId);
+        }
+
+        List<PointsTransaction> newTransactions = new ArrayList<>();
+        Set<Long> affectedUserIds = new HashSet<>();
 
         for (EventParticipant participant : participants) {
+            Event event = participant.getEvent();
             User user = participant.getUser();
 
-            boolean alreadyReceived = pointsTransactionRepository
-                    .existsByEventIdAndUserId(event.getId(), user.getId());
+            Set<Long> receivedUserIds = alreadyReceived
+                    .computeIfAbsent(event.getId(), id -> new HashSet<>());
 
-            if (!alreadyReceived) {
-                PointsTransaction pointsTransaction =
-                        new PointsTransaction(event, user, points);
+            if (!receivedUserIds.contains(user.getId())) {
+                int points = (int) Math.round(
+                        event.getDurationHours() * pointsPerHour
+                );
 
-                pointsTransactionRepository.save(pointsTransaction);
-                eventService.updateUserPoints(user.getId());
+                newTransactions.add(
+                        new PointsTransaction(event, user, points)
+                );
+
+                receivedUserIds.add(user.getId());
+                affectedUserIds.add(user.getId());
             }
         }
 
-        event.setStatus(Event.EventStatus.COMPLETED);
+        if (!newTransactions.isEmpty()) {
+            pointsTransactionRepository.saveAll(newTransactions);
+            pointsTransactionRepository.flush();
+
+            List<Object[]> totals =
+                    pointsTransactionRepository.sumAmountsByUserIds(affectedUserIds);
+
+            Map<Long, Long> totalPointsByUser = totals.stream()
+                    .collect(Collectors.toMap(
+                            row -> (Long) row[0],
+                            row -> (Long) row[1]
+                    ));
+
+            List<User> users = userRepository.findAllById(affectedUserIds);
+
+            for (User user : users) {
+                Long totalPoints = totalPointsByUser.getOrDefault(
+                        user.getId(), 0L
+                );
+
+                user.setTotalPoints(Math.toIntExact(totalPoints));
+            }
+        }
+
+        for (Event event : events) {
+            event.setStatus(Event.EventStatus.COMPLETED);
+        }
     }
 }

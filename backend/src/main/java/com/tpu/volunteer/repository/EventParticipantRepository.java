@@ -28,10 +28,12 @@ public interface EventParticipantRepository extends JpaRepository<EventParticipa
 
 
     List<EventParticipant> findAllByUserId(Long userId);
+    @EntityGraph(attributePaths = "user")
     List<EventParticipant> findAllByEventIdOrderByRegisteredAtAsc(Long eventId);
     void deleteByEventIdAndUserId(Long eventId, Long userId);
     void deleteAllByEventId(Long eventId);
 
     @EntityGraph(attributePaths = "user")
     List<EventParticipant> findAllByEventId(Long eventId);
+
 }
