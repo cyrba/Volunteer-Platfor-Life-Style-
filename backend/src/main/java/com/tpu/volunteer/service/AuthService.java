@@ -7,6 +7,7 @@ import com.tpu.volunteer.entity.User;
 import com.tpu.volunteer.exception.ResourceConflictException;
 import com.tpu.volunteer.exception.ResourceNotFoundException;
 import com.tpu.volunteer.exception.InvalidCredentialsException;
+import com.tpu.volunteer.exception.InvalidInputException;
 import com.tpu.volunteer.repository.EventParticipantRepository;
 import com.tpu.volunteer.repository.PointsTransactionRepository;
 import com.tpu.volunteer.repository.UserRepository;
@@ -178,6 +179,14 @@ public class AuthService {
     }
     @Transactional
     public String loginWithTpu(TpuUserResponse tpuUser) {
+        if (tpuUser == null
+                || tpuUser.userId() == null
+                || tpuUser.userId() <= 0) {
+            throw new InvalidInputException(
+                    "Некорректные данные пользователя TPU"
+            );
+        }
+
         String tpuUserId = String.valueOf(tpuUser.userId());
 
         User user = userRepository.findByTpuUserId(tpuUserId)

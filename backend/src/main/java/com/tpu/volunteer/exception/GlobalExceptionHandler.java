@@ -6,6 +6,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.TypeMismatchException;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.BindException;
@@ -14,6 +15,7 @@ import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.multipart.support.MissingServletRequestPartException;
 
 @RestControllerAdvice
@@ -122,6 +124,30 @@ public class GlobalExceptionHandler {
         return ResponseEntity
                 .status(HttpStatus.NOT_FOUND)
                 .body(new ErrorResponse(e.getMessage()));
+    }
+
+    @ExceptionHandler(ResponseStatusException.class)
+    public ResponseEntity<ErrorResponse> handleResponseStatus(
+            ResponseStatusException e) {
+
+        HttpStatusCode status = e.getStatusCode();
+
+        return ResponseEntity
+                .status(status)
+                .body(new ErrorResponse(resolveStatusMessage(status)));
+    }
+
+    private String resolveStatusMessage(HttpStatusCode status) {
+        return switch (status.value()) {
+            case 400 -> "Некорректный запрос";
+            case 401 -> "Требуется авторизация";
+            case 403 -> "Доступ запрещён";
+            case 404 -> "Ресурс не найден";
+            case 502 -> "Ошибка внешнего сервиса";
+            default -> status.is5xxServerError()
+                    ? "Внутренняя ошибка сервера"
+                    : "Ошибка запроса";
+        };
     }
 
     // Непредвиденные ошибки сервера

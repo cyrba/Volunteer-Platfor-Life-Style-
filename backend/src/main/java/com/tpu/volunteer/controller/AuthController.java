@@ -152,8 +152,26 @@ public class AuthController {
         session.removeAttribute("tpu_oauth_state");
         TpuTokenResponse tpuToken = tpuOAuthService.exchangeCode(code, state);
 
+        if (tpuToken == null
+                || tpuToken.accessToken() == null
+                || tpuToken.accessToken().isBlank()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_GATEWAY,
+                    "Некорректный ответ TPU OAuth"
+            );
+        }
+
         TpuUserResponse tpuUser =
                 tpuOAuthService.getUserInfo(tpuToken.accessToken());
+
+        if (tpuUser == null
+                || tpuUser.userId() == null
+                || tpuUser.userId() <= 0) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_GATEWAY,
+                    "Некорректный ответ TPU OAuth"
+            );
+        }
 
         String jwt = authService.loginWithTpu(tpuUser);
         ResponseCookie jwtCookie = ResponseCookie.from("JWT", jwt)
