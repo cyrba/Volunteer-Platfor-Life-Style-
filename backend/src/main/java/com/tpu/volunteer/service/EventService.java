@@ -117,7 +117,8 @@ public class EventService {
 
     @Transactional
     public void joinEvent(Long eventId) {
-        Event event = findEventEntityById(eventId);
+        Event event = eventRepository.findByIdForUpdate(eventId)
+                .orElseThrow(() -> new ResourceNotFoundException("Событие не найдено"));
         User user = getCurrentUser();
 
         if (eventParticipantRepository.existsByEventIdAndUserId(eventId, user.getId())) {
