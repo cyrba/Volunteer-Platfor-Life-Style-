@@ -12,6 +12,7 @@ import com.tpu.volunteer.entity.User;
 import com.tpu.volunteer.exception.ResourceConflictException;
 import com.tpu.volunteer.exception.ResourceNotFoundException;
 import com.tpu.volunteer.repository.EventParticipantRepository;
+import com.tpu.volunteer.repository.EventReminderRepository;
 import com.tpu.volunteer.repository.EventRepository;
 import com.tpu.volunteer.repository.PointsTransactionRepository;
 import com.tpu.volunteer.repository.UserRepository;
@@ -37,6 +38,7 @@ public class EventService {
     private final EventRepository eventRepository;
     private final FileStorageService fileStorageService;
     private final EventParticipantRepository eventParticipantRepository;
+    private final EventReminderRepository eventReminderRepository;
     private final UserRepository userRepository;
     private final PointsTransactionRepository pointsTransactionRepository;
 
@@ -44,12 +46,14 @@ public class EventService {
             EventRepository eventRepository,
             FileStorageService fileStorageService,
             EventParticipantRepository eventParticipantRepository,
+            EventReminderRepository eventReminderRepository,
             UserRepository userRepository,
             PointsTransactionRepository pointsTransactionRepository
     ) {
         this.eventRepository = eventRepository;
         this.fileStorageService = fileStorageService;
         this.eventParticipantRepository = eventParticipantRepository;
+        this.eventReminderRepository = eventReminderRepository;
         this.userRepository = userRepository;
         this.pointsTransactionRepository = pointsTransactionRepository;
     }
@@ -146,6 +150,7 @@ public class EventService {
         if (event.getStatus() != Event.EventStatus.ACTIVE || !LocalDateTime.now(ZoneId.of("Asia/Tomsk")).isBefore(event.getDateTime())) {
             throw new ResourceConflictException("Нельзя выписаться с начавшегося или прошедшего события");
         }
+        eventReminderRepository.deleteByEventIdAndUserId(eventId, user.getId());
         eventParticipantRepository.deleteByEventIdAndUserId(eventId, user.getId());
     }
 
@@ -168,6 +173,7 @@ public class EventService {
         }
 
         eventParticipantRepository.deleteAllByEventId(id);
+        eventReminderRepository.deleteAllByEventId(id);
 
         String oldPhotoPath = event.getPhotoPath();
 
@@ -269,6 +275,13 @@ public class EventService {
 
         if (!eventParticipantRepository.existsByEventIdAndUserId(eventId, userId)) {
             throw new ResourceNotFoundException("Участник не найден в этом событии");
+        }
+
+        eventReminderRepository.deleteByEventIdAndUserId(eventId, userId);
+
+        if (pointsTransactionRepository.existsByEventIdAndUserId(eventId, userId)) {
+            pointsTransactionRepository.deleteByEventIdAndUserId(eventId, userId);
+            updateUserPoints(userId);
         }
 
         eventParticipantRepository.deleteByEventIdAndUserId(eventId, userId);

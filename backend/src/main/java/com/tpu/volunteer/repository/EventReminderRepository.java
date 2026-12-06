@@ -13,6 +13,8 @@ import java.util.Set;
 public interface EventReminderRepository extends JpaRepository<EventReminder, Long> {
 
     boolean existsByEventIdAndUserId(Long eventId, Long userId);
+    void deleteAllByEventId(Long eventId);
+    void deleteByEventIdAndUserId(Long eventId, Long userId);
     @Query("""
     SELECT r.user.id
     FROM EventReminder r
