@@ -8,6 +8,7 @@ import com.tpu.volunteer.entity.Event;
 import com.tpu.volunteer.repository.EventRepository;
 import com.tpu.volunteer.service.EventService;
 import com.tpu.volunteer.service.FileStorageService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
@@ -35,7 +36,7 @@ public class EventsConroller {
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @ResponseStatus(HttpStatus.CREATED)
-    public Event createEvent(@ModelAttribute CreateEventRequest request,
+    public Event createEvent(@Valid @ModelAttribute CreateEventRequest request,
                              @RequestParam("photo") MultipartFile photo){
         return eventService.createEvent(request, photo);
     }
@@ -46,7 +47,7 @@ public class EventsConroller {
     @ResponseStatus(HttpStatus.OK)
     public Event updateEvent(
             @PathVariable Long id,
-            @ModelAttribute UpdateEventRequest request,
+            @Valid @ModelAttribute UpdateEventRequest request,
             @RequestParam(value = "photo", required = false) MultipartFile photo) {
         return eventService.updateEvent(id, request, photo);
     }
