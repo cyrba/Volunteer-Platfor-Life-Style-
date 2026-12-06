@@ -1,6 +1,7 @@
 package com.tpu.volunteer.repository;
 
 import com.tpu.volunteer.entity.PointsTransaction;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -20,6 +21,7 @@ public interface PointsTransactionRepository extends JpaRepository<PointsTransac
 
     void deleteAllByEventId(Long eventId);
 
+    @EntityGraph(attributePaths = "event")
     List<PointsTransaction> findTop4ByUserIdOrderByCreatedAtDesc(Long userId);
 
     @Query("SELECT COALESCE(SUM(p.amount), 0) FROM PointsTransaction p WHERE p.user.id = :userId")

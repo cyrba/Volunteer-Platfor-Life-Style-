@@ -22,6 +22,8 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Service
 public class AuthService {
@@ -134,15 +136,32 @@ public class AuthService {
     }
 
     private List<ProfileEventResponse> getMyEvents(Long userId) {
-        return eventParticipantRepository.findAllByUserId(userId)
-                .stream()
+        var participants = eventParticipantRepository.findAllByUserId(userId);
+
+        if (participants.isEmpty()) {
+            return List.of();
+        }
+
+        Map<Long, Long> participantCounts =
+                eventParticipantRepository.countParticipantsByEventIds(
+                                participants.stream()
+                                        .map(participant -> participant.getEvent().getId())
+                                        .toList()
+                        )
+                        .stream()
+                        .collect(Collectors.toMap(
+                                row -> (Long) row[0],
+                                row -> (Long) row[1]
+                        ));
+
+        return participants.stream()
                 .map(participant -> {
                     var event = participant.getEvent();
 
-                    long currentParticipants =
-                            eventParticipantRepository.countByEventId(event.getId());
-
-                    return new ProfileEventResponse(event, currentParticipants);
+                    return new ProfileEventResponse(
+                            event,
+                            participantCounts.getOrDefault(event.getId(), 0L)
+                    );
                 })
                 .toList();
     }
