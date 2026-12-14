@@ -1,0 +1,198 @@
+package ru.volunteer.vkbot.service;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.MediaType;
+import org.springframework.stereotype.Service;
+import org.springframework.util.LinkedMultiValueMap;
+import org.springframework.util.MultiValueMap;
+import org.springframework.web.client.RestClient;
+import ru.volunteer.vkbot.exception.VkApiException;
+import tools.jackson.databind.JsonNode;
+
+import java.util.concurrent.ThreadLocalRandom;
+
+@Service
+public class VkApiService {
+    private static final Logger log = LoggerFactory.getLogger(VkApiService.class);
+
+    @Value("${vk.group-id}")
+    private Long groupId;
+
+    @Value("${vk.access-token}")
+    private String accessToken;
+
+    private final RestClient restClient = RestClient.create();
+
+    public void sendMessage(Long peerId, String message) {
+        sendMessage(peerId, message, null);
+    }
+
+    public void sendMessage(Long peerId, String message, String keyboard) {
+
+        MultiValueMap<String, String> params = new LinkedMultiValueMap<>();
+
+        params.add("access_token", accessToken);
+        params.add("peer_id", peerId.toString());
+        params.add("random_id",
+                String.valueOf(ThreadLocalRandom.current().nextInt(1, Integer.MAX_VALUE)));
+        params.add("message", message);
+        params.add("v", "5.199");
+        if (keyboard != null && !keyboard.isBlank()) {
+            params.add("keyboard", keyboard);
+        }
+
+        JsonNode response = call("messages.send", params);
+
+        log.info("messages.send: {}", response);
+    }
+
+    public void editMessage(Long peerId, Long cmid, String message, String keyboard) {
+
+        MultiValueMap<String, String> params = new LinkedMultiValueMap<>();
+
+        params.add("access_token", accessToken);
+        params.add("peer_id", peerId.toString());
+        params.add("cmid", cmid.toString());
+        params.add("message", message);
+        params.add("keyboard", keyboard);
+        params.add("v", "5.199");
+
+        JsonNode response = call("messages.edit", params);
+
+        log.info("messages.edit: {}", response);
+    }
+
+    public void sendMessageEventAnswer(String eventId, Long userId, Long peerId, String eventData) {
+
+        MultiValueMap<String, String> params = new LinkedMultiValueMap<>();
+
+        params.add("access_token", accessToken);
+        params.add("event_id", eventId);
+        params.add("user_id", userId.toString());
+        params.add("peer_id", peerId.toString());
+        params.add("event_data", eventData);
+        params.add("v", "5.199");
+
+        JsonNode response = call("messages.sendMessageEventAnswer", params);
+
+        log.info("messages.sendMessageEventAnswer: {}", response);
+    }
+
+    private JsonNode call(String method, MultiValueMap<String, String> params) {
+        JsonNode response = restClient.post()
+                .uri("https://api.vk.com/method/" + method)
+                .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+                .body(params)
+                .retrieve()
+                .body(JsonNode.class);
+
+        if (response == null) {
+            throw new VkApiException(method + ": пустой ответ VK API");
+        }
+
+        if (response.has("error")) {
+            JsonNode error = response.get("error");
+            int code = error.has("error_code") ? error.get("error_code").asInt() : -1;
+            String message = error.path("error_msg").asText();
+
+            log.error("VK API {} вернул ошибку {}: {}", method, code, message);
+            throw new VkApiException(code, message);
+        }
+
+        return response.get("response");
+    }
+    public String getUserInfo(String screenName) {
+
+        MultiValueMap<String, String> params = new LinkedMultiValueMap<>();
+
+        params.add("access_token", accessToken);
+        params.add("user_ids", screenName);
+        params.add("v", "5.199");
+
+        String response = restClient.post()
+                .uri("https://api.vk.com/method/users.get")
+                .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+                .body(params)
+                .retrieve()
+                .body(String.class);
+
+        System.out.println("Информация о пользователе: " + response);
+
+        return response;
+    }
+    public String createChat(Long userId, String title) {
+
+        MultiValueMap<String, String> params = new LinkedMultiValueMap<>();
+
+        params.add("access_token", accessToken);
+        params.add("user_ids", userId.toString());
+        params.add("title", title);
+        params.add("group_id", groupId.toString());
+        params.add("v", "5.199");
+
+        String response = restClient.post()
+                .uri("https://api.vk.com/method/messages.createChat")
+                .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+                .body(params)
+                .retrieve()
+                .body(String.class);
+
+        System.out.println("Создание беседы: " + response);
+
+        return response;
+    }
+    public void testChat(Long chatId) {
+        MultiValueMap<String, String> params = new LinkedMultiValueMap<>();
+
+        params.add("access_token", accessToken);
+        params.add("chat_id", chatId.toString());
+        params.add("v", "5.199");
+
+        String response = restClient.post()
+                .uri("https://api.vk.com/method/messages.getChat")
+                .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+                .body(params)
+                .retrieve()
+                .body(String.class);
+
+        System.out.println("Информация о беседе: " + response);
+    }
+    public String getInviteLink(Long peerId) {
+        MultiValueMap<String, String> params = new LinkedMultiValueMap<>();
+
+        params.add("access_token", accessToken);
+        params.add("peer_id", peerId.toString());
+        params.add("v", "5.199");
+
+        String response = restClient.post()
+                .uri("https://api.vk.com/method/messages.getInviteLink")
+                .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+                .body(params)
+                .retrieve()
+                .body(String.class);
+
+        System.out.println("Ссылка на беседу: " + response);
+
+        return response;
+    }
+    public void getConversationMembers(Long peerId) {
+        MultiValueMap<String, String> params = new LinkedMultiValueMap<>();
+
+        params.add("access_token", accessToken);
+        params.add("peer_id", peerId.toString());
+        params.add("group_id", groupId.toString());
+        params.add("extended", "1");
+        params.add("v", "5.199");
+
+        String response = restClient.post()
+                .uri("https://api.vk.com/method/messages.getConversationMembers")
+                .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+                .body(params)
+                .retrieve()
+                .body(String.class);
+
+        System.out.println("Участники беседы: " + response);
+    }
+}
