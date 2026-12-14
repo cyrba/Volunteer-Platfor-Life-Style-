@@ -31,17 +31,22 @@ class VkCallbackServiceTest {
     private VkKeyboardFactory keyboardFactory;
     private CallbackPayloadCodec payloadCodec;
     private VkCallbackService callbackService;
+    private ProfanityFilter profanityFilter;
+
 
     @BeforeEach
     void setUp() {
         vkApiService = mock(VkApiService.class);
         keyboardFactory = mock(VkKeyboardFactory.class);
         payloadCodec = mock(CallbackPayloadCodec.class);
+        profanityFilter =mock(ProfanityFilter.class);
         callbackService = new VkCallbackService(
                 vkApiService,
                 keyboardFactory,
                 payloadCodec,
-                objectMapper
+                objectMapper,
+                profanityFilter
+
         );
 
         ReflectionTestUtils.setField(callbackService, "vkSecret", "secret");

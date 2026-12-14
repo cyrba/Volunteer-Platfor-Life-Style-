@@ -195,4 +195,19 @@ public class VkApiService {
 
         System.out.println("Участники беседы: " + response);
     }
+    public void deleteMessage(Long peerId, Long cmid) {
+
+        MultiValueMap<String, String> params = new LinkedMultiValueMap<>();
+
+        params.add("access_token", accessToken);
+        params.add("peer_id", peerId.toString());
+        params.add("cmids", cmid.toString());
+        params.add("delete_for_all", "1");
+        params.add("v", "5.199");
+
+        JsonNode response = call("messages.delete", params);
+
+        log.info("messages.delete: peerId={}, cmid={}, response={}",
+                peerId, cmid, response);
+    }
 }

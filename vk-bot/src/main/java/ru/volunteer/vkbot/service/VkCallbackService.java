@@ -35,6 +35,7 @@ public class VkCallbackService {
     private final VkKeyboardFactory keyboardFactory;
     private final CallbackPayloadCodec payloadCodec;
     private final ObjectMapper objectMapper;
+    private final ProfanityFilter profanityFilter;
 
     @Value("${vk.secret}")
     private String vkSecret;
@@ -49,12 +50,13 @@ public class VkCallbackService {
             VkApiService vkApiService,
             VkKeyboardFactory keyboardFactory,
             CallbackPayloadCodec payloadCodec,
-            ObjectMapper objectMapper
+            ObjectMapper objectMapper, ProfanityFilter profanityFilter
     ) {
         this.vkApiService = vkApiService;
         this.keyboardFactory = keyboardFactory;
         this.payloadCodec = payloadCodec;
         this.objectMapper = objectMapper;
+        this.profanityFilter = profanityFilter;
     }
 
     public boolean checkGroupId(Long groupId) {
@@ -117,6 +119,24 @@ public class VkCallbackService {
         if (isPersonalDialog(peerId)) {
             log.info("message_new от user_id={} peer_id={}", message.getFromId(), peerId);
             vkApiService.sendMessage(peerId, WELCOME, keyboardFactory.mainMenu());
+            return;
+        }
+        if (peerId != null
+                && peerId >= MAX_USER_PEER_ID
+                && message.getConversationMessageId() != null
+                && profanityFilter.containsProfanity(message.getText())) {
+
+            vkApiService.deleteMessage(
+                    peerId,
+                    message.getConversationMessageId()
+            );
+            vkApiService.sendMessage(
+                    peerId,
+                    "АЛО НЕ РУГАЙСЯ ЛОЛ ТИПО"
+            );
+
+            log.info("Удалено сообщение с бранью: peerId={}, fromId={}",
+                    peerId, message.getFromId());
             return;
         }
         log.info("Сообщение из беседы: peer_id={} from_id={}",
