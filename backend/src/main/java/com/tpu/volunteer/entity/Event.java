@@ -61,6 +61,17 @@ public class Event {
     public void setPhotoPath(String photoPath) {
         this.photoPath = photoPath;
     }
+    public void setVkChatId(Long vkChatId) {
+        this.vkChatId = vkChatId;
+    }
+
+    public void setVkPeerId(Long vkPeerId) {
+        this.vkPeerId = vkPeerId;
+    }
+
+    public void setVkInviteLink(String vkInviteLink) {
+        this.vkInviteLink = vkInviteLink;
+    }
 
     private String description;
     private LocalDateTime dateTime;
@@ -68,6 +79,10 @@ public class Event {
     private Double durationHours;
     private String photoPath;
     private String location;
+    private Long vkChatId;
+    private Long vkPeerId;
+    @Column(length = 512)
+    private String vkInviteLink;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
     @Enumerated(EnumType.STRING)
@@ -112,6 +127,7 @@ public class Event {
         if (request.getDurationHours() != null) {
             this.durationHours = request.getDurationHours();
         }
+
         if (request.getLocation() != null) {
             this.location = request.getLocation();
         }
