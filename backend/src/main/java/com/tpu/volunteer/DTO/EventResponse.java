@@ -16,7 +16,7 @@ public class EventResponse {
     private final Integer maxParticipants;
     private final long currentParticipants;
     private final long remainingPlaces;
-
+    private final String vkInviteLink;
     private final Double durationHours;
     private final LocalDateTime createdAt;
     private final LocalDateTime updatedAt;
@@ -33,6 +33,7 @@ public class EventResponse {
 
         this.maxParticipants = event.getMaxParticipants();
         this.currentParticipants = currentParticipants;
+        this.vkInviteLink = event.getVkInviteLink();
         this.remainingPlaces = Math.max(0, event.getMaxParticipants() - currentParticipants);
 
         this.durationHours = event.getDurationHours();

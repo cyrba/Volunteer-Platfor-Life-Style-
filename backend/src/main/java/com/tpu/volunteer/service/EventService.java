@@ -1,10 +1,7 @@
 
 package com.tpu.volunteer.service;
 
-import com.tpu.volunteer.DTO.CreateEventRequest;
-import com.tpu.volunteer.DTO.EventParticipantResponse;
-import com.tpu.volunteer.DTO.EventResponse;
-import com.tpu.volunteer.DTO.UpdateEventRequest;
+import com.tpu.volunteer.DTO.*;
 import com.tpu.volunteer.entity.Event;
 import com.tpu.volunteer.entity.EventParticipant;
 import com.tpu.volunteer.entity.PointsTransaction;
@@ -41,6 +38,7 @@ public class EventService {
     private final EventReminderRepository eventReminderRepository;
     private final UserRepository userRepository;
     private final PointsTransactionRepository pointsTransactionRepository;
+    private final VkBotClient vkBotClient;
 
     public EventService(
             EventRepository eventRepository,
@@ -48,7 +46,7 @@ public class EventService {
             EventParticipantRepository eventParticipantRepository,
             EventReminderRepository eventReminderRepository,
             UserRepository userRepository,
-            PointsTransactionRepository pointsTransactionRepository
+            PointsTransactionRepository pointsTransactionRepository, VkBotClient vkBotClient
     ) {
         this.eventRepository = eventRepository;
         this.fileStorageService = fileStorageService;
@@ -56,6 +54,7 @@ public class EventService {
         this.eventReminderRepository = eventReminderRepository;
         this.userRepository = userRepository;
         this.pointsTransactionRepository = pointsTransactionRepository;
+        this.vkBotClient = vkBotClient;
     }
 
     public List<EventResponse> getAllEvents() {
@@ -101,6 +100,13 @@ public class EventService {
                 request.getDurationHours(),
                 photoPath
         );
+
+        eventRepository.save(event);
+        VkChatCreationResponse chat = vkBotClient.createChat(event.getTitle());
+
+        event.setVkChatId(chat.getChatId());
+        event.setVkPeerId(chat.getPeerId());
+        event.setVkInviteLink(chat.getInviteLink());
 
         return eventRepository.save(event);
     }
