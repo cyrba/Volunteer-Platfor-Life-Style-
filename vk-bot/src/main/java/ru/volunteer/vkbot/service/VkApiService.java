@@ -3,11 +3,13 @@ package ru.volunteer.vkbot.service;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.cglib.core.TinyBitSet;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.RestClient;
+import ru.volunteer.vkbot.DTO.VkChatCreationResponse;
 import ru.volunteer.vkbot.exception.VkApiException;
 import tools.jackson.databind.JsonNode;
 
@@ -19,9 +21,12 @@ public class VkApiService {
 
     @Value("${vk.group-id}")
     private Long groupId;
+    @Value("${vk.admin-id}")
+    private Long adminId;
 
     @Value("${vk.access-token}")
     private String accessToken;
+    private static final long MAX_USER_PEER_ID = 2_000_000_000L;
 
     private final RestClient restClient = RestClient.create();
 
@@ -122,26 +127,27 @@ public class VkApiService {
 
         return response;
     }
-    public String createChat(Long userId, String title) {
+    public Long createChat(String title) {
 
         MultiValueMap<String, String> params = new LinkedMultiValueMap<>();
 
         params.add("access_token", accessToken);
-        params.add("user_ids", userId.toString());
+        params.add("user_ids", adminId.toString());
         params.add("title", title);
         params.add("group_id", groupId.toString());
         params.add("v", "5.199");
 
-        String response = restClient.post()
-                .uri("https://api.vk.com/method/messages.createChat")
-                .contentType(MediaType.APPLICATION_FORM_URLENCODED)
-                .body(params)
-                .retrieve()
-                .body(String.class);
+        JsonNode response = call("messages.createChat", params);
 
-        System.out.println("Создание беседы: " + response);
+        if (!response.has("chat_id")) {
+            throw new VkApiException("VK не вернул chat_id при создании беседы");
+        }
 
-        return response;
+        Long chatId = response.get("chat_id").asLong();
+
+        log.info("Создана беседа VK: chatId={}, title={}", chatId, title);
+
+        return chatId;
     }
     public void testChat(Long chatId) {
         MultiValueMap<String, String> params = new LinkedMultiValueMap<>();
@@ -166,16 +172,18 @@ public class VkApiService {
         params.add("peer_id", peerId.toString());
         params.add("v", "5.199");
 
-        String response = restClient.post()
-                .uri("https://api.vk.com/method/messages.getInviteLink")
-                .contentType(MediaType.APPLICATION_FORM_URLENCODED)
-                .body(params)
-                .retrieve()
-                .body(String.class);
+        JsonNode response = call("messages.getInviteLink", params);
+
+        String link = response.path("link").asText();
+
+        if (link.isBlank()) {
+            throw new VkApiException("VK не вернул ссылку на беседу");
+        }
+
 
         System.out.println("Ссылка на беседу: " + response);
 
-        return response;
+        return link;
     }
     public void getConversationMembers(Long peerId) {
         MultiValueMap<String, String> params = new LinkedMultiValueMap<>();
@@ -210,4 +218,17 @@ public class VkApiService {
         log.info("messages.delete: peerId={}, cmid={}, response={}",
                 peerId, cmid, response);
     }
+    public VkChatCreationResponse createEventChat(String title){
+
+        Long chatId = createChat(title);
+
+        Long peerId = MAX_USER_PEER_ID + chatId;
+
+        String link = getInviteLink(peerId);
+
+        VkChatCreationResponse response = new VkChatCreationResponse(link, chatId, peerId);
+        return response;
+
+    }
+
 }
