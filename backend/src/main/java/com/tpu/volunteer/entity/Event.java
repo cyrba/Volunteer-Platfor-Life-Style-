@@ -79,8 +79,11 @@ public class Event {
     private Double durationHours;
     private String photoPath;
     private String location;
+    @JsonIgnore
     private Long vkChatId;
+    @JsonIgnore
     private Long vkPeerId;
+    @JsonIgnore
     @Column(length = 512)
     private String vkInviteLink;
     private LocalDateTime createdAt;

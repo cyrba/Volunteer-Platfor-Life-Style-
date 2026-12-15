@@ -122,7 +122,7 @@ public class EventService {
     }
 
     @Transactional
-    public void joinEvent(Long eventId) {
+    public JoinEventResponse joinEvent(Long eventId) {
         Event event = eventRepository.findByIdForUpdate(eventId)
                 .orElseThrow(() -> new ResourceNotFoundException("Событие не найдено"));
         User user = getCurrentUser();
@@ -144,6 +144,8 @@ public class EventService {
         EventParticipant participant = new EventParticipant(event, user);
 
         eventParticipantRepository.save(participant);
+
+        return new JoinEventResponse(event.getVkInviteLink());
     }
 
     @Transactional

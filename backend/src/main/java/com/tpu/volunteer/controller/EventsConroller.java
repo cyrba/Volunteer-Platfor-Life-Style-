@@ -3,6 +3,7 @@ package com.tpu.volunteer.controller;
 import com.tpu.volunteer.DTO.CreateEventRequest;
 import com.tpu.volunteer.DTO.EventParticipantResponse;
 import com.tpu.volunteer.DTO.EventResponse;
+import com.tpu.volunteer.DTO.JoinEventResponse;
 import com.tpu.volunteer.DTO.UpdateEventRequest;
 import com.tpu.volunteer.entity.Event;
 import com.tpu.volunteer.repository.EventRepository;
@@ -53,8 +54,8 @@ public class EventsConroller {
     }
 
     @PostMapping("/{id}/join")
-    public void joinEvent(@PathVariable Long id) {
-        eventService.joinEvent(id);
+    public JoinEventResponse joinEvent(@PathVariable Long id) {
+        return eventService.joinEvent(id);
     }
     @DeleteMapping("/{id}/join")
     @ResponseStatus(HttpStatus.NO_CONTENT)

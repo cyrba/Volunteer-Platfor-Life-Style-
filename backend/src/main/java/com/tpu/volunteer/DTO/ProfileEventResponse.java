@@ -18,6 +18,7 @@ public class ProfileEventResponse {
     private final Event.EventStatus status;
     private final Long currentParticipants;
     private final Integer maxParticipants;
+    private final String vkInviteLink;
 
     public ProfileEventResponse(Event event, Long currentParticipants) {
         this.id = event.getId();
@@ -29,5 +30,6 @@ public class ProfileEventResponse {
         this.status = event.getStatus();
         this.currentParticipants = currentParticipants;
         this.maxParticipants = event.getMaxParticipants();
+        this.vkInviteLink = event.getVkInviteLink();
     }
 }
