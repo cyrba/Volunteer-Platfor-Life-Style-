@@ -24,4 +24,7 @@ public interface EventRepository extends JpaRepository<Event, Long> {
             LocalDateTime start,
             LocalDateTime end
     );
+    List<Event> findAllByStatusAndPointsAwardedAtIsNullOrderByDateTimeDesc(
+            Event.EventStatus status
+    );
 }

@@ -1,9 +1,11 @@
+
 package ru.volunteer.vkbot.service;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import ru.volunteer.vkbot.DTO.BotEventResponse;
 import ru.volunteer.vkbot.DTO.VkCallbackRequest;
 import ru.volunteer.vkbot.DTO.VkMessage;
 import ru.volunteer.vkbot.DTO.VkMessageObject;
@@ -11,24 +13,24 @@ import ru.volunteer.vkbot.keyboard.VkKeyboardFactory;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
 @Service
 public class VkCallbackService {
 
-    private static final Logger log = LoggerFactory.getLogger(VkCallbackService.class);
+    private static final Logger log =
+            LoggerFactory.getLogger(VkCallbackService.class);
 
     private static final long MAX_USER_PEER_ID = 2_000_000_000L;
     private static final String WELCOME = "Привет! Выберите действие:";
-    private static final String EVENTS_STUB = "Здесь будет список ваших мероприятий";
+
     private static final String HELP = """
             Помощь
 
             • «Мои мероприятия» — список мероприятий, которыми вы управляете.
             • «Помощь» — эта справка.
-
-            Скоро здесь появятся участники, ссылки на беседы и завершение мероприятий.
             """;
 
     private final VkApiService vkApiService;
@@ -36,13 +38,17 @@ public class VkCallbackService {
     private final CallbackPayloadCodec payloadCodec;
     private final ObjectMapper objectMapper;
     private final ProfanityFilter profanityFilter;
+    private final BackendApiClient backendApiClient;
 
     @Value("${vk.secret}")
     private String vkSecret;
+
     @Value("${vk.confirmation-code}")
     private String vkConfirmationCode;
+
     @Value("${vk.group-id}")
     private Long groupId;
+
     @Value("${vk.admin-id}")
     private Long adminId;
 
@@ -50,13 +56,16 @@ public class VkCallbackService {
             VkApiService vkApiService,
             VkKeyboardFactory keyboardFactory,
             CallbackPayloadCodec payloadCodec,
-            ObjectMapper objectMapper, ProfanityFilter profanityFilter
+            ObjectMapper objectMapper,
+            ProfanityFilter profanityFilter,
+            BackendApiClient backendApiClient
     ) {
         this.vkApiService = vkApiService;
         this.keyboardFactory = keyboardFactory;
         this.payloadCodec = payloadCodec;
         this.objectMapper = objectMapper;
         this.profanityFilter = profanityFilter;
+        this.backendApiClient = backendApiClient;
     }
 
     public boolean checkGroupId(Long groupId) {
@@ -117,10 +126,12 @@ public class VkCallbackService {
         Long peerId = message.getPeerId();
 
         if (isPersonalDialog(peerId)) {
-            log.info("message_new от user_id={} peer_id={}", message.getFromId(), peerId);
+            log.info("message_new от user_id={} peer_id={}",
+                    message.getFromId(), peerId);
             vkApiService.sendMessage(peerId, WELCOME, keyboardFactory.mainMenu());
             return;
         }
+
         if (peerId != null
                 && peerId >= MAX_USER_PEER_ID
                 && message.getConversationMessageId() != null
@@ -130,18 +141,15 @@ public class VkCallbackService {
                     peerId,
                     message.getConversationMessageId()
             );
-            vkApiService.sendMessage(
-                    peerId,
-                    "АЛО НЕ РУГАЙСЯ ЛОЛ ТИПО"
-            );
+            vkApiService.sendMessage(peerId, "АЛО НЕ РУГАЙСЯ ЛОЛ ТИПО");
 
             log.info("Удалено сообщение с бранью: peerId={}, fromId={}",
                     peerId, message.getFromId());
             return;
         }
+
         log.info("Сообщение из беседы: peer_id={} from_id={}",
                 peerId, message.getFromId());
-
     }
 
     private void handleMessageEvent(VkCallbackRequest request) {
@@ -166,36 +174,99 @@ public class VkCallbackService {
         }
 
         JsonNode payload = object.getPayload();
-        Optional<BotAction> action = payloadCodec.decode(payload);
 
-        if (action.isEmpty()) {
+        Optional<BotCallbackPayload> decoded =
+                payloadCodec.decodePayload(payload);
+
+        if (decoded.isEmpty()) {
             log.warn("Неизвестный payload от user_id={}: {}", userId, payload);
             answerEvent(eventId, userId, peerId, "Неизвестная команда");
             return;
         }
 
-        switch (action.get()) {
-            case EVENTS -> {
-                answerEvent(eventId, userId, peerId, "Мои мероприятия");
-                showScreen(peerId, object.getConversationMessageId(), EVENTS_STUB);
-            }
+        BotCallbackPayload callback = decoded.get();
+
+        switch (callback.action()) {
             case HELP -> {
                 answerEvent(eventId, userId, peerId, "Помощь");
                 showScreen(peerId, object.getConversationMessageId(), HELP);
             }
+            case EVENTS -> {
+                answerEvent(eventId, userId, peerId, "Мои мероприятия");
+
+                if (adminId == null || !adminId.equals(userId)) {
+                    showScreen(
+                            peerId,
+                            object.getConversationMessageId(),
+                            "Этот раздел доступен только организатору."
+                    );
+                    return;
+                }
+
+                List<BotEventResponse> events =
+                        backendApiClient.getEventsAwaitingPoints();
+
+                if (events.isEmpty()) {
+                    showScreen(
+                            peerId,
+                            object.getConversationMessageId(),
+                            "Нет мероприятий, ожидающих подтверждения."
+                    );
+                    return;
+                }
+
+                showScreen(
+                        peerId,
+                        object.getConversationMessageId(),
+                        "Выберите мероприятие для проверки посещаемости:",
+                        keyboardFactory.eventsKeyboard(events)
+                );
+            }
+            default -> {
+                answerEvent(
+                        eventId,
+                        userId,
+                        peerId,
+                        "Эта команда пока не поддерживается."
+                );
+            }
         }
     }
 
-    private void showScreen(Long peerId, Long conversationMessageId, String text) {
-        String keyboard = keyboardFactory.mainMenu();
+    private void showScreen(
+            Long peerId,
+            Long conversationMessageId,
+            String text
+    ) {
+        showScreen(
+                peerId,
+                conversationMessageId,
+                text,
+                keyboardFactory.mainMenu()
+        );
+    }
 
+    private void showScreen(
+            Long peerId,
+            Long conversationMessageId,
+            String text,
+            String keyboard
+    ) {
         if (conversationMessageId != null) {
             try {
-                vkApiService.editMessage(peerId, conversationMessageId, text, keyboard);
+                vkApiService.editMessage(
+                        peerId,
+                        conversationMessageId,
+                        text,
+                        keyboard
+                );
                 return;
             } catch (Exception exception) {
-                log.warn("Не удалось отредактировать сообщение cmid={}, отправляю новое: {}",
-                        conversationMessageId, exception.getMessage());
+                log.warn(
+                        "Не удалось отредактировать сообщение cmid={}, отправляю новое: {}",
+                        conversationMessageId,
+                        exception.getMessage()
+                );
             }
         }
 
@@ -206,13 +277,20 @@ public class VkCallbackService {
         }
     }
 
-    private void answerEvent(String eventId, Long userId, Long peerId, String text) {
+    private void answerEvent(
+            String eventId,
+            Long userId,
+            Long peerId,
+            String text
+    ) {
         try {
             String eventData = objectMapper.writeValueAsString(Map.of(
                     "type", "show_snackbar",
                     "text", text
             ));
-            vkApiService.sendMessageEventAnswer(eventId, userId, peerId, eventData);
+            vkApiService.sendMessageEventAnswer(
+                    eventId, userId, peerId, eventData
+            );
         } catch (Exception exception) {
             log.error("Не удалось ответить на message_event {}", eventId, exception);
         }

@@ -1,10 +1,12 @@
 
 package com.tpu.volunteer.config;
 
+import com.tpu.volunteer.security.InternalApiKeyFilter;
 import com.tpu.volunteer.security.JwtAuthenticationFilter;
 import com.tpu.volunteer.security.JwtService;
 import com.tpu.volunteer.service.UserDetailsServiceImpl;
 import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -13,15 +15,28 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 @Configuration
 public class SecurityConfig {
+    @Bean
+    public FilterRegistrationBean<InternalApiKeyFilter> internalFilterRegistration(
+            InternalApiKeyFilter filter
+    ) {
+        FilterRegistrationBean<InternalApiKeyFilter> registration =
+                new FilterRegistrationBean<>(filter);
+
+        registration.setEnabled(false);
+
+        return registration;
+    }
 
     @Bean
     public SecurityFilterChain securityFilterChain(
             HttpSecurity http,
             JwtService jwtService,
-            UserDetailsServiceImpl userDetailsService
+            UserDetailsServiceImpl userDetailsService,
+            InternalApiKeyFilter internalApiKeyFilter
     ) throws Exception {
 
         JwtAuthenticationFilter jwtFilter =
@@ -76,11 +91,9 @@ public class SecurityConfig {
 
                         .anyRequest().permitAll()
                 )
-                .addFilterBefore(
-                        jwtFilter,
-                        org.springframework.security.web.authentication
-                                .UsernamePasswordAuthenticationFilter.class
-                );
+                .addFilterBefore(internalApiKeyFilter, UsernamePasswordAuthenticationFilter.class)
+                .addFilterAfter(jwtFilter, InternalApiKeyFilter.class);
+
 
         return http.build();
     }

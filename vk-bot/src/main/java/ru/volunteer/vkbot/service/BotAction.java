@@ -5,7 +5,12 @@ import java.util.Optional;
 
 public enum BotAction {
     EVENTS("events"),
-    HELP("help");
+    HELP("help"),
+    SELECT_EVENT("select_event"),
+    TOGGLE_PARTICIPANT("toggle_participant"),
+    AWARD_POINTS("award_points"),
+    CANCEL("cancel"),
+    PARTICIPANTS_PAGE("participants_page");
 
     private final String code;
 

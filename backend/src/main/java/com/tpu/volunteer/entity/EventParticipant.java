@@ -29,6 +29,8 @@ public class EventParticipant {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
+    @Column(nullable = false)
+    private boolean attended = false;
 
     private LocalDateTime registeredAt;
 
@@ -36,5 +38,9 @@ public class EventParticipant {
         this.event = event;
         this.user = user;
         this.registeredAt = LocalDateTime.now(ZoneId.of("Asia/Tomsk"));
+    }
+
+    public void setAttended(boolean attended) {
+        this.attended = attended;
     }
 }
