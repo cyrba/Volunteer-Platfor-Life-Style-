@@ -32,6 +32,7 @@ class VkCallbackServiceTest {
     private CallbackPayloadCodec payloadCodec;
     private VkCallbackService callbackService;
     private ProfanityFilter profanityFilter;
+    private BackendApiClient backendApiClient;
 
 
     @BeforeEach
@@ -39,20 +40,17 @@ class VkCallbackServiceTest {
         vkApiService = mock(VkApiService.class);
         keyboardFactory = mock(VkKeyboardFactory.class);
         payloadCodec = mock(CallbackPayloadCodec.class);
-        profanityFilter =mock(ProfanityFilter.class);
+        profanityFilter = mock(ProfanityFilter.class);
+        backendApiClient = mock(BackendApiClient.class);
+
         callbackService = new VkCallbackService(
                 vkApiService,
                 keyboardFactory,
                 payloadCodec,
                 objectMapper,
-                profanityFilter
-
+                profanityFilter,
+                backendApiClient
         );
-
-        ReflectionTestUtils.setField(callbackService, "vkSecret", "secret");
-        ReflectionTestUtils.setField(callbackService, "vkConfirmationCode", "confirm");
-        ReflectionTestUtils.setField(callbackService, "groupId", 244188319L);
-        ReflectionTestUtils.setField(callbackService, "adminId", 538764480L);
     }
 
     @Test

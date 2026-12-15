@@ -72,7 +72,9 @@ public class Event {
     public void setVkInviteLink(String vkInviteLink) {
         this.vkInviteLink = vkInviteLink;
     }
-
+    public void setPointsAwardedAt(LocalDateTime pointsAwardedAt) {
+        this.pointsAwardedAt = pointsAwardedAt;
+    }
     private String description;
     private LocalDateTime dateTime;
     private Integer maxParticipants;
@@ -88,6 +90,7 @@ public class Event {
     private String vkInviteLink;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
+    private LocalDateTime pointsAwardedAt;
     @Enumerated(EnumType.STRING)
     private EventStatus status = EventStatus.ACTIVE;
 

@@ -13,6 +13,7 @@ import com.tpu.volunteer.repository.EventReminderRepository;
 import com.tpu.volunteer.repository.EventRepository;
 import com.tpu.volunteer.repository.PointsTransactionRepository;
 import com.tpu.volunteer.repository.UserRepository;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
@@ -23,14 +24,18 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDateTime;
 import java.time.ZoneId;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 import static com.tpu.volunteer.entity.Event.EventStatus.*;
 
 @Service
 public class EventService {
+    @Value("${app.points.per-hour}")
+    private int pointsPerHour;
 
     private final EventRepository eventRepository;
     private final FileStorageService fileStorageService;
@@ -165,7 +170,16 @@ public class EventService {
 
     @Transactional
     public void deleteEvent(Long id) {
-        Event event = findEventEntityById(id);
+        Event event = eventRepository.findByIdForUpdate(id)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Событие не найдено"
+                ));
+
+        if (event.getPointsAwardedAt() != null) {
+            throw new ResourceConflictException(
+                    "Нельзя удалить мероприятие: баллы уже начислены"
+            );
+        }
 
         List<PointsTransaction> transactions =
                 pointsTransactionRepository.findAllByEventId(id);
@@ -211,6 +225,12 @@ public class EventService {
     @Transactional
     public Event updateEvent(Long id, UpdateEventRequest request, MultipartFile photo) {
         Event event = findEventEntityById(id);
+
+        if (event.getPointsAwardedAt() != null) {
+            throw new ResourceConflictException(
+                    "Нельзя изменить мероприятие: баллы уже начислены"
+            );
+        }
 
         Event.EventStatus oldStatus = event.getStatus();
 
@@ -280,7 +300,12 @@ public class EventService {
 
     @Transactional
     public void removeEventParticipant(Long eventId, Long userId) {
-        findEventEntityById(eventId);
+        Event event = findEventEntityById(eventId);
+        if (event.getPointsAwardedAt() != null) {
+            throw new ResourceConflictException(
+                    "Нельзя удалить участника: баллы за мероприятие уже начислены"
+            );
+        }
 
         if (!eventParticipantRepository.existsByEventIdAndUserId(eventId, userId)) {
             throw new ResourceNotFoundException("Участник не найден в этом событии");
@@ -303,12 +328,146 @@ public class EventService {
         pointsTransactionRepository.save(transaction);
         updateUserPoints(user.getId());
     }
+    @Transactional(readOnly = true)
+    public List<BotEventResponse> getEventsAwaitingPoints() {
+        return eventRepository
+                .findAllByStatusAndPointsAwardedAtIsNullOrderByDateTimeDesc(
+                        Event.EventStatus.COMPLETED
+                )
+                .stream()
+                .map(BotEventResponse::new)
+                .toList();
+    }
+    @Transactional(readOnly = true)
+    public List<BotEventParticipantResponse> getBotEventParticipants(Long eventId) {
+        findEventEntityById(eventId);
 
-    private void removePoints(Event event, User user, int amount) {
-        PointsTransaction transaction =
-                new PointsTransaction(event, user, -amount);
+        return eventParticipantRepository
+                .findAllByEventIdOrderByRegisteredAtAsc(eventId)
+                .stream()
+                .map(BotEventParticipantResponse::new)
+                .toList();
+    }
+    @Transactional
+    public boolean toggleParticipantAttendance(Long eventId, Long userId) {
+        Event event = eventRepository.findByIdForUpdate(eventId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Мероприятие не найдено"
+                ));
 
-        pointsTransactionRepository.save(transaction);
-        updateUserPoints(user.getId());
+        if (event.getStatus() != Event.EventStatus.COMPLETED) {
+            throw new IllegalStateException(
+                    "Мероприятие ещё не завершено"
+            );
+        }
+
+        if (event.getPointsAwardedAt() != null) {
+            throw new IllegalStateException(
+                    "Баллы за мероприятие уже начислены"
+            );
+        }
+
+        EventParticipant participant = eventParticipantRepository
+                .findByEventIdAndUserId(eventId, userId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Участник мероприятия не найден"
+                ));
+
+        participant.setAttended(!participant.isAttended());
+
+        return participant.isAttended();
+    }
+    @Transactional
+    public void awardEventPoints(Long eventId, List<Long> attendedUserIds) {
+        Event event = eventRepository.findByIdForUpdate(eventId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Мероприятие не найдено"
+                ));
+
+        if (event.getStatus() != Event.EventStatus.COMPLETED) {
+            throw new ResourceConflictException(
+                    "Мероприятие ещё не завершено"
+            );
+        }
+
+        if (event.getPointsAwardedAt() != null) {
+            throw new ResourceConflictException(
+                    "Баллы за мероприятие уже начислены"
+            );
+        }
+
+        if (attendedUserIds == null) {
+            throw new ResourceConflictException(
+                    "Список присутствовавших не передан"
+            );
+        }
+
+        Set<Long> attendedIds = new HashSet<>(attendedUserIds);
+
+        if (attendedIds.size() != attendedUserIds.size()
+                || attendedIds.contains(null)) {
+            throw new ResourceConflictException(
+                    "Список участников содержит повторяющиеся или некорректные ID"
+            );
+        }
+
+        List<EventParticipant> participants =
+                eventParticipantRepository.findAllByEventId(eventId);
+
+        Set<Long> registeredIds = participants.stream()
+                .map(participant -> participant.getUser().getId())
+                .collect(Collectors.toSet());
+
+        if (!registeredIds.containsAll(attendedIds)) {
+            throw new ResourceConflictException(
+                    "В списке присутствовавших есть незарегистрированные участники"
+            );
+        }
+
+        List<EventParticipant> attendedParticipants = participants.stream()
+                .filter(participant ->
+                        attendedIds.contains(participant.getUser().getId()))
+                .toList();
+
+        int points = (int) Math.round(
+                event.getDurationHours() * pointsPerHour
+        );
+
+        if (!attendedParticipants.isEmpty()) {
+            List<PointsTransaction> transactions = attendedParticipants.stream()
+                    .map(participant -> new PointsTransaction(
+                            event,
+                            participant.getUser(),
+                            points
+                    ))
+                    .toList();
+
+            pointsTransactionRepository.saveAll(transactions);
+
+            List<Long> userIds = attendedParticipants.stream()
+                    .map(participant -> participant.getUser().getId())
+                    .toList();
+
+            List<Object[]> balances =
+                    pointsTransactionRepository.sumAmountsByUserIds(userIds);
+
+            Map<Long, Long> balanceMap = balances.stream()
+                    .collect(Collectors.toMap(
+                            row -> ((Number) row[0]).longValue(),
+                            row -> ((Number) row[1]).longValue()
+                    ));
+
+            for (EventParticipant participant : attendedParticipants) {
+                User user = participant.getUser();
+
+                user.setTotalPoints(
+                        balanceMap.getOrDefault(user.getId(), 0L).intValue()
+                );
+            }
+        }
+
+        event.setPointsAwardedAt(
+                LocalDateTime.now(ZoneId.of("Asia/Tomsk"))
+        );
     }
 }
