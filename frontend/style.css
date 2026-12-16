@@ -672,7 +672,7 @@ header.scrolled .VK-header {
 }
 /*затухают оба края*/
 .event-wrapper.scrolled {
-    margin: 0 50px;
+    margin: 0 66px;
     -webkit-mask-image: linear-gradient(
         to right,
         transparent 0,
