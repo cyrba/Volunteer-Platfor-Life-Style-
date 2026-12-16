@@ -3,7 +3,10 @@
 .env
 uploads/
 target/
+<<<<<<< HEAD
 target/
+=======
+>>>>>>> cb8769bccc421610af853bbe1b35c24107a1ae3f
 .classpath
 .project
 .settings/

@@ -5,6 +5,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Личный кабинет</title>
+<<<<<<< HEAD
+=======
+    <link rel="icon" type="image/png" href="images/Icon.png">
+>>>>>>> cb8769bccc421610af853bbe1b35c24107a1ae3f
     <link rel="stylesheet" href="style.css">
 </head>
 
@@ -18,9 +22,17 @@
                 </a>
             </div>
             <div class="logo-group">
+<<<<<<< HEAD
                 <img src="images/TPU.png" alt="Логотип волонтеров">
                 <div class="logo-mini-group">
                     <h1>ВОЛОНТЕРЫ</h1>
+=======
+                <a href="https://tpu.ru/"><img src="images/TPU.png" alt="Логотип ТПУ" class="header-logo"></a> 
+                <div class="logo-mini-group">
+                    <h1>
+                        <a href="index.html" class="mobile-home-link">ВОЛОНТЕРЫ</a>
+                    </h1>
+>>>>>>> cb8769bccc421610af853bbe1b35c24107a1ae3f
                     <p>ТОМСКИЙ ПОЛИТЕХ</p>
                 </div>
             </div>
@@ -31,7 +43,11 @@
                 <a href="index.html#advantages">Преимущества</a>
             </nav>
             <div class="header-buttons">
+<<<<<<< HEAD
                 <a href="#" class="btn-applications">Мои заявки</a>
+=======
+                <a href="#my-event" class="btn-applications">Мои заявки</a>
+>>>>>>> cb8769bccc421610af853bbe1b35c24107a1ae3f
                 <a href="#" class="btn-profile">Профиль</a>
             </div>
         </div>
@@ -41,8 +57,13 @@
         <div class="lk-banner">
             <span class="lk-banner-title">Личный кабинет</span>
             <span class="lk-banner-date" id="lkDate"></span>
+<<<<<<< HEAD
             <button class="lk-banner-exit" type="button" id="logoutBtn" aria-label="Выйти">
 
+=======
+            <button class="lk-banner-exit" type="button" aria-label="Выйти">
+                <img src="images/exit.svg" alt="">
+>>>>>>> cb8769bccc421610af853bbe1b35c24107a1ae3f
             </button>
         </div>
 
@@ -73,12 +94,19 @@
             <button class="profile-edit" type="button" aria-label="Редактировать">
                 <img src="images/pencil.svg" alt="">
             </button>
+<<<<<<< HEAD
             <button class="profile-logout" type="button" aria-label="Выйти">
                 <img src="images/exit.svg" alt="">
             </button>
         </div>
         <section class="my-events">
             <h2 class="my-events-title1">Мои мероприятия</h2>
+=======
+            
+        </div>
+        <section class="my-events">
+            <h2 class="my-events-title1" id="my-event">Мои мероприятия</h2>
+>>>>>>> cb8769bccc421610af853bbe1b35c24107a1ae3f
             <div class="my-events-wrapper">
                 <button class="events-arrow events-arrow-left" id="myEventsPrev" type="button"
                     aria-label="Предыдущие мероприятия">
@@ -160,8 +188,17 @@
                             <input type="time" id="viewTime" readonly>
                         </div>
                     </div>
+<<<<<<< HEAD
                     <label for="viewMaxParticipants">Количество участников</label>
                     <input type="number" id="viewMaxParticipants" readonly>
+=======
+                    <label>Количество участников</label>
+                    <div class="participants-counter" id="viewParticipantsCount">
+                        <span class="participants-remaining">—</span>
+                        <span class="participants-separator">/</span>
+                        <span class="participants-total">—</span>
+                    </div>
+>>>>>>> cb8769bccc421610af853bbe1b35c24107a1ae3f
                     <label for="viewLocation">Адрес проведения</label>
                     <input type="text" id="viewLocation" readonly>
                 </form>
@@ -231,6 +268,10 @@
                         <img src="images/folder.svg" alt="">
                         <span>Изменить фотографию профиля</span>
                     </button>
+<<<<<<< HEAD
+=======
+                    
+>>>>>>> cb8769bccc421610af853bbe1b35c24107a1ae3f
                 </form>
             </div>
 
@@ -241,6 +282,7 @@
                 <h3 class="profile-modal-subtitle">Информация об обучении</h3>
                 <div class="profile-study-box">
                     <label class="study-label" for="pfSchool">Школа:</label>
+<<<<<<< HEAD
                     <input class="study-input" type="text" id="pfSchool" name="school" form="profileForm">
 
                     <label class="study-label" for="pfDegree">Уровень образования:</label>
@@ -255,10 +297,46 @@
 
                     <label class="study-label" for="pfGroup">Номер группы:</label>
                     <input class="study-input" type="text" id="pfGroup" name="groupUser" form="profileForm">
+=======
+                    <select class="study-input" id="pfSchool" name="school" form="profileForm">
+                        <option value="">Выберите школу</option>
+                        <option value="ИЯТШ (Инженерная школа ядерных технологий)">ИЯТШ (Инженерная школа ядерных технологий)</option>
+                        <option value="ИШНКБ (Инженерная школа неразрушающего контроля и безопасности)">ИШНКБ (Инженерная школа
+                            неразрушающего контроля и безопасности)</option>
+                        <option value="ИШПР (Инженерная школа природных ресурсов)">ИШПР (Инженерная школа природных ресурсов)</option>
+                        <option value="ШИП (Школа инженерного предпринимательства)">ШИП (Школа инженерного предпринимательства)</option>
+                        <option value="ИШНПТ (Инженерная школа новых производственных технологий)">ИШНПТ (Инженерная школа новых
+                            производственных технологий)</option>
+                        <option value="ИШЭ (Инженерная школа энергетики)">ИШЭ (Инженерная школа энергетики)</option>
+                        <option value="ИШИТР (Инженерная школа информационных технологий и робототехники)">ИШИТР (Инженерная школа
+                            информационных технологий и робототехники)</option>
+                    </select>
+
+                    <label class="study-label" for="pfDegree">Уровень образования:</label>
+                    <select class="study-input" id="pfDegree" name="degree" form="profileForm">
+                        <option value="">Выберите уровень образования</option>
+                        <option value="Бакалавриат">Бакалавриат</option>
+                        <option value="Специалитет">Специалитет</option>
+                        <option value="Магистратура">Магистратура</option>
+                        <option value="Аспирантура">Аспирантура</option>
+                    </select>
+
+                    <label class="study-label" for="pfGroup">Номер группы:</label>
+                    <input class="study-input" type="text" id="pfGroup" name="groupUser" form="profileForm" list="groupList"
+                        placeholder="Введите номер или направление" autocomplete="off">
+                    
+                    <datalist id="groupList"></datalist>
+>>>>>>> cb8769bccc421610af853bbe1b35c24107a1ae3f
 
                     <label class="study-label" for="pfDirection">Направление подготовки:</label>
                     <input class="study-input" type="text" id="pfDirection" name="direction" form="profileForm">
                 </div>
+<<<<<<< HEAD
+=======
+                <button type="submit" form="profileForm" class="profile-save-btn" id="profileSaveBtn">
+                    <span>Сохранить изменения</span>
+                </button>
+>>>>>>> cb8769bccc421610af853bbe1b35c24107a1ae3f
             </div>
         </div>
     </div>
@@ -266,7 +344,11 @@
         <div class="footer-inner">
             <div class="footer-contaner">
                 <div class="footer-logo">
+<<<<<<< HEAD
                     <img src="images/TPU_logo_bel_(2).png" alt="" class="footer-logo-img">
+=======
+                    <a href="https://tpu.ru/"><img src="images/TPU_logo_bel_(2).png" alt="" class="footer-logo-img" id="previewPhoto"></a>
+>>>>>>> cb8769bccc421610af853bbe1b35c24107a1ae3f
                     <div class="footer-texts">
                         <p>© 2026 Национальный исследовательский Томский
                             <br>политехнический университет
@@ -314,7 +396,11 @@
                     </div>
                     <div class="footer-column1">
                         <h3>Остались вопросы?</h3>
+<<<<<<< HEAD
                         <a href="https://vk.ru/votpu" class="footer-button">
+=======
+                        <a href="https://vk.ru/im?sel=-2713603" class="footer-button">
+>>>>>>> cb8769bccc421610af853bbe1b35c24107a1ae3f
                             <img src="images/VK.svg" alt="Иконка ВК">
                             <span>Написать в ВК</span>
                         </a>
