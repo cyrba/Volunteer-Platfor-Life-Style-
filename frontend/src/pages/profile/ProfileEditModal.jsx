@@ -1,5 +1,5 @@
 
-import { useState, useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { parseTpuGroup } from '../../utils/groupValidation.js';
 
 function ProfileEditModal({ profile, onClose, onSave }) {
@@ -19,9 +19,17 @@ function ProfileEditModal({ profile, onClose, onSave }) {
     const [photo, setPhoto] = useState(null);
     const [photoPreview, setPhotoPreview] = useState('');
     const [photoPreviewLoaded, setPhotoPreviewLoaded] = useState(false);
+    const photoPreviewRef = useRef(null);
 
     useEffect(() => {
         setPhotoPreviewLoaded(false);
+
+        // Фото из профиля часто уже в кэше браузера: onLoad может не сработать.
+        const image = photoPreviewRef.current;
+
+        if (image?.complete && image.naturalWidth > 0) {
+            setPhotoPreviewLoaded(true);
+        }
     }, [photoPreview]);
 
     useEffect(() => {
@@ -208,6 +216,7 @@ function ProfileEditModal({ profile, onClose, onSave }) {
                     <div className="profile-modal-avatar">
                         {photoPreview && (
                             <img
+                                ref={photoPreviewRef}
                                 className={
                                     photoPreviewLoaded
                                         ? 'profile-avatar-image fade-photo loaded'

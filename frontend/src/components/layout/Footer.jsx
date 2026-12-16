@@ -4,12 +4,14 @@ function Footer() {
             <div className="footer-inner">
                 <div className="footer-contaner">
                     <div className="footer-logo">
-                        <a href="https://tpu.ru/">
+                        <a
+                            href="https://tpu.ru/"
+                            aria-label="Томский политехнический университет"
+                        >
                             <img
                                 src="images/TPU_logo_bel_(2).png"
                                 alt=""
                                 className="footer-logo-img"
-                                id="previewPhoto"
                             />
                         </a>
                         <div className="footer-texts">

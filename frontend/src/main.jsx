@@ -17,6 +17,7 @@ import Footer from './components/layout/Footer.jsx';
 import { getAuthState } from './api/authApi.js';
 import { initPageScroll } from './utils/pageScroll.js';
 import { initHeroPlaques } from './utils/heroPlaques.js';
+import { initResponsiveScale } from './utils/responsiveScale.js';
 
 const headerRoot = document.getElementById('header-root');
 const footerRoot = document.getElementById('footer-root');
@@ -51,6 +52,7 @@ const authPromise = page === 'lk'
     ? undefined
     : registerPreloaderTask(getAuthState());
 
+initResponsiveScale();
 initPageScroll();
 initHeroPlaques();
 
