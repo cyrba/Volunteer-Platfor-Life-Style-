@@ -188,8 +188,8 @@ body {
 
 /*задает динамическое масштабирование для шапки*/
 :root {
-    --page-scale: 1;
-    --header-scale: 1;
+    --page-scale: min(1, calc(100vw / 1440));
+    --header-scale: min(1, calc(100vw / 1440));
 }
 
 /*#region ШАПКА*/
