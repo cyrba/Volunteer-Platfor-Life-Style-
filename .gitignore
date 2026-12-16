@@ -1,6 +1,9 @@
 .idea/
 *.iml
 .env
+.env.*
+!.env.example
+
 uploads/
 target/
 <<<<<<< HEAD
@@ -11,3 +14,15 @@ target/
 .project
 .settings/
 /backend/target
+
+# Node.js
+node_modules/
+
+# Vite
+/frontend/dist/
+/frontend/.vite/
+
+# Логи
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*

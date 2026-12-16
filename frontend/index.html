@@ -13,7 +13,11 @@
             window.scrollTo(0, 0);
 =======
     <link rel="icon" type="image/png" href="images/Icon.png">
+    <link rel="preload" href="./fonts/ALS_Sirius_Regular_0.95.otf" as="font" type="font/otf" crossorigin>
+    <link rel="preload" href="./fonts/ALS_Sirius_Bold_0.95.otf" as="font" type="font/otf" crossorigin>
+    <link rel="preload" as="image" href="images/download.png" fetchpriority="high">
     <link rel="stylesheet" href="style.css">
+<<<<<<< HEAD
     <script>
         const navigation = performance.getEntriesByType('navigation')[0];
 
@@ -75,11 +79,43 @@
                 </a>
 >>>>>>> cb8769bccc421610af853bbe1b35c24107a1ae3f
             </div>
+=======
+</head>
+
+<body>
+    <div class="preloader" id="preloader" aria-hidden="true">
+        <div class="preloader-logo">
+            <img class="preloader-slice preloader-slice-yellow" src="images/download.png" alt="">
+            <img class="preloader-slice preloader-slice-top-right" src="images/download.png" alt="">
+            <img class="preloader-slice preloader-slice-right" src="images/download.png" alt="">
+            <img class="preloader-slice preloader-slice-bottom" src="images/download.png" alt="">
+            <img class="preloader-slice preloader-slice-leaf" src="images/download.png" alt="">
+            <img class="preloader-slice preloader-slice-top-left" src="images/download.png" alt="">
+>>>>>>> fa44e3d2dc7948996d345bd9dcdb84696ca4b640
         </div>
-    </header>
+    </div>
+      
+    <div id="header-root"></div>
     <div class="container">
         <div class="main">
-            <img src="images/garland.svg" alt="Гирлянда">
+            <div class="hero-garland">
+                <img class="hero-line" src="images/line.svg" alt="">
+                <img
+                    class="hero-plaque hero-plaque-1"
+                    src="images/п1.svg"
+                    alt="Творим добро"
+                >
+                <img
+                    class="hero-plaque hero-plaque-2"
+                    src="images/п2.svg"
+                    alt="Ценим здоровье"
+                >
+                <img
+                    class="hero-plaque hero-plaque-3"
+                    src="images/п3.svg"
+                    alt="Любим животных"
+                >
+            </div>
             <div class="main-content1">
                 <div class="main-content2">
                     <h2 class="main-title">
@@ -97,9 +133,7 @@
         <div class="event">
             <div class="event-title1">
                 <h2 class="event-title2" id="event">Мероприятия</h2>
-                <a href="events.html" class="arrow-link">
-                    <img class="arrow" src="images/arrow.svg" alt="Мероприятия">
-                </a>
+                <div id="home-events-link-root"></div>
             </div>
             <div class="event-wrapper">
                 <div class="event-list" id="mainEventList"></div>
@@ -139,6 +173,7 @@
                 </div>
             </div>
             <h2 class="advantages-bottom-title">Готов сделать первый шаг?</h2>
+<<<<<<< HEAD
 <<<<<<< HEAD
             <a href="#" class="advantages-button">Зарегистрироваться</a>
 =======
@@ -294,6 +329,13 @@
         </div>
     </footer>
     <script src="script.js"></script>
+=======
+            <div id="home-advantages-root"></div>
+        </div>
+    </div>
+    <div id="footer-root"></div>
+    <script type="module" src="./src/main.jsx"></script>
+>>>>>>> fa44e3d2dc7948996d345bd9dcdb84696ca4b640
 </body>
 
 </html>
