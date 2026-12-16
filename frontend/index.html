@@ -5,81 +5,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Сайт волонтера</title>
-<<<<<<< HEAD
-    <link rel="stylesheet" href="style.css">
-    <script>
-        if (window.location.hash) {
-            history.scrollRestoration = 'manual';
-            window.scrollTo(0, 0);
-=======
     <link rel="icon" type="image/png" href="images/Icon.png">
     <link rel="preload" href="./fonts/ALS_Sirius_Regular_0.95.otf" as="font" type="font/otf" crossorigin>
     <link rel="preload" href="./fonts/ALS_Sirius_Bold_0.95.otf" as="font" type="font/otf" crossorigin>
     <link rel="preload" as="image" href="images/download.png" fetchpriority="high">
     <link rel="stylesheet" href="style.css">
-<<<<<<< HEAD
-    <script>
-        const navigation = performance.getEntriesByType('navigation')[0];
-
-        if (navigation?.type === 'reload' && window.location.hash) {
-            history.replaceState(
-                null,
-                '',
-                window.location.pathname + window.location.search
-            );
-        }
-
-        if ('scrollRestoration' in history) {
-            history.scrollRestoration = 'manual';
->>>>>>> cb8769bccc421610af853bbe1b35c24107a1ae3f
-        }
-    </script>
-</head>
-
-<body>
-    <header>
-        <div class="header-vector"></div>
-        <div class="header-inner">
-            <div class="VK-header">
-                <a href="https://vk.ru/votpu">
-                    <img src="images/WK.svg" alt="Иконка вк">
-                </a>
-            </div>
-            <div class="logo-group">
-<<<<<<< HEAD
-                <img src="images/TPU.png" alt="Логотип волонтеров">
-                <div class="logo-mini-group">
-                    <h1>ВОЛОНТЕРЫ</h1>
-=======
-                <a href="https://tpu.ru/"><img src="images/TPU.png" alt="Логотип ТПУ" class="header-logo"></a> 
-                <div class="logo-mini-group">
-                    <h1>
-                        <a href="index.html" class="mobile-home-link">ВОЛОНТЕРЫ</a>
-                    </h1>
->>>>>>> cb8769bccc421610af853bbe1b35c24107a1ae3f
-                    <p>ТОМСКИЙ ПОЛИТЕХ</p>
-                </div>
-            </div>
-            <nav>
-                <a href="#">Главная</a>
-                <a href="#event">Мероприятия</a>
-                <a href="#about-us">О нас</a>
-                <a href="#advantages">Преимущества</a>
-            </nav>
-<<<<<<< HEAD
-
-            <div class="header-buttons">
-                <a href="#" class="btn-applications">Мои заявки</a>
-                <a href="lk.html" class="btn-profile">Профиль</a>
-=======
-            <div class="header-buttons">
-                <a href="lk.html#my-event" class="btn-applications">Мои заявки</a>
-                <a href="https://voltpu.ru/api/auth/tpu" class="btn-profile">
-                    Войти через ТПУ
-                </a>
->>>>>>> cb8769bccc421610af853bbe1b35c24107a1ae3f
-            </div>
-=======
 </head>
 
 <body>
@@ -91,7 +21,6 @@
             <img class="preloader-slice preloader-slice-bottom" src="images/download.png" alt="">
             <img class="preloader-slice preloader-slice-leaf" src="images/download.png" alt="">
             <img class="preloader-slice preloader-slice-top-left" src="images/download.png" alt="">
->>>>>>> fa44e3d2dc7948996d345bd9dcdb84696ca4b640
         </div>
     </div>
       
@@ -173,169 +102,11 @@
                 </div>
             </div>
             <h2 class="advantages-bottom-title">Готов сделать первый шаг?</h2>
-<<<<<<< HEAD
-<<<<<<< HEAD
-            <a href="#" class="advantages-button">Зарегистрироваться</a>
-=======
-            <a href="https://voltpu.ru/api/auth/tpu" class="advantages-button">
-                Войти через ТПУ
-            </a>
->>>>>>> cb8769bccc421610af853bbe1b35c24107a1ae3f
-        </div>
-    </div>
-    <div class="event-modal-overlay" id="viewEventModal">
-        <div class="event-modal">
-            <div class="modal-form">
-                <h2 id="modalTitle">Информация о мероприятии</h2>
-                <form id="viewEventForm">
-                    <label for="viewTitle">Название</label>
-                    <input type="text" id="viewTitle" readonly>
-                    <label for="viewDescription">Описание</label>
-                    <textarea id="viewDescription" readonly></textarea>
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label for="viewDate">Дата</label>
-                            <input type="date" id="viewDate" readonly>
-                        </div>
-                        <div class="form-group">
-                            <label for="viewTime">Время</label>
-                            <input type="time" id="viewTime" readonly>
-                        </div>
-                    </div>
-                    <label for="viewMaxParticipants">Количество участников</label>
-<<<<<<< HEAD
-                    <input type="number" id="viewMaxParticipants" readonly>
-=======
-                    <div class="participants-counter" id="viewParticipantsCount">
-                        <span class="participants-remaining">—</span>
-                        <span class="participants-separator">/</span>
-                        <span class="participants-total">—</span>
-                    </div>
->>>>>>> cb8769bccc421610af853bbe1b35c24107a1ae3f
-                    <label for="viewLocation">Адрес проведения</label>
-                    <input type="text" id="viewLocation" readonly>
-                </form>
-            </div>
-            <div class="modal-preview">
-                <button class="modal-close" type="button">
-                    <img src="images/cross.svg" alt="Крест">
-                </button>
-                <h4>Просмотр</h4>
-                <div class="event-card3">
-                    <div class="card-image-wrap">
-                        <img src="images/img_0.svg" alt="" class="png2" id="viewPhoto">
-                    </div>
-                    <div class="card-content">
-                        <span class="card-date2" id="viewPreviewDate">дд.мм.гггг</span>
-                        <h3 class="card-title" id="viewPreviewTitle">
-                            Название мероприятия
-                        </h3>
-                        <p class="card-text" id="viewPreviewDescription">
-                            Здесь будет описание мероприятия.
-                        </p>
-                        <img src="images/palochka.svg" alt="">
-                        <div class="card-geo">
-                            <img src="images/geolock.svg" alt="" class="geo-icon">
-                            <span id="viewPreviewLocation">Адрес проведения</span>
-                        </div>
-                        <button class="card-btn" id="joinEventBtn" type="button">
-                            Записаться
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-    <footer class="site-footer-index">
-        <div class="footer-inner">
-            <div class="footer-contaner">
-                <div class="footer-logo">
-<<<<<<< HEAD
-                    <img src="images/TPU_logo_bel_(2).png" alt="" class="footer-logo-img" id="previewPhoto">
-=======
-                    <a href="https://tpu.ru/"><img src="images/TPU_logo_bel_(2).png" alt="" class="footer-logo-img" id="previewPhoto"></a>
->>>>>>> cb8769bccc421610af853bbe1b35c24107a1ae3f
-                    <div class="footer-texts">
-                        <p>© 2026 Национальный исследовательский Томский
-                            <br>политехнический университет
-                        </p>
-                        <p>При использовании материалов активная ссылка
-                            <br>на источник обязательна
-                        </p>
-                        <p>Нашли ошибку? Выделите ее и нажмите Ctrl+Enter</p>
-                    </div>
-                </div>
-                <div class="footer-columns">
-                    <div class="footer-column1">
-                        <h3><span>Контакты команды</h3></span>
-                        <p><span>Екатерина Бабинцева</span>
-                            <br>Руководитель
-                            <br><span>+7 (902) 531-91-75
-                                <br>eib24@tpu.ru</span>
-                        </p>
-                        <p><span>София Иващенко</span>
-                            <br>Куратор направления "ХВОСТ"
-                            <br><span>+7 (983) 103-34-81
-                                <br>sai11@tpu.ru</span>
-                        </p>
-                    </div>
-                    <div class="footer-column2">
-                        <h3>Контакты команды</h3>
-                        <p><span>Софья Тумасова</span>
-                            <br>Менеджер социальных сетей
-                            <br><span>+7 (902) 959-85-66
-                                <br>syt6@tpu.ru</span>
-                        </p>
-                        <p><span>Максим Функ</span>
-                            <br>Фотограф
-                            <br><span>+7 (950) 583-70-37
-                                <br>mef6@tpu.ru</span>
-                        </p>
-                    </div>
-                    <div class="footer-column3">
-                        <h3>Контакты команды</h3>
-                        <p><span>Ксюша Трифонова</span>
-                            <br>Дизайнер
-                            <br><span>+7 (908) 796-28-75
-                                <br>kat29@tpu.ru</span>
-                        </p>
-                    </div>
-                    <div class="footer-column1">
-                        <h3>Остались вопросы?</h3>
-<<<<<<< HEAD
-                        <a href="https://vk.ru/votpu" class="footer-button">
-=======
-                        <a href="https://vk.ru/im?sel=-2713603" class="footer-button">
->>>>>>> cb8769bccc421610af853bbe1b35c24107a1ae3f
-                            <img src="images/VK.svg" alt="Иконка ВК">
-                            <span>Написать в ВК</span>
-                        </a>
-                    </div>
-                </div>
-            </div>
-<<<<<<< HEAD
-            
-=======
-
->>>>>>> cb8769bccc421610af853bbe1b35c24107a1ae3f
-            <div class="footer-VK">
-                <a href="https://vk.ru/votpu">
-                    <img src="images/WK.svg" alt="Иконка вк">
-                </a>
-            </div>
-        </div>
-        <div class="footer-vector">
-            <img src="images/Vector_O.svg" alt="Вектор">
-        </div>
-    </footer>
-    <script src="script.js"></script>
-=======
             <div id="home-advantages-root"></div>
         </div>
     </div>
     <div id="footer-root"></div>
     <script type="module" src="./src/main.jsx"></script>
->>>>>>> fa44e3d2dc7948996d345bd9dcdb84696ca4b640
 </body>
 
 </html>
