@@ -68,6 +68,7 @@ export default defineConfig({
                 },
             ],
         }),
+        
     ],
 
     base: './',
@@ -81,5 +82,19 @@ export default defineConfig({
                 admin: resolve(import.meta.dirname, 'admin.html'),
             },
         },
+    },
+    server: {
+        proxy: {
+            '/uploads': {
+                target: 'http://localhost:8080',
+                changeOrigin: true,
+            },
+        },
+    },
+
+    base: './',
+
+    build: {
+        // твоя существующая конфигурация
     },
 });
