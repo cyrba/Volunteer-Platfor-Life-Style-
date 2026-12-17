@@ -1,3 +1,8 @@
+import {
+    TPU_BACHELOR_GROUPS,
+    TPU_SPECIALIST_GROUPS,
+} from './tpuGroupLists.js';
+
 export const TPU_SCHOOLS = {
     '0': 'Инженерная школа ядерных технологий',
     '1': 'Инженерная школа неразрушающего контроля и безопасности',
@@ -228,10 +233,104 @@ const TPU_BACHELOR_GROUP_OVERRIDES = {
     '150Б61': {
         schoolId: '0',
         directionKey: '0Б',
-        admissionYear: '6',
-        groupNumber: '1'
+        yearIndex: 4
     }
 };
+
+function getSpecialistGroupDirectionKey(group) {
+    return Object.keys(TPU_SPECIALIST_DIRECTIONS)
+        .sort((a, b) => b.length - a.length)
+        .find(key => {
+            if (!group.startsWith(key)) return false;
+
+            return /^[0-9]{2}$/.test(group.slice(key.length));
+        });
+}
+
+function createBachelorGroupTemplate(template) {
+    const override = TPU_BACHELOR_GROUP_OVERRIDES[template];
+    let schoolId;
+    let directionKey;
+    let yearIndex;
+
+    if (override) {
+        ({ schoolId, directionKey, yearIndex } = override);
+    } else {
+        const match = template.match(
+            /^([0-9]{1,2})([А-ЯЁ])([0-9])(.+)$/
+        );
+
+        if (!match) return null;
+
+        const [, school, directionLetter] = match;
+        schoolId = school;
+        directionKey = `${school}${directionLetter}`;
+        yearIndex = school.length + 1;
+    }
+
+    const direction = TPU_DIRECTIONS[directionKey];
+    const school = TPU_SCHOOLS[schoolId];
+
+    if (!direction || !school) return null;
+
+    return {
+        template,
+        yearIndex,
+        schoolId,
+        school,
+        directionKey,
+        direction: direction.name,
+        directionCode: direction.code,
+        level: 'Бакалавриат',
+        groupNumber: template
+            .slice(yearIndex + 1)
+            .replace(/ПИШ$/, '')
+    };
+}
+
+function createSpecialistGroupTemplate(template) {
+    const directionKey = getSpecialistGroupDirectionKey(template);
+
+    if (!directionKey) return null;
+
+    const direction = TPU_SPECIALIST_DIRECTIONS[directionKey];
+    const school = TPU_SCHOOLS[direction.schoolId];
+
+    if (!school) return null;
+
+    const yearIndex = directionKey.length;
+
+    return {
+        template,
+        yearIndex,
+        schoolId: direction.schoolId,
+        school,
+        directionKey,
+        direction: direction.name,
+        directionCode: direction.code,
+        level: 'Специалитет',
+        groupNumber: template.slice(yearIndex + 1)
+    };
+}
+
+const TPU_GROUP_TEMPLATES = [
+    ...TPU_BACHELOR_GROUPS.map(createBachelorGroupTemplate),
+    ...TPU_SPECIALIST_GROUPS.map(createSpecialistGroupTemplate)
+].filter(Boolean);
+
+function findGroupTemplate(group) {
+    return TPU_GROUP_TEMPLATES.find(template => {
+        if (template.template.length !== group.length) return false;
+        if (!/^[0-9]$/.test(group[template.yearIndex] || '')) return false;
+
+        for (let index = 0; index < group.length; index += 1) {
+            if (index === template.yearIndex) continue;
+            if (group[index] !== template.template[index]) return false;
+        }
+
+        return true;
+    });
+}
 
 function getAllowedAdmissionYearDigits(year = new Date().getFullYear()) {
     return Array.from(
@@ -245,139 +344,41 @@ export function parseTpuGroup(rawGroup) {
     const normalized = group.replace(/^(З-|О-)/, '');
     const allowedYearDigits = getAllowedAdmissionYearDigits();
 
-    function invalid(error) {
-        return { valid: false, error };
-    }
-
-    function getYearError(admissionYear) {
-        if (!allowedYearDigits.includes(admissionYear)) {
-            return `Год набора в номере группы должен быть одним из: ${allowedYearDigits.join(', ')}`;
-        }
-
-        return '';
-    }
-
     if (!normalized) {
-        return invalid('Некорректный формат группы бакалавриата или специалитета');
-    }
-
-    if (/^[0-9]+$/.test(normalized)) {
-        const directionKey = Object.keys(TPU_SPECIALIST_DIRECTIONS)
-            .sort((a, b) => b.length - a.length)
-            .find(key => {
-                if (!normalized.startsWith(key)) return false;
-
-                return /^[0-9]{2}$/.test(normalized.slice(key.length));
-            });
-
-        if (!directionKey) {
-            return invalid('Некорректный формат группы специалитета');
-        }
-
-        const direction = TPU_SPECIALIST_DIRECTIONS[directionKey];
-        const school = TPU_SCHOOLS[direction.schoolId];
-
-        if (!school) {
-            return invalid('Школа не найдена');
-        }
-
-        const [admissionYear, groupNumber] = normalized.slice(
-            directionKey.length
-        );
-        const yearError = getYearError(admissionYear);
-
-        if (yearError) {
-            return invalid(yearError);
-        }
-
         return {
-            valid: true,
-            group,
-            schoolId: direction.schoolId,
-            school,
-            directionKey,
-            direction: direction.name,
-            directionCode: direction.code,
-            level: 'Специалитет',
-            admissionYear,
-            groupNumber
+            valid: false,
+            error: 'Некорректный формат группы бакалавриата или специалитета'
         };
     }
 
-    const override = TPU_BACHELOR_GROUP_OVERRIDES[normalized];
+    const template = findGroupTemplate(normalized);
 
-    if (override) {
-        const { schoolId, directionKey, admissionYear, groupNumber } =
-            override;
-        const direction = TPU_DIRECTIONS[directionKey];
-        const school = TPU_SCHOOLS[schoolId];
-
-        if (!school) {
-            return invalid('Школа не найдена');
-        }
-
-        if (!direction) {
-            return invalid('Направление не найдено в справочнике');
-        }
-
-        const yearError = getYearError(admissionYear);
-
-        if (yearError) {
-            return invalid(yearError);
-        }
-
+    if (!template) {
         return {
-            valid: true,
-            group,
-            schoolId,
-            school,
-            directionKey,
-            direction: direction.name,
-            directionCode: direction.code,
-            level: 'Бакалавриат',
-            admissionYear,
-            groupNumber
+            valid: false,
+            error: 'Группа не найдена в списке существующих групп на 2026 год'
         };
     }
 
-    const core = normalized.replace(/ПИШ$/, '');
-    const match = core.match(
-        /^([0-9]{1,2})([А-ЯЁ])([0-9])([0-9А-ЯЁ]{1,3})$/
-    );
+    const admissionYear = normalized[template.yearIndex];
 
-    if (!match) {
-        return invalid('Некорректный формат группы бакалавриата или специалитета');
-    }
-
-    const [, schoolId, directionLetter, admissionYear, groupNumber] = match;
-    const directionKey = `${schoolId}${directionLetter}`;
-    const direction = TPU_DIRECTIONS[directionKey];
-    const school = TPU_SCHOOLS[schoolId];
-
-    if (!school) {
-        return invalid('Школа не найдена');
-    }
-
-    if (!direction) {
-        return invalid('Направление не найдено в справочнике');
-    }
-
-    const yearError = getYearError(admissionYear);
-
-    if (yearError) {
-        return invalid(yearError);
+    if (!allowedYearDigits.includes(admissionYear)) {
+        return {
+            valid: false,
+            error: `Год набора в номере группы должен быть одним из: ${allowedYearDigits.join(', ')}`
+        };
     }
 
     return {
         valid: true,
         group,
-        schoolId,
-        school,
-        directionKey,
-        direction: direction.name,
-        directionCode: direction.code,
-        level: 'Бакалавриат',
+        schoolId: template.schoolId,
+        school: template.school,
+        directionKey: template.directionKey,
+        direction: template.direction,
+        directionCode: template.directionCode,
+        level: template.level,
         admissionYear,
-        groupNumber
+        groupNumber: template.groupNumber
     };
 }
