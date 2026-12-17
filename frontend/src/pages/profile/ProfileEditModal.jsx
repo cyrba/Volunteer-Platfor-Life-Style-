@@ -1,10 +1,6 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { parseTpuGroup } from '../../utils/groupValidation.js';
-import {
-    TPU_BACHELOR_GROUPS,
-    TPU_SPECIALIST_GROUPS,
-} from '../../utils/tpuGroupLists.js';
 
 const TEACHER_DEGREE = 'Преподаватель';
 const LOCKED_STUDY_DEGREES = new Set([
@@ -12,10 +8,6 @@ const LOCKED_STUDY_DEGREES = new Set([
     'Аспирантура',
     TEACHER_DEGREE,
 ]);
-const GROUP_SUGGESTIONS = {
-    'Бакалавриат': TPU_BACHELOR_GROUPS,
-    'Специалитет': TPU_SPECIALIST_GROUPS,
-};
 const SCHOOL_OPTIONS = [
     {
         schoolId: '0',
@@ -151,7 +143,6 @@ function ProfileEditModal({ profile, onClose, onSave }) {
     if (!profile) return null;
 
     const isStudyLocked = LOCKED_STUDY_DEGREES.has(form.degree);
-    const groupSuggestions = GROUP_SUGGESTIONS[form.degree] || [];
 
     function handleChange(event) {
         const { name, value } = event.target;
@@ -420,19 +411,12 @@ function ProfileEditModal({ profile, onClose, onSave }) {
                             id="pfGroup"
                             name="groupUser"
                             form="profileForm"
-                            list="groupList"
                             placeholder="Введите номер или направление"
                             autoComplete="off"
                             value={form.groupUser}
                             onChange={handleGroupChange}
                             disabled={isStudyLocked}
                         />
-
-                        <datalist id="groupList">
-                            {groupSuggestions.map(group => (
-                                <option key={group} value={group} />
-                            ))}
-                        </datalist>
 
                         <label className="study-label" htmlFor="pfDirection">
                             Направление подготовки:

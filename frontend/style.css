@@ -863,10 +863,14 @@ header.scrolled .VK-header {
 
 #event,
 #about-us,
-#advantages,
-#my-applications {
+#advantages {
     scroll-margin-top: 190px;
 
+}
+
+#my-applications {
+    /* 112px fixed header after scroll + 30px gap */
+    scroll-margin-top: 142px;
 }
 
 html {
@@ -3731,9 +3735,13 @@ select.study-input:disabled {
         margin: 0;
     }
 
-    #advantages,
-    #my-applications {
+    #advantages {
         scroll-margin-top: 85px;
+    }
+
+    #my-applications {
+        /* 67px fixed mobile header + 30px gap */
+        scroll-margin-top: 97px;
     }
 
     .advantage-item::before {
