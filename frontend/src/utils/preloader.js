@@ -209,8 +209,9 @@ function hidePreloader() {
 }
 
 /**
- * Ждёт однократного проигрывания анимации сборки логотипа.
- * Если один из срезов уже анимируется — дождётся всех.
+ * Ждёт завершения первого цикла анимации сборки логотипа.
+ * Если страница всё ещё загружается, анимация продолжает циклы,
+ * но при быстрой загрузке второй цикл не проигрывается.
  */
 function waitForPreloaderAnimation() {
     if (!preloader) {
@@ -222,31 +223,49 @@ function waitForPreloaderAnimation() {
     const slices = Array.from(
         preloader.querySelectorAll(SLICE_SELECTOR)
     );
-    const animations = slices.flatMap(slice =>
-        typeof slice.getAnimations === 'function'
-            ? slice.getAnimations()
-            : []
+    const animatedSlices = slices.filter(slice =>
+        typeof slice.getAnimations === 'function' &&
+        slice.getAnimations().length > 0
     );
 
-    if (!animations.length) {
+    if (!animatedSlices.length) {
         animationDone = true;
         maybeHidePreloader();
         return;
     }
 
-    Promise.race([
-        Promise.all(
-            animations.map(animation =>
-                animation.finished.catch(() => {})
-            )
-        ),
-        new Promise(resolve =>
-            window.setTimeout(resolve, ANIMATION_FALLBACK_TIMEOUT)
-        ),
-    ]).then(() => {
+    let completedSlices = 0;
+    let settled = false;
+    let timer = null;
+    const listeners = [];
+
+    const finishFirstCycle = () => {
+        if (settled) return;
+        settled = true;
+
+        clearTimeout(timer);
+        listeners.forEach(([slice, listener]) => {
+            slice.removeEventListener('animationiteration', listener);
+        });
+
         animationDone = true;
         maybeHidePreloader();
+    };
+
+    animatedSlices.forEach(slice => {
+        const listener = () => {
+            completedSlices += 1;
+
+            if (completedSlices >= animatedSlices.length) {
+                finishFirstCycle();
+            }
+        };
+
+        slice.addEventListener('animationiteration', listener);
+        listeners.push([slice, listener]);
     });
+
+    timer = window.setTimeout(finishFirstCycle, ANIMATION_FALLBACK_TIMEOUT);
 }
 
 /**

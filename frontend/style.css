@@ -98,7 +98,7 @@ body {
     animation-name: preloader-slice-cycle;
     animation-duration: 0.9s;
     animation-timing-function: ease-in-out;
-    animation-iteration-count: 1;
+    animation-iteration-count: infinite;
     animation-fill-mode: both;
 }
 
