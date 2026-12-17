@@ -6,6 +6,7 @@ import com.tpu.volunteer.entity.Event;
 import com.tpu.volunteer.entity.EventParticipant;
 import com.tpu.volunteer.entity.PointsTransaction;
 import com.tpu.volunteer.entity.User;
+import com.tpu.volunteer.exception.InvalidInputException;
 import com.tpu.volunteer.exception.ResourceConflictException;
 import com.tpu.volunteer.exception.ResourceNotFoundException;
 import com.tpu.volunteer.repository.EventParticipantRepository;
@@ -13,6 +14,8 @@ import com.tpu.volunteer.repository.EventReminderRepository;
 import com.tpu.volunteer.repository.EventRepository;
 import com.tpu.volunteer.repository.PointsTransactionRepository;
 import com.tpu.volunteer.repository.UserRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -34,6 +37,10 @@ import static com.tpu.volunteer.entity.Event.EventStatus.*;
 
 @Service
 public class EventService {
+
+    private static final Logger log =
+            LoggerFactory.getLogger(EventService.class);
+
     @Value("${app.points.per-hour}")
     private int pointsPerHour;
 
@@ -331,7 +338,7 @@ public class EventService {
     @Transactional(readOnly = true)
     public List<BotEventResponse> getEventsAwaitingPoints() {
         return eventRepository
-                .findAllByStatusAndPointsAwardedAtIsNullOrderByDateTimeDesc(
+                .findAllByStatusAndPointsAwardedAtIsNullAndVkPeerIdIsNotNullOrderByDateTimeDesc(
                         Event.EventStatus.COMPLETED
                 )
                 .stream()
@@ -340,13 +347,35 @@ public class EventService {
     }
     @Transactional(readOnly = true)
     public List<BotEventParticipantResponse> getBotEventParticipants(Long eventId) {
-        findEventEntityById(eventId);
+        Event event = findEventEntityById(eventId);
+
+        validateEventForPoints(event);
 
         return eventParticipantRepository
                 .findAllByEventIdOrderByRegisteredAtAsc(eventId)
                 .stream()
                 .map(BotEventParticipantResponse::new)
                 .toList();
+    }
+
+    private void validateEventForPoints(Event event) {
+        if (event.getStatus() != Event.EventStatus.COMPLETED) {
+            throw new ResourceConflictException(
+                    "Мероприятие ещё не завершено"
+            );
+        }
+
+        if (event.getPointsAwardedAt() != null) {
+            throw new ResourceConflictException(
+                    "Баллы за мероприятие уже начислены"
+            );
+        }
+
+        if (event.getVkPeerId() == null) {
+            throw new ResourceConflictException(
+                    "У мероприятия нет VK-беседы"
+            );
+        }
     }
     @Transactional
     public boolean toggleParticipantAttendance(Long eventId, Long userId) {
@@ -384,17 +413,7 @@ public class EventService {
                         "Мероприятие не найдено"
                 ));
 
-        if (event.getStatus() != Event.EventStatus.COMPLETED) {
-            throw new ResourceConflictException(
-                    "Мероприятие ещё не завершено"
-            );
-        }
-
-        if (event.getPointsAwardedAt() != null) {
-            throw new ResourceConflictException(
-                    "Баллы за мероприятие уже начислены"
-            );
-        }
+        validateEventForPoints(event);
 
         if (attendedUserIds == null) {
             throw new ResourceConflictException(
@@ -429,9 +448,30 @@ public class EventService {
                         attendedIds.contains(participant.getUser().getId()))
                 .toList();
 
-        int points = (int) Math.round(
+        if (event.getDurationHours() == null
+                || event.getDurationHours() <= 0) {
+            throw new InvalidInputException(
+                    "Некорректная продолжительность мероприятия"
+            );
+        }
+
+        long pointsValue = Math.round(
                 event.getDurationHours() * pointsPerHour
         );
+
+        if (pointsValue <= 0 || pointsValue > Integer.MAX_VALUE) {
+            throw new InvalidInputException(
+                    "Некорректное количество баллов"
+            );
+        }
+
+        int points = (int) pointsValue;
+
+        for (EventParticipant participant : participants) {
+            participant.setAttended(
+                    attendedIds.contains(participant.getUser().getId())
+            );
+        }
 
         if (!attendedParticipants.isEmpty()) {
             List<PointsTransaction> transactions = attendedParticipants.stream()
@@ -443,6 +483,7 @@ public class EventService {
                     .toList();
 
             pointsTransactionRepository.saveAll(transactions);
+            pointsTransactionRepository.flush();
 
             List<Long> userIds = attendedParticipants.stream()
                     .map(participant -> participant.getUser().getId())
@@ -461,13 +502,60 @@ public class EventService {
                 User user = participant.getUser();
 
                 user.setTotalPoints(
-                        balanceMap.getOrDefault(user.getId(), 0L).intValue()
+                        Math.toIntExact(
+                                balanceMap.getOrDefault(user.getId(), 0L)
+                        )
                 );
             }
         }
 
         event.setPointsAwardedAt(
                 LocalDateTime.now(ZoneId.of("Asia/Tomsk"))
+        );
+
+        sendVkCompletionMessage(
+                event,
+                attendedParticipants.size(),
+                points
+        );
+    }
+
+    private void sendVkCompletionMessage(
+            Event event,
+            int awardedParticipants,
+            int points
+    ) {
+        Long peerId = event.getVkPeerId();
+
+        if (peerId == null) {
+            return;
+        }
+
+        String title = event.getTitle() != null
+                ? event.getTitle()
+                : "Мероприятие";
+
+        String message = "Мероприятие «" + title + "» завершено. "
+                + (awardedParticipants > 0
+                ? "Баллы (" + points + ") начислены "
+                        + awardedParticipants + " участникам."
+                : "Баллы никому не начислены.");
+
+        TransactionSynchronizationManager.registerSynchronization(
+                new TransactionSynchronization() {
+                    @Override
+                    public void afterCommit() {
+                        try {
+                            vkBotClient.sendMessage(peerId, message);
+                        } catch (Exception exception) {
+                            log.warn(
+                                    "Не удалось отправить итоговое сообщение в VK-беседу {}",
+                                    peerId,
+                                    exception
+                            );
+                        }
+                    }
+                }
         );
     }
 }

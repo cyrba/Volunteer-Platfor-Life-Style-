@@ -2,9 +2,9 @@ package ru.volunteer.vkbot.session;
 
 import ru.volunteer.vkbot.DTO.BotEventParticipantResponse;
 
-import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class EventConfirmationSession {
 
@@ -12,7 +12,8 @@ public class EventConfirmationSession {
     private final Long peerId;
     private final Long conversationMessageId;
     private final List<BotEventParticipantResponse> participants;
-    private final Set<Long> attendedUserIds = new HashSet<>();
+    private final Set<Long> attendedUserIds = ConcurrentHashMap.newKeySet();
+    private volatile int currentPage;
 
     public EventConfirmationSession(
             Long eventId,
@@ -50,5 +51,13 @@ public class EventConfirmationSession {
 
     public Set<Long> getAttendedUserIds() {
         return attendedUserIds;
+    }
+
+    public int getCurrentPage() {
+        return currentPage;
+    }
+
+    public void setCurrentPage(int currentPage) {
+        this.currentPage = currentPage;
     }
 }

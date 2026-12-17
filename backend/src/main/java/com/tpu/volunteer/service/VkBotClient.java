@@ -32,4 +32,14 @@ public class VkBotClient {
                 .retrieve()
                 .body(VkChatCreationResponse.class);
     }
+
+    public void sendMessage(Long peerId, String message) {
+        restClient.post()
+                .uri(botUrl + "/api/vk/chats/{peerId}/messages", peerId)
+                .contentType(MediaType.APPLICATION_JSON)
+                .header("Authorization", "Bearer " + apiKey)
+                .body(Map.of("message", message))
+                .retrieve()
+                .toBodilessEntity();
+    }
 }

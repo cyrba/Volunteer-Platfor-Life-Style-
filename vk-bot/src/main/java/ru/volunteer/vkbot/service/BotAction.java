@@ -5,6 +5,7 @@ import java.util.Optional;
 
 public enum BotAction {
     EVENTS("events"),
+    EVENTS_PAGE("events_page"),
     HELP("help"),
     SELECT_EVENT("select_event"),
     TOGGLE_PARTICIPANT("toggle_participant"),
