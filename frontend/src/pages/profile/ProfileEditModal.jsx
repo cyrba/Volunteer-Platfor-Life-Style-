@@ -2,6 +2,64 @@
 import { useEffect, useRef, useState } from 'react';
 import { parseTpuGroup } from '../../utils/groupValidation.js';
 
+const TEACHER_DEGREE = 'Преподаватель';
+const SCHOOL_OPTIONS = [
+    {
+        schoolId: '0',
+        label: 'ИЯТШ (Инженерная школа ядерных технологий)',
+    },
+    {
+        schoolId: '1',
+        label: 'ИШНКБ (Инженерная школа неразрушающего контроля и безопасности)',
+    },
+    {
+        schoolId: '2',
+        label: 'ИШПР (Инженерная школа природных ресурсов)',
+    },
+    {
+        schoolId: '3',
+        label: 'ШИП (Школа инженерного предпринимательства)',
+    },
+    {
+        schoolId: '4',
+        label: 'ИШНПТ (Инженерная школа новых производственных технологий)',
+    },
+    {
+        schoolId: '5',
+        label: 'ИШЭ (Инженерная школа энергетики)',
+    },
+    {
+        schoolId: '6',
+        label: 'Инженерная школа «Интеллектуальные энергетические системы»',
+    },
+    {
+        schoolId: '8',
+        label: 'ИШИТР (Инженерная школа информационных технологий и робототехники)',
+    },
+    {
+        schoolId: '9',
+        label: 'Исследовательская школа химических и биомедицинских технологий',
+    },
+    {
+        schoolId: '12',
+        label: 'Школа общественных наук',
+    },
+];
+const DEGREE_OPTIONS = [
+    'Бакалавриат',
+    'Специалитет',
+    'Магистратура',
+    'Аспирантура',
+    TEACHER_DEGREE,
+];
+
+function getSchoolLabel(schoolId) {
+    return (
+        SCHOOL_OPTIONS.find(option => option.schoolId === schoolId)?.label ||
+        ''
+    );
+}
+
 function ProfileEditModal({ profile, onClose, onSave }) {
     const [form, setForm] = useState({
         name: '',
@@ -36,6 +94,9 @@ function ProfileEditModal({ profile, onClose, onSave }) {
         if (!profile) return;
 
         const group = parseTpuGroup(profile.groupUser || '');
+        const derivedSchool = group.valid
+            ? getSchoolLabel(group.schoolId)
+            : '';
 
         setForm({
             name: profile.name || '',
@@ -44,7 +105,7 @@ function ProfileEditModal({ profile, onClose, onSave }) {
             birthDate: profile.birthDate || '',
             email: profile.email || '',
             phoneNumber: profile.phoneNumber || '',
-            school: profile.school || '',
+            school: derivedSchool || profile.school || '',
             degree: profile.degree || '',
             groupUser: profile.groupUser || '',
             direction: group.valid
@@ -78,6 +139,7 @@ function ProfileEditModal({ profile, onClose, onSave }) {
         setForm(prev => ({
             ...prev,
             groupUser: value,
+            school: group.valid ? getSchoolLabel(group.schoolId) : '',
             direction: group.valid ? group.direction : '',
         }));
     }
@@ -104,7 +166,10 @@ function ProfileEditModal({ profile, onClose, onSave }) {
             return;
         }
 
-        if (group.level !== form.degree) {
+        if (
+            form.degree !== TEACHER_DEGREE &&
+            group.level !== form.degree
+        ) {
             alert('Группа не соответствует выбранному уровню образования');
             return;
         }
@@ -263,10 +328,11 @@ function ProfileEditModal({ profile, onClose, onSave }) {
                             onChange={handleChange}
                         >
                             <option value="">Выберите уровень образования</option>
-                            <option value="Бакалавриат">Бакалавриат</option>
-                            <option value="Специалитет">Специалитет</option>
-                            <option value="Магистратура">Магистратура</option>
-                            <option value="Аспирантура">Аспирантура</option>
+                            {DEGREE_OPTIONS.map(degree => (
+                                <option key={degree} value={degree}>
+                                    {degree}
+                                </option>
+                            ))}
                         </select>
 
                         <label className="study-label" htmlFor="pfSchool">
@@ -279,30 +345,17 @@ function ProfileEditModal({ profile, onClose, onSave }) {
                             name="school"
                             form="profileForm"
                             value={form.school}
-                            onChange={handleChange}
+                            disabled
                         >
                             <option value="">Выберите школу</option>
-                            <option value="ИЯТШ (Инженерная школа ядерных технологий)">
-                                ИЯТШ (Инженерная школа ядерных технологий)
-                            </option>
-                            <option value="ИШНКБ (Инженерная школа неразрушающего контроля и безопасности)">
-                                ИШНКБ (Инженерная школа неразрушающего контроля и безопасности)
-                            </option>
-                            <option value="ИШПР (Инженерная школа природных ресурсов)">
-                                ИШПР (Инженерная школа природных ресурсов)
-                            </option>
-                            <option value="ШИП (Школа инженерного предпринимательства)">
-                                ШИП (Школа инженерного предпринимательства)
-                            </option>
-                            <option value="ИШНПТ (Инженерная школа новых производственных технологий)">
-                                ИШНПТ (Инженерная школа новых производственных технологий)
-                            </option>
-                            <option value="ИШЭ (Инженерная школа энергетики)">
-                                ИШЭ (Инженерная школа энергетики)
-                            </option>
-                            <option value="ИШИТР (Инженерная школа информационных технологий и робототехники)">
-                                ИШИТР (Инженерная школа информационных технологий и робототехники)
-                            </option>
+                            {SCHOOL_OPTIONS.map(option => (
+                                <option
+                                    key={option.schoolId}
+                                    value={option.label}
+                                >
+                                    {option.label}
+                                </option>
+                            ))}
                         </select>
 
                         <label className="study-label" htmlFor="pfGroup">

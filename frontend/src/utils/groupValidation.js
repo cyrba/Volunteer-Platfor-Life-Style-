@@ -179,6 +179,13 @@ export const TPU_DIRECTIONS = {
     }
 };
 
+function getAllowedAdmissionYearDigits(year = new Date().getFullYear()) {
+    return Array.from(
+        { length: 4 },
+        (_, offset) => String((((year - offset) % 10) + 10) % 10)
+    ).sort();
+}
+
 export function parseTpuGroup(rawGroup) {
     const group = rawGroup.trim().toUpperCase();
     const normalized = group.replace(/^(З-|О-)/, '');
@@ -204,6 +211,15 @@ export function parseTpuGroup(rawGroup) {
 
     if (!direction) {
         return { valid: false, error: 'Направление не найдено в справочнике' };
+    }
+
+    const allowedYearDigits = getAllowedAdmissionYearDigits();
+
+    if (!allowedYearDigits.includes(admissionYear)) {
+        return {
+            valid: false,
+            error: `Третья цифра группы (год набора) должна быть одной из: ${allowedYearDigits.join(', ')}`
+        };
     }
 
     return {

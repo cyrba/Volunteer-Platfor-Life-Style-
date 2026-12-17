@@ -2206,6 +2206,16 @@ body {
     border-bottom-color: #FF8945;
 }
 
+.study-input:disabled {
+    color: #3E3E3E;
+    opacity: 1;
+    cursor: default;
+}
+
+.study-input:disabled:hover {
+    border-bottom-color: transparent;
+}
+
 /* Кнопка сохранения */
 
 .profile-save-btn {
