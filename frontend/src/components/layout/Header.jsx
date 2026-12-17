@@ -43,9 +43,9 @@ function Header({ page = 'home', authPromise }) {
     const isAuthenticated = Boolean(auth.profile);
 
     const applicationsHref = isProfilePage
-        ? '#my-event'
+        ? '#my-applications'
         : isAuthenticated
-            ? 'lk.html#my-event'
+            ? 'lk.html#my-applications'
             : LOGIN_URL;
 
     const profileHref = isProfilePage

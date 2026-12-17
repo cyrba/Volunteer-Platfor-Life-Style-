@@ -94,7 +94,7 @@ function MyEvents({ profile, onOpenEvent }) {
 
     return (
         <>
-            <h2 className="my-events-title1">
+            <h2 id="my-applications" className="my-events-title1">
                 Мои мероприятия
             </h2>
 

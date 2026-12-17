@@ -876,7 +876,8 @@ html {
     scroll-margin-top: 250px !important;
 }
 
-#my-event {
+#my-event,
+#my-applications {
     scroll-margin-top: 130px;
 
 }
