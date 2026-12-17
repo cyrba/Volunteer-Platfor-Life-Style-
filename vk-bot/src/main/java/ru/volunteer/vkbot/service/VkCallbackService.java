@@ -235,7 +235,7 @@ public class VkCallbackService {
             return;
         }
 
-        if (!peerId.equals(replied.getPeerId())) {
+        if (!isReplyFromCurrentChat(replied, peerId)) {
             sendModerationMessage(
                     peerId,
                     "Можно удалить только сообщение из этой беседы."
@@ -267,7 +267,7 @@ public class VkCallbackService {
             return;
         }
 
-        if (!peerId.equals(replied.getPeerId())) {
+        if (!isReplyFromCurrentChat(replied, peerId)) {
             sendModerationMessage(
                     peerId,
                     "Можно исключить только участника из этой беседы."
@@ -309,6 +309,11 @@ public class VkCallbackService {
                     "Не удалось исключить участника."
             );
         }
+    }
+
+    private boolean isReplyFromCurrentChat(VkMessage replied, Long peerId) {
+        return replied.getPeerId() == null
+                || peerId.equals(replied.getPeerId());
     }
 
     private void deleteCommandMessage(VkMessage message, Long peerId) {

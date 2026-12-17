@@ -372,6 +372,32 @@ class VkCallbackServiceTest {
     }
 
     @Test
+    void deleteWorksWhenReplyHasNoPeerId() {
+        callbackService.processEvent(messageRequest(
+                1L,
+                200L,
+                "!delete",
+                replyMessageWithoutPeer(77L, 42L)
+        ));
+
+        verify(vkApiService).deleteMessage(2_000_000_001L, 77L);
+        verify(vkApiService).deleteMessage(2_000_000_001L, 200L);
+    }
+
+    @Test
+    void kickWorksWhenReplyHasNoPeerId() {
+        callbackService.processEvent(messageRequest(
+                1L,
+                200L,
+                "!kick",
+                replyMessageWithoutPeer(77L, 42L)
+        ));
+
+        verify(vkApiService).removeChatUser(2_000_000_001L, 42L);
+        verify(vkApiService).deleteMessage(2_000_000_001L, 200L);
+    }
+
+    @Test
     void deleteCannotRemoveMessageFromAnotherChat() {
         callbackService.processEvent(messageRequest(
                 1L,
@@ -529,6 +555,13 @@ class VkCallbackServiceTest {
     private VkMessage replyMessage(long peerId, long cmid, long fromId) {
         VkMessage reply = new VkMessage();
         reply.setPeerId(peerId);
+        reply.setConversationMessageId(cmid);
+        reply.setFromId(fromId);
+        return reply;
+    }
+
+    private VkMessage replyMessageWithoutPeer(long cmid, long fromId) {
+        VkMessage reply = new VkMessage();
         reply.setConversationMessageId(cmid);
         reply.setFromId(fromId);
         return reply;
