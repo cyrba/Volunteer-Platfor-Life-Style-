@@ -863,7 +863,8 @@ header.scrolled .VK-header {
 
 #event,
 #about-us,
-#advantages {
+#advantages,
+#my-applications {
     scroll-margin-top: 190px;
 
 }
@@ -876,8 +877,7 @@ html {
     scroll-margin-top: 250px !important;
 }
 
-#my-event,
-#my-applications {
+#my-event {
     scroll-margin-top: 130px;
 
 }
@@ -3709,7 +3709,8 @@ body {
         margin: 0;
     }
 
-    #advantages {
+    #advantages,
+    #my-applications {
         scroll-margin-top: 85px;
     }
 

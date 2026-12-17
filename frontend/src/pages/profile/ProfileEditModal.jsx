@@ -67,6 +67,17 @@ function ProfileEditModal({ profile, onClose, onSave }) {
         }));
     }
 
+    function handleGroupChange(event) {
+        const { value } = event.target;
+        const group = parseTpuGroup(value);
+
+        setForm(prev => ({
+            ...prev,
+            groupUser: value,
+            direction: group.valid ? group.direction : '',
+        }));
+    }
+
     function handlePhotoChange(event) {
         const file = event.target.files[0];
 
@@ -304,7 +315,7 @@ function ProfileEditModal({ profile, onClose, onSave }) {
                             placeholder="Введите номер или направление"
                             autoComplete="off"
                             value={form.groupUser}
-                            onChange={handleChange}
+                            onChange={handleGroupChange}
                         />
 
                         <datalist id="groupList"></datalist>
