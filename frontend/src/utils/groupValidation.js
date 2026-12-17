@@ -365,7 +365,7 @@ export function parseTpuGroup(rawGroup) {
     if (!allowedYearDigits.includes(admissionYear)) {
         return {
             valid: false,
-            error: `Год набора в номере группы должен быть одним из: ${allowedYearDigits.join(', ')}`
+            error: 'Группа не найдена в списке существующих групп на 2026 год'
         };
     }
 
