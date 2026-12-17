@@ -93,8 +93,9 @@ function ProfileEditModal({ profile, onClose, onSave }) {
     useEffect(() => {
         if (!profile) return;
 
+        const isTeacher = profile.degree === TEACHER_DEGREE;
         const group = parseTpuGroup(profile.groupUser || '');
-        const derivedSchool = group.valid
+        const derivedSchool = !isTeacher && group.valid
             ? getSchoolLabel(group.schoolId)
             : '';
 
@@ -105,12 +106,16 @@ function ProfileEditModal({ profile, onClose, onSave }) {
             birthDate: profile.birthDate || '',
             email: profile.email || '',
             phoneNumber: profile.phoneNumber || '',
-            school: derivedSchool || profile.school || '',
+            school: isTeacher
+                ? ''
+                : derivedSchool || profile.school || '',
             degree: profile.degree || '',
-            groupUser: profile.groupUser || '',
-            direction: group.valid
-                ? group.direction
-                : profile.direction || '',
+            groupUser: isTeacher ? '' : profile.groupUser || '',
+            direction: isTeacher
+                ? ''
+                : group.valid
+                    ? group.direction
+                    : profile.direction || '',
         });
 
         setPhoto(null);
@@ -123,12 +128,26 @@ function ProfileEditModal({ profile, onClose, onSave }) {
 
     if (!profile) return null;
 
+    const isTeacher = form.degree === TEACHER_DEGREE;
+
     function handleChange(event) {
         const { name, value } = event.target;
 
         setForm(prev => ({
             ...prev,
             [name]: value,
+        }));
+    }
+
+    function handleDegreeChange(event) {
+        const { value } = event.target;
+
+        setForm(prev => ({
+            ...prev,
+            degree: value,
+            ...(value === TEACHER_DEGREE
+                ? { school: '', groupUser: '', direction: '' }
+                : {}),
         }));
     }
 
@@ -154,6 +173,19 @@ function ProfileEditModal({ profile, onClose, onSave }) {
     }
 
     function handleSave() {
+        if (form.degree === TEACHER_DEGREE) {
+            const updatedForm = {
+                ...form,
+                school: '',
+                groupUser: '',
+                direction: '',
+            };
+
+            setForm(updatedForm);
+            onSave(updatedForm, photo);
+            return;
+        }
+
         const group = parseTpuGroup(form.groupUser);
 
         if (!group.valid) {
@@ -166,10 +198,7 @@ function ProfileEditModal({ profile, onClose, onSave }) {
             return;
         }
 
-        if (
-            form.degree !== TEACHER_DEGREE &&
-            group.level !== form.degree
-        ) {
+        if (group.level !== form.degree) {
             alert('Группа не соответствует выбранному уровню образования');
             return;
         }
@@ -325,7 +354,7 @@ function ProfileEditModal({ profile, onClose, onSave }) {
                             name="degree"
                             form="profileForm"
                             value={form.degree}
-                            onChange={handleChange}
+                            onChange={handleDegreeChange}
                         >
                             <option value="">Выберите уровень образования</option>
                             {DEGREE_OPTIONS.map(degree => (
@@ -345,6 +374,7 @@ function ProfileEditModal({ profile, onClose, onSave }) {
                             name="school"
                             form="profileForm"
                             value={form.school}
+                            title={form.school}
                             disabled
                         >
                             <option value="">Выберите школу</option>
@@ -373,6 +403,7 @@ function ProfileEditModal({ profile, onClose, onSave }) {
                             autoComplete="off"
                             value={form.groupUser}
                             onChange={handleGroupChange}
+                            disabled={isTeacher}
                         />
 
                         <datalist id="groupList"></datalist>
@@ -389,6 +420,7 @@ function ProfileEditModal({ profile, onClose, onSave }) {
                             form="profileForm"
                             value={form.direction}
                             readOnly
+                            disabled={isTeacher}
                         />
                     </div>
 

@@ -2216,6 +2216,15 @@ body {
     border-bottom-color: transparent;
 }
 
+select.study-input:disabled {
+    appearance: none;
+    -webkit-appearance: none;
+    padding-right: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
 /* Кнопка сохранения */
 
 .profile-save-btn {
