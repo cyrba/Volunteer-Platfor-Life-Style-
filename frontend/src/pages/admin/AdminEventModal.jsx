@@ -18,6 +18,8 @@ import AdminParticipants from './AdminParticipants.jsx';
 
 const LOGIN_URL = 'https://voltpu.ru/api/auth/tpu';
 const ALLOWED_PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+// Временно: минимальная длительность мероприятия — 3 минуты (0.05 часа).
+const MIN_DURATION_HOURS = 0.05;
 
 function getInitialForm(event) {
     if (!event) {
@@ -227,8 +229,12 @@ function AdminEventModal({
 
         const duration = Number(form.durationHours);
 
-        if (!Number.isFinite(duration) || duration <= 0 || duration > 24) {
-            alert('Укажи длительность больше 0 и не более 24 часов');
+        if (
+            !Number.isFinite(duration) ||
+            duration < MIN_DURATION_HOURS ||
+            duration > 24
+        ) {
+            alert('Укажи длительность от 3 минут (0.05 ч) до 24 часов');
             durationInputRef.current?.focus();
             return;
         }
@@ -462,9 +468,9 @@ function AdminEventModal({
                                     type="number"
                                     id="durationHours"
                                     name="durationHours"
-                                    min="0.5"
+                                    min={MIN_DURATION_HOURS}
                                     max="200"
-                                    step="0.5"
+                                    step={MIN_DURATION_HOURS}
                                     required
                                     value={form.durationHours}
                                     onChange={handleFieldChange(
