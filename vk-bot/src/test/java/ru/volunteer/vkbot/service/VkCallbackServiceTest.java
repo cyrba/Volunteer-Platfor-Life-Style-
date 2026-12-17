@@ -25,6 +25,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.contains;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
@@ -42,6 +43,7 @@ class VkCallbackServiceTest {
     private VkKeyboardFactory keyboardFactory;
     private BackendApiClient backendApiClient;
     private EventConfirmationSessionStorage sessionStorage;
+    private ProfanityFilter profanityFilter;
     private VkCallbackService callbackService;
 
     @BeforeEach
@@ -53,7 +55,7 @@ class VkCallbackServiceTest {
 
         CallbackPayloadCodec payloadCodec =
                 new CallbackPayloadCodec(objectMapper);
-        ProfanityFilter profanityFilter = mock(ProfanityFilter.class);
+        profanityFilter = mock(ProfanityFilter.class);
 
         callbackService = new VkCallbackService(
                 vkApiService,
@@ -271,6 +273,210 @@ class VkCallbackServiceTest {
     }
 
     @Test
+    void profanityMessageIsDeletedAndWarnsWithoutRemovingUser() {
+        when(profanityFilter.containsProfanity(anyString())).thenReturn(true);
+
+        callbackService.processEvent(groupMessageRequest(42L, 100L));
+
+        verify(vkApiService).deleteMessage(2_000_000_001L, 100L);
+        verify(vkApiService).sendMessage(
+                2_000_000_001L,
+                "Сообщение удалено: нецензурная лексика."
+        );
+        verify(vkApiService, never()).removeChatUser(any(), any());
+    }
+
+    @Test
+    void profanityDeleteFailureReportsError() {
+        when(profanityFilter.containsProfanity(anyString())).thenReturn(true);
+        doThrow(new RuntimeException("vk error"))
+                .when(vkApiService)
+                .deleteMessage(any(), any());
+
+        callbackService.processEvent(groupMessageRequest(42L, 100L));
+
+        verify(vkApiService).sendMessage(
+                2_000_000_001L,
+                "Не удалось удалить сообщение с нецензурной лексикой."
+        );
+        verify(vkApiService, never()).sendMessage(
+                2_000_000_001L,
+                "Сообщение удалено: нецензурная лексика."
+        );
+    }
+
+    @Test
+    void adminCanDeleteRepliedMessage() {
+        callbackService.processEvent(messageRequest(
+                1L,
+                200L,
+                "!delete",
+                replyMessage(77L, 42L)
+        ));
+
+        verify(vkApiService).deleteMessage(2_000_000_001L, 77L);
+        verify(vkApiService).deleteMessage(2_000_000_001L, 200L);
+        verify(vkApiService).sendMessage(
+                2_000_000_001L,
+                "Сообщение удалено."
+        );
+    }
+
+    @Test
+    void deleteWithoutReplyDoesNotDeleteAnything() {
+        callbackService.processEvent(messageRequest(
+                1L,
+                200L,
+                "!delete",
+                null
+        ));
+
+        verify(vkApiService, never()).deleteMessage(any(), any());
+        verify(vkApiService).sendMessage(
+                2_000_000_001L,
+                "Ответьте на сообщение командой !delete."
+        );
+    }
+
+    @Test
+    void nonAdminCannotUseDeleteCommand() {
+        callbackService.processEvent(messageRequest(
+                2L,
+                200L,
+                "!delete",
+                replyMessage(77L, 42L)
+        ));
+
+        verify(vkApiService, never()).deleteMessage(any(), any());
+        verify(vkApiService).sendMessage(
+                2_000_000_001L,
+                "Команда доступна только администратору."
+        );
+    }
+
+    @Test
+    void adminCanKickRepliedUser() {
+        callbackService.processEvent(messageRequest(
+                1L,
+                200L,
+                "!kick",
+                replyMessage(77L, 42L)
+        ));
+
+        verify(vkApiService).removeChatUser(2_000_000_001L, 42L);
+        verify(vkApiService).deleteMessage(2_000_000_001L, 200L);
+        verify(vkApiService).sendMessage(
+                2_000_000_001L,
+                "Участник исключён из беседы."
+        );
+    }
+
+    @Test
+    void deleteCannotRemoveMessageFromAnotherChat() {
+        callbackService.processEvent(messageRequest(
+                1L,
+                200L,
+                "!delete",
+                replyMessage(2_000_000_002L, 77L, 42L)
+        ));
+
+        verify(vkApiService, never()).deleteMessage(any(), any());
+        verify(vkApiService).sendMessage(
+                2_000_000_001L,
+                "Можно удалить только сообщение из этой беседы."
+        );
+    }
+
+    @Test
+    void kickCannotUseReplyFromAnotherChat() {
+        callbackService.processEvent(messageRequest(
+                1L,
+                200L,
+                "!kick",
+                replyMessage(2_000_000_002L, 77L, 42L)
+        ));
+
+        verify(vkApiService, never()).removeChatUser(any(), any());
+        verify(vkApiService).sendMessage(
+                2_000_000_001L,
+                "Можно исключить только участника из этой беседы."
+        );
+    }
+
+    @Test
+    void kickWithoutReplyShowsHint() {
+        callbackService.processEvent(messageRequest(
+                1L,
+                200L,
+                "!kick",
+                null
+        ));
+
+        verify(vkApiService, never()).removeChatUser(any(), any());
+        verify(vkApiService).sendMessage(
+                2_000_000_001L,
+                "Ответьте на сообщение пользователя командой !kick."
+        );
+    }
+
+    @Test
+    void kickCannotRemoveAdmin() {
+        callbackService.processEvent(messageRequest(
+                1L,
+                200L,
+                "!kick",
+                replyMessage(77L, 1L)
+        ));
+
+        verify(vkApiService, never()).removeChatUser(any(), any());
+        verify(vkApiService).sendMessage(
+                2_000_000_001L,
+                "Нельзя исключить администратора."
+        );
+    }
+
+    @Test
+    void kickCannotRemoveCommunity() {
+        callbackService.processEvent(messageRequest(
+                1L,
+                200L,
+                "!kick",
+                replyMessage(77L, -123L)
+        ));
+
+        verify(vkApiService, never()).removeChatUser(any(), any());
+        verify(vkApiService).sendMessage(
+                2_000_000_001L,
+                "Нельзя исключить сообщество или бота."
+        );
+    }
+
+    @Test
+    void deserializesReplyMessage() throws Exception {
+        String json = """
+                {
+                  "peer_id": 2000000001,
+                  "from_id": 1,
+                  "conversation_message_id": 200,
+                  "text": "!delete",
+                  "reply_message": {
+                    "peer_id": 2000000001,
+                    "from_id": 42,
+                    "conversation_message_id": 77,
+                    "text": "нарушение"
+                  }
+                }
+                """;
+
+        VkMessage message = objectMapper.readValue(json, VkMessage.class);
+
+        assertNotNull(message.getReplyMessage());
+        assertEquals(2_000_000_001L, message.getReplyMessage().getPeerId());
+        assertEquals(77L, message.getReplyMessage().getConversationMessageId());
+        assertEquals(42L, message.getReplyMessage().getFromId());
+    }
+
+    @Test
     void personalMessageShowsMainMenu() {
         VkMessage message = new VkMessage();
         message.setPeerId(1L);
@@ -286,6 +492,46 @@ class VkCallbackServiceTest {
 
         verify(vkApiService).sendMessage(
                 1L, "Привет! Выберите действие:", "main");
+    }
+
+    private VkCallbackRequest groupMessageRequest(long fromId, long cmid) {
+        return messageRequest(
+                fromId,
+                cmid,
+                "нецензурное сообщение",
+                null
+        );
+    }
+
+    private VkCallbackRequest messageRequest(
+            long fromId,
+            long cmid,
+            String text,
+            VkMessage replyMessage
+    ) {
+        VkMessage message = new VkMessage();
+        message.setPeerId(2_000_000_001L);
+        message.setFromId(fromId);
+        message.setConversationMessageId(cmid);
+        message.setText(text);
+        message.setReplyMessage(replyMessage);
+
+        VkMessageObject object = new VkMessageObject();
+        object.setMessage(message);
+
+        return new VkCallbackRequest("message_new", object);
+    }
+
+    private VkMessage replyMessage(long cmid, long fromId) {
+        return replyMessage(2_000_000_001L, cmid, fromId);
+    }
+
+    private VkMessage replyMessage(long peerId, long cmid, long fromId) {
+        VkMessage reply = new VkMessage();
+        reply.setPeerId(peerId);
+        reply.setConversationMessageId(cmid);
+        reply.setFromId(fromId);
+        return reply;
     }
 
     private VkCallbackRequest eventRequest(

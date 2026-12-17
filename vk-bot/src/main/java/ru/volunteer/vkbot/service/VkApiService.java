@@ -204,19 +204,45 @@ public class VkApiService {
         System.out.println("Участники беседы: " + response);
     }
     public void deleteMessage(Long peerId, Long cmid) {
+        deleteMessage(peerId, cmid, true);
+    }
+
+    public void deleteMessage(Long peerId, Long cmid, boolean deleteForAll) {
 
         MultiValueMap<String, String> params = new LinkedMultiValueMap<>();
 
         params.add("access_token", accessToken);
         params.add("peer_id", peerId.toString());
         params.add("cmids", cmid.toString());
-        params.add("delete_for_all", "1");
+        params.add("delete_for_all", deleteForAll ? "1" : "0");
         params.add("v", "5.199");
 
         JsonNode response = call("messages.delete", params);
 
         log.info("messages.delete: peerId={}, cmid={}, response={}",
                 peerId, cmid, response);
+    }
+
+    public void removeChatUser(Long peerId, Long userId) {
+        if (peerId == null || peerId <= MAX_USER_PEER_ID || userId == null) {
+            throw new VkApiException(
+                    "Некорректные параметры исключения пользователя из беседы"
+            );
+        }
+
+        long chatId = peerId - MAX_USER_PEER_ID;
+
+        MultiValueMap<String, String> params = new LinkedMultiValueMap<>();
+
+        params.add("access_token", accessToken);
+        params.add("chat_id", String.valueOf(chatId));
+        params.add("user_id", userId.toString());
+        params.add("v", "5.199");
+
+        JsonNode response = call("messages.removeChatUser", params);
+
+        log.info("messages.removeChatUser: peerId={}, userId={}, response={}",
+                peerId, userId, response);
     }
     public VkChatCreationResponse createEventChat(String title){
 
