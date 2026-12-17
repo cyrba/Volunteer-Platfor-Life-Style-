@@ -209,9 +209,27 @@ function hidePreloader() {
 }
 
 /**
+ * Запускает бесконечные циклы анимации для долгой загрузки.
+ */
+function startPreloaderLoop() {
+    if (!preloader || isHidden) {
+        return;
+    }
+
+    preloader.classList.add('preloader-loop');
+    preloader.classList.remove('preloader-animate');
+    // Перезапуск анимации с начала уже с бесконечными циклами.
+    void preloader.offsetWidth;
+
+    if (!isHidden && preloader) {
+        preloader.classList.add('preloader-animate');
+    }
+}
+
+/**
  * Ждёт завершения первого цикла анимации сборки логотипа.
- * Если страница всё ещё загружается, анимация продолжает циклы,
- * но при быстрой загрузке второй цикл не проигрывается.
+ * При быстрой загрузке второй цикл не проигрывается,
+ * а при долгой — анимация запускается по кругу.
  */
 function waitForPreloaderAnimation() {
     if (!preloader) {
@@ -223,49 +241,46 @@ function waitForPreloaderAnimation() {
     const slices = Array.from(
         preloader.querySelectorAll(SLICE_SELECTOR)
     );
-    const animatedSlices = slices.filter(slice =>
-        typeof slice.getAnimations === 'function' &&
-        slice.getAnimations().length > 0
+    const animations = slices.flatMap(slice =>
+        typeof slice.getAnimations === 'function'
+            ? slice.getAnimations()
+            : []
     );
 
-    if (!animatedSlices.length) {
+    if (!animations.length) {
         animationDone = true;
         maybeHidePreloader();
         return;
     }
 
-    let completedSlices = 0;
     let settled = false;
     let timer = null;
-    const listeners = [];
 
     const finishFirstCycle = () => {
         if (settled) return;
         settled = true;
 
         clearTimeout(timer);
-        listeners.forEach(([slice, listener]) => {
-            slice.removeEventListener('animationiteration', listener);
-        });
-
         animationDone = true;
-        maybeHidePreloader();
+
+        if (
+            baseReady &&
+            finishRequested &&
+            pendingTasks === 0
+        ) {
+            maybeHidePreloader();
+        } else {
+            startPreloaderLoop();
+        }
     };
 
-    animatedSlices.forEach(slice => {
-        const listener = () => {
-            completedSlices += 1;
-
-            if (completedSlices >= animatedSlices.length) {
-                finishFirstCycle();
-            }
-        };
-
-        slice.addEventListener('animationiteration', listener);
-        listeners.push([slice, listener]);
-    });
-
     timer = window.setTimeout(finishFirstCycle, ANIMATION_FALLBACK_TIMEOUT);
+
+    Promise.all(
+        animations.map(animation =>
+            animation.finished.catch(() => {})
+        )
+    ).then(finishFirstCycle);
 }
 
 /**
