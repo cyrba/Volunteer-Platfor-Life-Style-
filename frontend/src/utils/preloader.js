@@ -9,6 +9,7 @@ const MIN_DISPLAY_TIME = 200;
 const IMAGE_WAIT_TIMEOUT = 1500;
 // Должен совпадать с animation-duration у .preloader-slice в style.css
 const ANIMATION_CYCLE_DURATION = 2370;
+const FULL_CYCLE_STORAGE_KEY = 'preloader-full-cycle-shown';
 
 let initialized = false;
 let preloader = null;
@@ -17,6 +18,7 @@ let logo = null;
 let isHidden = false;
 let baseReady = false;
 let cycleFinished = false;
+let waitForFullCycle = false;
 let finishRequested = false;
 let preloaderStartedAt = 0;
 let pendingTasks = 0;
@@ -142,7 +144,7 @@ function maybeHidePreloader() {
         !initialized ||
         isHidden ||
         !baseReady ||
-        !cycleFinished ||
+        (waitForFullCycle && !cycleFinished) ||
         !finishRequested ||
         pendingTasks > 0
     ) {
@@ -225,9 +227,30 @@ function restartPreloaderCycle() {
 }
 
 /**
+ * Полный цикл показываем только при первом открытии главной
+ * в текущей сессии браузера.
+ */
+function shouldWaitForFullCycle(page) {
+    if (page !== 'home') {
+        return false;
+    }
+
+    try {
+        if (sessionStorage.getItem(FULL_CYCLE_STORAGE_KEY)) {
+            return false;
+        }
+
+        sessionStorage.setItem(FULL_CYCLE_STORAGE_KEY, '1');
+        return true;
+    } catch {
+        return false;
+    }
+}
+
+/**
  * Планирует завершение текущего цикла анимации.
- * Скрытие происходит только на границе полного цикла,
- * чтобы скорость и полнота анимации были одинаковыми на всех страницах.
+ * На главной первый цикл доигрывается полностью, на остальных
+ * страницах прелоадер может скрыться сразу после загрузки.
  */
 function scheduleNextCycle() {
     clearTimeout(cycleTimer);
@@ -236,6 +259,7 @@ function scheduleNextCycle() {
         if (isHidden) return;
 
         cycleFinished = true;
+        waitForFullCycle = false;
 
         if (
             baseReady &&
@@ -265,6 +289,7 @@ function startPreloaderCycle() {
     ).matches;
 
     if (reducedMotion) {
+        waitForFullCycle = false;
         cycleFinished = true;
         maybeHidePreloader();
         return;
@@ -287,7 +312,7 @@ function markBaseReady() {
  * Запускает общий прелоадер.
  * Вызывать один раз из main.jsx до монтирования React.
  */
-export function initPreloader() {
+export function initPreloader({ page = 'home' } = {}) {
     if (initialized) {
         return;
     }
@@ -298,6 +323,7 @@ export function initPreloader() {
         return;
     }
 
+    waitForFullCycle = shouldWaitForFullCycle(page);
     preloaderStartedAt = performance.now();
     initialized = true;
 

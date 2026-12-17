@@ -46,7 +46,7 @@ if ('serviceWorker' in navigator) {
 }
 
 // Запускаем заставку до монтирования React-компонентов
-initPreloader();
+initPreloader({ page });
 
 const authPromise = page === 'lk'
     ? undefined
