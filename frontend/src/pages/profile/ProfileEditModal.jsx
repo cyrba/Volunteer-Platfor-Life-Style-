@@ -35,6 +35,8 @@ function ProfileEditModal({ profile, onClose, onSave }) {
     useEffect(() => {
         if (!profile) return;
 
+        const group = parseTpuGroup(profile.groupUser || '');
+
         setForm({
             name: profile.name || '',
             surname: profile.surname || '',
@@ -45,7 +47,9 @@ function ProfileEditModal({ profile, onClose, onSave }) {
             school: profile.school || '',
             degree: profile.degree || '',
             groupUser: profile.groupUser || '',
-            direction: profile.direction || '',
+            direction: group.valid
+                ? group.direction
+                : profile.direction || '',
         });
 
         setPhoto(null);
@@ -246,6 +250,25 @@ function ProfileEditModal({ profile, onClose, onSave }) {
                     </h3>
 
                     <div className="profile-study-box">
+                        <label className="study-label" htmlFor="pfDegree">
+                            Уровень образования:
+                        </label>
+
+                        <select
+                            className="study-input"
+                            id="pfDegree"
+                            name="degree"
+                            form="profileForm"
+                            value={form.degree}
+                            onChange={handleChange}
+                        >
+                            <option value="">Выберите уровень образования</option>
+                            <option value="Бакалавриат">Бакалавриат</option>
+                            <option value="Специалитет">Специалитет</option>
+                            <option value="Магистратура">Магистратура</option>
+                            <option value="Аспирантура">Аспирантура</option>
+                        </select>
+
                         <label className="study-label" htmlFor="pfSchool">
                             Школа:
                         </label>
@@ -282,25 +305,6 @@ function ProfileEditModal({ profile, onClose, onSave }) {
                             </option>
                         </select>
 
-                        <label className="study-label" htmlFor="pfDegree">
-                            Уровень образования:
-                        </label>
-
-                        <select
-                            className="study-input"
-                            id="pfDegree"
-                            name="degree"
-                            form="profileForm"
-                            value={form.degree}
-                            onChange={handleChange}
-                        >
-                            <option value="">Выберите уровень образования</option>
-                            <option value="Бакалавриат">Бакалавриат</option>
-                            <option value="Специалитет">Специалитет</option>
-                            <option value="Магистратура">Магистратура</option>
-                            <option value="Аспирантура">Аспирантура</option>
-                        </select>
-
                         <label className="study-label" htmlFor="pfGroup">
                             Номер группы:
                         </label>
@@ -331,7 +335,7 @@ function ProfileEditModal({ profile, onClose, onSave }) {
                             name="direction"
                             form="profileForm"
                             value={form.direction}
-                            onChange={handleChange}
+                            readOnly
                         />
                     </div>
 

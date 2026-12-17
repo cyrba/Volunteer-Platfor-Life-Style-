@@ -5272,6 +5272,10 @@ img:hover {
     scale: 1.08;
 }
 
+button.profile-photo-link:hover {
+    scale: 1.02;
+}
+
 /* Звездочка увеличивается вместе с блоком баллов, без двойного масштаба */
 .recent-point-amount .recent-point-star:hover {
     scale: 1;
