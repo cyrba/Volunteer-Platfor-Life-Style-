@@ -8,7 +8,9 @@ export const TPU_SCHOOLS = {
     '6': 'Инженерная школа «Интеллектуальные энергетические системы»',
     '8': 'Инженерная школа информационных технологий и робототехники',
     '9': 'Исследовательская школа химических и биомедицинских технологий',
-    '12': 'Школа общественных наук'
+    '10': 'Юргинский технологический институт',
+    '12': 'Школа общественных наук',
+    '17': 'Юргинский технологический институт'
 };
 
 export const TPU_DIRECTIONS = {
@@ -172,10 +174,62 @@ export const TPU_DIRECTIONS = {
         code: '15.03.04',
         name: 'Автоматизация технологических процессов и производств'
     },
+    '10А': {
+        schoolId: '10',
+        code: '15.03.01',
+        name: 'Машиностроение'
+    },
     '12А': {
         schoolId: '12',
         code: '43.03.02',
         name: 'Туризм'
+    },
+    '17В': {
+        schoolId: '17',
+        code: '09.03.03',
+        name: 'Прикладная информатика'
+    }
+};
+
+export const TPU_SPECIALIST_DIRECTIONS = {
+    '04': {
+        schoolId: '0',
+        code: '18.05.02',
+        name: 'Химическая технология материалов современной энергетики'
+    },
+    '07': {
+        schoolId: '0',
+        code: '14.05.04',
+        name: 'Электроника и автоматика физических установок'
+    },
+    '121': {
+        schoolId: '12',
+        code: '45.05.01',
+        name: 'Перевод и переводоведение'
+    },
+    '21': {
+        schoolId: '2',
+        code: '21.05.02',
+        name: 'Прикладная геология'
+    },
+    '22': {
+        schoolId: '2',
+        code: '21.05.03',
+        name: 'Технология геологической разведки'
+    },
+    '50': {
+        schoolId: '5',
+        code: '14.05.02',
+        name: 'Атомные станции: проектирование, эксплуатация и инжиниринг'
+    }
+};
+
+const TPU_BACHELOR_GROUP_OVERRIDES = {
+    '150Б61': {
+        schoolId: '0',
+        directionKey: '0Б',
+        admissionYear: '6',
+        groupNumber: '1'
     }
 };
 
@@ -189,37 +243,129 @@ function getAllowedAdmissionYearDigits(year = new Date().getFullYear()) {
 export function parseTpuGroup(rawGroup) {
     const group = rawGroup.trim().toUpperCase();
     const normalized = group.replace(/^(З-|О-)/, '');
+    const allowedYearDigits = getAllowedAdmissionYearDigits();
 
-    const match = normalized.match(/^([0-9]{1,2})([А-ЯЁ])([0-9])([0-9])$/);
+    function invalid(error) {
+        return { valid: false, error };
+    }
 
-    if (!match) {
+    function getYearError(admissionYear) {
+        if (!allowedYearDigits.includes(admissionYear)) {
+            return `Год набора в номере группы должен быть одним из: ${allowedYearDigits.join(', ')}`;
+        }
+
+        return '';
+    }
+
+    if (!normalized) {
+        return invalid('Некорректный формат группы бакалавриата или специалитета');
+    }
+
+    if (/^[0-9]+$/.test(normalized)) {
+        const directionKey = Object.keys(TPU_SPECIALIST_DIRECTIONS)
+            .sort((a, b) => b.length - a.length)
+            .find(key => {
+                if (!normalized.startsWith(key)) return false;
+
+                return /^[0-9]{2}$/.test(normalized.slice(key.length));
+            });
+
+        if (!directionKey) {
+            return invalid('Некорректный формат группы специалитета');
+        }
+
+        const direction = TPU_SPECIALIST_DIRECTIONS[directionKey];
+        const school = TPU_SCHOOLS[direction.schoolId];
+
+        if (!school) {
+            return invalid('Школа не найдена');
+        }
+
+        const [admissionYear, groupNumber] = normalized.slice(
+            directionKey.length
+        );
+        const yearError = getYearError(admissionYear);
+
+        if (yearError) {
+            return invalid(yearError);
+        }
+
         return {
-            valid: false,
-            error: 'Некорректный формат группы бакалавриата'
+            valid: true,
+            group,
+            schoolId: direction.schoolId,
+            school,
+            directionKey,
+            direction: direction.name,
+            directionCode: direction.code,
+            level: 'Специалитет',
+            admissionYear,
+            groupNumber
         };
     }
 
-    const [, schoolId, directionLetter, admissionYear, groupNumber] = match;
+    const override = TPU_BACHELOR_GROUP_OVERRIDES[normalized];
 
+    if (override) {
+        const { schoolId, directionKey, admissionYear, groupNumber } =
+            override;
+        const direction = TPU_DIRECTIONS[directionKey];
+        const school = TPU_SCHOOLS[schoolId];
+
+        if (!school) {
+            return invalid('Школа не найдена');
+        }
+
+        if (!direction) {
+            return invalid('Направление не найдено в справочнике');
+        }
+
+        const yearError = getYearError(admissionYear);
+
+        if (yearError) {
+            return invalid(yearError);
+        }
+
+        return {
+            valid: true,
+            group,
+            schoolId,
+            school,
+            directionKey,
+            direction: direction.name,
+            directionCode: direction.code,
+            level: 'Бакалавриат',
+            admissionYear,
+            groupNumber
+        };
+    }
+
+    const core = normalized.replace(/ПИШ$/, '');
+    const match = core.match(
+        /^([0-9]{1,2})([А-ЯЁ])([0-9])([0-9А-ЯЁ]{1,3})$/
+    );
+
+    if (!match) {
+        return invalid('Некорректный формат группы бакалавриата или специалитета');
+    }
+
+    const [, schoolId, directionLetter, admissionYear, groupNumber] = match;
     const directionKey = `${schoolId}${directionLetter}`;
     const direction = TPU_DIRECTIONS[directionKey];
     const school = TPU_SCHOOLS[schoolId];
 
     if (!school) {
-        return { valid: false, error: 'Школа не найдена' };
+        return invalid('Школа не найдена');
     }
 
     if (!direction) {
-        return { valid: false, error: 'Направление не найдено в справочнике' };
+        return invalid('Направление не найдено в справочнике');
     }
 
-    const allowedYearDigits = getAllowedAdmissionYearDigits();
+    const yearError = getYearError(admissionYear);
 
-    if (!allowedYearDigits.includes(admissionYear)) {
-        return {
-            valid: false,
-            error: `Третья цифра группы (год набора) должна быть одной из: ${allowedYearDigits.join(', ')}`
-        };
+    if (yearError) {
+        return invalid(yearError);
     }
 
     return {

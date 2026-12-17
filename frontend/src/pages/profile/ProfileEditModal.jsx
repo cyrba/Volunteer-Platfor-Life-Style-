@@ -1,8 +1,21 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { parseTpuGroup } from '../../utils/groupValidation.js';
+import {
+    TPU_BACHELOR_GROUPS,
+    TPU_SPECIALIST_GROUPS,
+} from '../../utils/tpuGroupLists.js';
 
 const TEACHER_DEGREE = 'Преподаватель';
+const LOCKED_STUDY_DEGREES = new Set([
+    'Магистратура',
+    'Аспирантура',
+    TEACHER_DEGREE,
+]);
+const GROUP_SUGGESTIONS = {
+    'Бакалавриат': TPU_BACHELOR_GROUPS,
+    'Специалитет': TPU_SPECIALIST_GROUPS,
+};
 const SCHOOL_OPTIONS = [
     {
         schoolId: '0',
@@ -41,10 +54,19 @@ const SCHOOL_OPTIONS = [
         label: 'Исследовательская школа химических и биомедицинских технологий',
     },
     {
+        schoolId: '10',
+        label: 'ЮТИ ТПУ (Юргинский технологический институт)',
+    },
+    {
         schoolId: '12',
         label: 'Школа общественных наук',
     },
+    {
+        schoolId: '17',
+        label: 'ЮТИ ТПУ (Юргинский технологический институт)',
+    },
 ];
+const SCHOOL_LABELS = [...new Set(SCHOOL_OPTIONS.map(option => option.label))];
 const DEGREE_OPTIONS = [
     'Бакалавриат',
     'Специалитет',
@@ -93,9 +115,9 @@ function ProfileEditModal({ profile, onClose, onSave }) {
     useEffect(() => {
         if (!profile) return;
 
-        const isTeacher = profile.degree === TEACHER_DEGREE;
+        const isStudyLocked = LOCKED_STUDY_DEGREES.has(profile.degree);
         const group = parseTpuGroup(profile.groupUser || '');
-        const derivedSchool = !isTeacher && group.valid
+        const derivedSchool = !isStudyLocked && group.valid
             ? getSchoolLabel(group.schoolId)
             : '';
 
@@ -106,12 +128,12 @@ function ProfileEditModal({ profile, onClose, onSave }) {
             birthDate: profile.birthDate || '',
             email: profile.email || '',
             phoneNumber: profile.phoneNumber || '',
-            school: isTeacher
+            school: isStudyLocked
                 ? ''
                 : derivedSchool || profile.school || '',
             degree: profile.degree || '',
-            groupUser: isTeacher ? '' : profile.groupUser || '',
-            direction: isTeacher
+            groupUser: isStudyLocked ? '' : profile.groupUser || '',
+            direction: isStudyLocked
                 ? ''
                 : group.valid
                     ? group.direction
@@ -128,7 +150,8 @@ function ProfileEditModal({ profile, onClose, onSave }) {
 
     if (!profile) return null;
 
-    const isTeacher = form.degree === TEACHER_DEGREE;
+    const isStudyLocked = LOCKED_STUDY_DEGREES.has(form.degree);
+    const groupSuggestions = GROUP_SUGGESTIONS[form.degree] || [];
 
     function handleChange(event) {
         const { name, value } = event.target;
@@ -145,13 +168,15 @@ function ProfileEditModal({ profile, onClose, onSave }) {
         setForm(prev => ({
             ...prev,
             degree: value,
-            ...(value === TEACHER_DEGREE
+            ...(LOCKED_STUDY_DEGREES.has(value)
                 ? { school: '', groupUser: '', direction: '' }
                 : {}),
         }));
     }
 
     function handleGroupChange(event) {
+        if (isStudyLocked) return;
+
         const { value } = event.target;
         const group = parseTpuGroup(value);
 
@@ -173,7 +198,7 @@ function ProfileEditModal({ profile, onClose, onSave }) {
     }
 
     function handleSave() {
-        if (form.degree === TEACHER_DEGREE) {
+        if (isStudyLocked) {
             const updatedForm = {
                 ...form,
                 school: '',
@@ -378,12 +403,9 @@ function ProfileEditModal({ profile, onClose, onSave }) {
                             disabled
                         >
                             <option value="">Выберите школу</option>
-                            {SCHOOL_OPTIONS.map(option => (
-                                <option
-                                    key={option.schoolId}
-                                    value={option.label}
-                                >
-                                    {option.label}
+                            {SCHOOL_LABELS.map(label => (
+                                <option key={label} value={label}>
+                                    {label}
                                 </option>
                             ))}
                         </select>
@@ -403,10 +425,14 @@ function ProfileEditModal({ profile, onClose, onSave }) {
                             autoComplete="off"
                             value={form.groupUser}
                             onChange={handleGroupChange}
-                            disabled={isTeacher}
+                            disabled={isStudyLocked}
                         />
 
-                        <datalist id="groupList"></datalist>
+                        <datalist id="groupList">
+                            {groupSuggestions.map(group => (
+                                <option key={group} value={group} />
+                            ))}
+                        </datalist>
 
                         <label className="study-label" htmlFor="pfDirection">
                             Направление подготовки:
@@ -420,7 +446,7 @@ function ProfileEditModal({ profile, onClose, onSave }) {
                             form="profileForm"
                             value={form.direction}
                             readOnly
-                            disabled={isTeacher}
+                            disabled={isStudyLocked}
                         />
                     </div>
 
