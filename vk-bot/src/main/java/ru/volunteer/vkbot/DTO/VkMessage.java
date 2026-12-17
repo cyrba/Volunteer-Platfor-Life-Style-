@@ -28,4 +28,7 @@ public class VkMessage {
     @JsonProperty("conversation_message_id")
     private Long conversationMessageId;
 
+    @JsonProperty("reply_message")
+    private VkMessage replyMessage;
+
 }

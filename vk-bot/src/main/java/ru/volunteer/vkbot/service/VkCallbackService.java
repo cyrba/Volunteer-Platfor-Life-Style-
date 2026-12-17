@@ -153,24 +153,177 @@ public class VkCallbackService {
             return;
         }
 
+        if (handleAdminCommand(message, peerId)) {
+            return;
+        }
+
         if (peerId != null
                 && peerId >= MAX_USER_PEER_ID
                 && message.getConversationMessageId() != null
                 && profanityFilter.containsProfanity(message.getText())) {
 
-            vkApiService.deleteMessage(
-                    peerId,
-                    message.getConversationMessageId()
-            );
-            vkApiService.sendMessage(peerId, "АЛО НЕ РУГАЙСЯ ЛОЛ ТИПО");
+            try {
+                vkApiService.deleteMessage(
+                        peerId,
+                        message.getConversationMessageId()
+                );
+                sendModerationMessage(
+                        peerId,
+                        "Сообщение удалено: нецензурная лексика."
+                );
+            } catch (Exception exception) {
+                log.error(
+                        "Не удалось удалить сообщение peerId={}, cmid={}",
+                        peerId,
+                        message.getConversationMessageId(),
+                        exception
+                );
+                sendModerationMessage(
+                        peerId,
+                        "Не удалось удалить сообщение с нецензурной лексикой."
+                );
+            }
 
-            log.info("Удалено сообщение с бранью: peerId={}, fromId={}",
+            log.info("Модерация сообщения: peerId={}, fromId={}",
                     peerId, message.getFromId());
             return;
         }
 
         log.info("Сообщение из беседы: peer_id={} from_id={}",
                 peerId, message.getFromId());
+    }
+
+    private boolean handleAdminCommand(VkMessage message, Long peerId) {
+        String text = message.getText() == null
+                ? ""
+                : message.getText().trim();
+
+        if (!text.equalsIgnoreCase("!delete")
+                && !text.equalsIgnoreCase("!kick")) {
+            return false;
+        }
+
+        if (peerId == null || peerId < MAX_USER_PEER_ID) {
+            return true;
+        }
+
+        if (adminId == null || !adminId.equals(message.getFromId())) {
+            sendModerationMessage(
+                    peerId,
+                    "Команда доступна только администратору."
+            );
+            return true;
+        }
+
+        if (text.equalsIgnoreCase("!delete")) {
+            handleDeleteCommand(message, peerId);
+        } else {
+            handleKickCommand(message, peerId);
+        }
+
+        return true;
+    }
+
+    private void handleDeleteCommand(VkMessage message, Long peerId) {
+        VkMessage replied = message.getReplyMessage();
+
+        if (replied == null || replied.getConversationMessageId() == null) {
+            sendModerationMessage(
+                    peerId,
+                    "Ответьте на сообщение командой !delete."
+            );
+            return;
+        }
+
+        if (!peerId.equals(replied.getPeerId())) {
+            sendModerationMessage(
+                    peerId,
+                    "Можно удалить только сообщение из этой беседы."
+            );
+            return;
+        }
+
+        try {
+            vkApiService.deleteMessage(
+                    peerId,
+                    replied.getConversationMessageId()
+            );
+            deleteCommandMessage(message, peerId);
+            sendModerationMessage(peerId, "Сообщение удалено.");
+        } catch (Exception exception) {
+            log.error("Не удалось удалить сообщение командой !delete", exception);
+            sendModerationMessage(peerId, "Не удалось удалить сообщение.");
+        }
+    }
+
+    private void handleKickCommand(VkMessage message, Long peerId) {
+        VkMessage replied = message.getReplyMessage();
+
+        if (replied == null || replied.getFromId() == null) {
+            sendModerationMessage(
+                    peerId,
+                    "Ответьте на сообщение пользователя командой !kick."
+            );
+            return;
+        }
+
+        if (!peerId.equals(replied.getPeerId())) {
+            sendModerationMessage(
+                    peerId,
+                    "Можно исключить только участника из этой беседы."
+            );
+            return;
+        }
+
+        Long targetUserId = replied.getFromId();
+
+        if (targetUserId <= 0) {
+            sendModerationMessage(
+                    peerId,
+                    "Нельзя исключить сообщество или бота."
+            );
+            return;
+        }
+
+        if (adminId != null && adminId.equals(targetUserId)) {
+            sendModerationMessage(
+                    peerId,
+                    "Нельзя исключить администратора."
+            );
+            return;
+        }
+
+        try {
+            vkApiService.removeChatUser(peerId, targetUserId);
+            deleteCommandMessage(message, peerId);
+            sendModerationMessage(peerId, "Участник исключён из беседы.");
+        } catch (Exception exception) {
+            log.error(
+                    "Не удалось исключить пользователя {} из беседы {}",
+                    targetUserId,
+                    peerId,
+                    exception
+            );
+            sendModerationMessage(
+                    peerId,
+                    "Не удалось исключить участника."
+            );
+        }
+    }
+
+    private void deleteCommandMessage(VkMessage message, Long peerId) {
+        if (message.getConversationMessageId() == null) {
+            return;
+        }
+
+        try {
+            vkApiService.deleteMessage(
+                    peerId,
+                    message.getConversationMessageId()
+            );
+        } catch (Exception exception) {
+            log.error("Не удалось удалить сообщение с командой", exception);
+        }
     }
 
     private void handleMessageEvent(VkCallbackRequest request) {
@@ -637,6 +790,15 @@ public class VkCallbackService {
             vkApiService.sendMessage(peerId, text, keyboard);
         } catch (Exception exception) {
             log.error("Не удалось отправить сообщение peer_id={}", peerId, exception);
+        }
+    }
+
+    private void sendModerationMessage(Long peerId, String text) {
+        try {
+            vkApiService.sendMessage(peerId, text);
+        } catch (Exception exception) {
+            log.error("Не удалось отправить сообщение модерации peer_id={}",
+                    peerId, exception);
         }
     }
 
