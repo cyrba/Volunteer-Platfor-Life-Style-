@@ -7,7 +7,8 @@ const FINISH_DELAY = 120;
 const REMOVE_DELAY = 350;
 const MIN_DISPLAY_TIME = 200;
 const IMAGE_WAIT_TIMEOUT = 1500;
-const ANIMATION_FALLBACK_TIMEOUT = 5000;
+// Должен совпадать с animation-duration у .preloader-slice в style.css
+const ANIMATION_CYCLE_DURATION = 3200;
 
 let initialized = false;
 let preloader = null;
@@ -15,11 +16,12 @@ let logo = null;
 
 let isHidden = false;
 let baseReady = false;
-let animationDone = false;
+let cycleFinished = false;
 let finishRequested = false;
 let preloaderStartedAt = 0;
 let pendingTasks = 0;
 let finishTimer = null;
+let cycleTimer = null;
 
 /**
  * Ожидает завершения Promise начальной загрузки.
@@ -140,7 +142,7 @@ function maybeHidePreloader() {
         !initialized ||
         isHidden ||
         !baseReady ||
-        !animationDone ||
+        !cycleFinished ||
         !finishRequested ||
         pendingTasks > 0
     ) {
@@ -194,6 +196,7 @@ function hidePreloader() {
     isHidden = true;
 
     clearTimeout(finishTimer);
+    clearTimeout(cycleTimer);
 
     preloader.classList.add('preloader-hidden');
 
@@ -209,59 +212,30 @@ function hidePreloader() {
 }
 
 /**
- * Запускает бесконечные циклы анимации для долгой загрузки.
+ * Перезапускает анимацию логотипа с начала.
  */
-function startPreloaderLoop() {
+function restartPreloaderCycle() {
     if (!preloader || isHidden) {
         return;
     }
 
-    preloader.classList.add('preloader-loop');
     preloader.classList.remove('preloader-animate');
-    // Перезапуск анимации с начала уже с бесконечными циклами.
     void preloader.offsetWidth;
-
-    if (!isHidden && preloader) {
-        preloader.classList.add('preloader-animate');
-    }
+    preloader.classList.add('preloader-animate');
 }
 
 /**
- * Ждёт завершения первого цикла анимации сборки логотипа.
- * При быстрой загрузке второй цикл не проигрывается,
- * а при долгой — анимация запускается по кругу.
+ * Планирует завершение текущего цикла анимации.
+ * Скрытие происходит только на границе полного цикла,
+ * чтобы скорость и полнота анимации были одинаковыми на всех страницах.
  */
-function waitForPreloaderAnimation() {
-    if (!preloader) {
-        animationDone = true;
-        maybeHidePreloader();
-        return;
-    }
+function scheduleNextCycle() {
+    clearTimeout(cycleTimer);
 
-    const slices = Array.from(
-        preloader.querySelectorAll(SLICE_SELECTOR)
-    );
-    const animations = slices.flatMap(slice =>
-        typeof slice.getAnimations === 'function'
-            ? slice.getAnimations()
-            : []
-    );
+    cycleTimer = window.setTimeout(() => {
+        if (isHidden) return;
 
-    if (!animations.length) {
-        animationDone = true;
-        maybeHidePreloader();
-        return;
-    }
-
-    let settled = false;
-    let timer = null;
-
-    const finishFirstCycle = () => {
-        if (settled) return;
-        settled = true;
-
-        clearTimeout(timer);
-        animationDone = true;
+        cycleFinished = true;
 
         if (
             baseReady &&
@@ -269,18 +243,36 @@ function waitForPreloaderAnimation() {
             pendingTasks === 0
         ) {
             maybeHidePreloader();
-        } else {
-            startPreloaderLoop();
+            return;
         }
-    };
 
-    timer = window.setTimeout(finishFirstCycle, ANIMATION_FALLBACK_TIMEOUT);
+        cycleFinished = false;
+        restartPreloaderCycle();
+        scheduleNextCycle();
+    }, ANIMATION_CYCLE_DURATION);
+}
 
-    Promise.all(
-        animations.map(animation =>
-            animation.finished.catch(() => {})
-        )
-    ).then(finishFirstCycle);
+/**
+ * Запускает первый цикл анимации логотипа.
+ */
+function startPreloaderCycle() {
+    if (!preloader || isHidden) {
+        return;
+    }
+
+    const reducedMotion = window.matchMedia?.(
+        '(prefers-reduced-motion: reduce)'
+    ).matches;
+
+    if (reducedMotion) {
+        cycleFinished = true;
+        maybeHidePreloader();
+        return;
+    }
+
+    cycleFinished = false;
+    restartPreloaderCycle();
+    scheduleNextCycle();
 }
 
 /**
@@ -318,15 +310,9 @@ export function initPreloader() {
         return;
     }
 
-    // Запускаем анимацию один раз после подготовки изображений логотипа.
+    // Запускаем анимацию после подготовки изображений логотипа.
     waitForPreloaderImages().then(() => {
-        if (isHidden || !preloader) return;
-
-        preloader.classList.add('preloader-animate');
-
-        requestAnimationFrame(() => {
-            waitForPreloaderAnimation();
-        });
+        startPreloaderCycle();
     });
 
     // Ожидаем загрузку шрифтов.

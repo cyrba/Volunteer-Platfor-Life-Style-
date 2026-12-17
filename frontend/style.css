@@ -93,18 +93,13 @@ body {
     will-change: opacity, transform;
 }
 
-/* Появление и разборка долек: один цикл при быстрой загрузке */
+/* Появление и разборка долек: один цикл, при долгой загрузке JS перезапускает его */
 .preloader.preloader-animate .preloader-slice {
     animation-name: preloader-slice-cycle;
     animation-duration: 3.2s;
     animation-timing-function: ease-in-out;
     animation-iteration-count: 1;
     animation-fill-mode: both;
-}
-
-/* Циклы включаются только если страница всё ещё загружается */
-.preloader.preloader-animate.preloader-loop .preloader-slice {
-    animation-iteration-count: infinite;
 }
 
 /* Появление и разборка долек */
