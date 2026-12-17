@@ -69,7 +69,7 @@ public class CallbackPayloadCodec {
         return node.longValue();
     }
     private Integer readInteger(JsonNode node) {
-        return node != null && node.canConvertToInt()
+        return node != null && node.isIntegralNumber() && node.canConvertToInt()
                 ? node.asInt()
                 : null;
     }

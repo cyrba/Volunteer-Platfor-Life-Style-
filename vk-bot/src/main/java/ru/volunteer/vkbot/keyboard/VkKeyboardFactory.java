@@ -13,6 +13,11 @@ import java.util.Map;
 @Component
 public class VkKeyboardFactory {
 
+    public static final int EVENTS_PAGE_SIZE = 5;
+    public static final int PARTICIPANTS_PAGE_SIZE = 4;
+
+    private static final int MAX_LABEL_LENGTH = 40;
+
     private final ObjectMapper objectMapper;
 
     public VkKeyboardFactory(ObjectMapper objectMapper) {
@@ -36,57 +41,79 @@ public class VkKeyboardFactory {
         return toJson(keyboard);
     }
 
-    private String payload(Object value) {
-        return toJson(value);
-    }
-
-    private String toJson(Object value) {
-        try {
-            return objectMapper.writeValueAsString(value);
-        } catch (Exception exception) {
-            throw new IllegalStateException("Не удалось собрать JSON клавиатуры", exception);
+    public String eventsKeyboard(List<BotEventResponse> events, int page) {
+        if (events == null || events.isEmpty()) {
+            return mainMenu();
         }
-    }
-    public String eventsKeyboard(List<BotEventResponse> events) {
+
+        int totalPages = totalPages(events.size(), EVENTS_PAGE_SIZE);
+        int currentPage = clamp(page, totalPages);
+        int start = currentPage * EVENTS_PAGE_SIZE;
+        int end = Math.min(start + EVENTS_PAGE_SIZE, events.size());
+
         List<List<VkKeyboard.Button>> buttons = new ArrayList<>();
 
-        for (BotEventResponse event : events) {
-            buttons.add(List.of(
-                    VkKeyboard.callback(
-                            event.title(),
-                            payload(Map.of(
-                                    "a", "select_event",
-                                    "eventId", event.id()
-                            )),
-                            "primary"
-                    )
+        for (int i = start; i < end; i++) {
+            BotEventResponse event = events.get(i);
+            String title = event.title() != null && !event.title().isBlank()
+                    ? event.title()
+                    : "Мероприятие #" + event.id();
+
+            buttons.add(List.of(VkKeyboard.callback(
+                    truncate(title),
+                    payload(Map.of(
+                            "a", "select_event",
+                            "eventId", event.id()
+                    )),
+                    "primary"
+            )));
+        }
+
+        List<VkKeyboard.Button> navigation = new ArrayList<>();
+
+        if (currentPage > 0) {
+            navigation.add(VkKeyboard.callback(
+                    "Назад",
+                    payload(Map.of(
+                            "a", "events_page",
+                            "page", currentPage - 1
+                    )),
+                    "secondary"
             ));
         }
 
-        buttons.add(List.of(
-                VkKeyboard.callback(
-                        "Назад",
-                        payload(Map.of("a", "cancel")),
-                        "secondary"
-                )
+        if (currentPage < totalPages - 1) {
+            navigation.add(VkKeyboard.callback(
+                    "Вперёд",
+                    payload(Map.of(
+                            "a", "events_page",
+                            "page", currentPage + 1
+                    )),
+                    "secondary"
+            ));
+        }
+
+        navigation.add(VkKeyboard.callback(
+                "В главное меню",
+                payload(Map.of("a", "cancel")),
+                "secondary"
         ));
+
+        buttons.add(navigation);
 
         return toJson(new VkKeyboard(true, buttons));
     }
-    public String participantsKeyboard(
-            EventConfirmationSession session,
-            int page
-    ) {
-        final int pageSize = 6;
+
+    public String participantsKeyboard(EventConfirmationSession session) {
         List<BotEventParticipantResponse> participants = session.getParticipants();
 
-        int totalPages = Math.max(1, (int) Math.ceil(
-                (double) participants.size() / pageSize
-        ));
-
-        int currentPage = Math.max(0, Math.min(page, totalPages - 1));
-        int start = currentPage * pageSize;
-        int end = Math.min(start + pageSize, participants.size());
+        int totalPages = totalPages(
+                participants.size(),
+                PARTICIPANTS_PAGE_SIZE
+        );
+        int currentPage = clamp(session.getCurrentPage(), totalPages);
+        int start = currentPage * PARTICIPANTS_PAGE_SIZE;
+        int end = Math.min(start + PARTICIPANTS_PAGE_SIZE, participants.size());
 
         List<List<VkKeyboard.Button>> buttons = new ArrayList<>();
 
@@ -96,20 +123,18 @@ public class VkKeyboardFactory {
                     .contains(participant.userId());
 
             String label = (attended ? "✅ " : "⬜ ")
-                    + participant.name() + " " + participant.surname();
+                    + participantLabel(participant);
 
-            buttons.add(List.of(
-                    VkKeyboard.callback(
-                            label,
-                            payload(Map.of(
-                                    "a", "toggle_participant",
-                                    "eventId", session.getEventId(),
-                                    "userId", participant.userId(),
-                                    "page", currentPage
-                            )),
-                            attended ? "positive" : "secondary"
-                    )
-            ));
+            buttons.add(List.of(VkKeyboard.callback(
+                    truncate(label),
+                    payload(Map.of(
+                            "a", "toggle_participant",
+                            "eventId", session.getEventId(),
+                            "userId", participant.userId(),
+                            "page", currentPage
+                    )),
+                    attended ? "positive" : "secondary"
+            )));
         }
 
         if (totalPages > 1) {
@@ -129,7 +154,7 @@ public class VkKeyboardFactory {
 
             if (currentPage < totalPages - 1) {
                 navigation.add(VkKeyboard.callback(
-                        "Далее",
+                        "Вперёд",
                         payload(Map.of(
                                 "a", "participants_page",
                                 "eventId", session.getEventId(),
@@ -144,16 +169,13 @@ public class VkKeyboardFactory {
 
         buttons.add(List.of(
                 VkKeyboard.callback(
-                        "Завершить мероприятие",
+                        "Завершить",
                         payload(Map.of(
                                 "a", "award_points",
                                 "eventId", session.getEventId()
                         )),
                         "positive"
-                )
-        ));
-
-        buttons.add(List.of(
+                ),
                 VkKeyboard.callback(
                         "Отмена",
                         payload(Map.of("a", "cancel")),
@@ -162,5 +184,52 @@ public class VkKeyboardFactory {
         ));
 
         return toJson(new VkKeyboard(true, buttons));
+    }
+
+    public static int totalPages(int itemCount, int pageSize) {
+        return Math.max(1, (itemCount + pageSize - 1) / pageSize);
+    }
+
+    public static int clampPage(int page, int totalPages) {
+        return Math.max(0, Math.min(page, totalPages - 1));
+    }
+
+    private int clamp(int page, int totalPages) {
+        return clampPage(page, totalPages);
+    }
+
+    private String participantLabel(BotEventParticipantResponse participant) {
+        String name = participant.name() != null
+                ? participant.name().trim()
+                : "";
+        String surname = participant.surname() != null
+                ? participant.surname().trim()
+                : "";
+
+        String label = (name + " " + surname).trim();
+
+        return label.isEmpty()
+                ? "Участник #" + participant.userId()
+                : label;
+    }
+
+    private String truncate(String value) {
+        if (value == null || value.length() <= MAX_LABEL_LENGTH) {
+            return value;
+        }
+
+        return value.substring(0, MAX_LABEL_LENGTH - 1) + "…";
+    }
+
+    private String payload(Object value) {
+        return toJson(value);
+    }
+
+    private String toJson(Object value) {
+        try {
+            return objectMapper.writeValueAsString(value);
+        } catch (Exception exception) {
+            throw new IllegalStateException("Не удалось собрать JSON клавиатуры", exception);
+        }
     }
 }

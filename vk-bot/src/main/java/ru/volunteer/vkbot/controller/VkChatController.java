@@ -8,6 +8,8 @@ import ru.volunteer.vkbot.DTO.VkChatCreationRequest;
 import ru.volunteer.vkbot.DTO.VkChatCreationResponse;
 import ru.volunteer.vkbot.service.VkApiService;
 
+import java.util.Map;
+
 @RestController
 @RequestMapping("/api/vk/chats")
 public class VkChatController {
@@ -33,5 +35,25 @@ public class VkChatController {
         return vkApiService.createEventChat(
                 request.getTitle()
         );
+    }
+
+    @PostMapping("/{peerId}/messages")
+    public void sendMessage(
+            @RequestHeader("Authorization") String apiKey,
+            @PathVariable Long peerId,
+            @RequestBody Map<String, String> request) {
+
+        if (!("Bearer " + internalApiKey).equals(apiKey)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+        }
+
+        String message = request.get("message");
+
+        if (peerId == null || peerId <= 0
+                || message == null || message.isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+        }
+
+        vkApiService.sendMessage(peerId, message);
     }
 }

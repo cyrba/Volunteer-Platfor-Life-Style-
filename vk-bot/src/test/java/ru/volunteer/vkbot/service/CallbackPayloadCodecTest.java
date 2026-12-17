@@ -19,32 +19,52 @@ class CallbackPayloadCodecTest {
     void decodesObjectPayload() {
         JsonNode payload = objectMapper.readTree("{\"a\":\"events\"}");
 
-        assertEquals(Optional.of(BotAction.EVENTS), codec.decode(payload));
+        assertEquals(
+                Optional.of(BotAction.EVENTS),
+                codec.decodePayload(payload).map(BotCallbackPayload::action)
+        );
     }
 
     @Test
     void decodesTextPayload() {
         JsonNode payload = objectMapper.valueToTree("{\"a\":\"help\"}");
 
-        assertEquals(Optional.of(BotAction.HELP), codec.decode(payload));
+        assertEquals(
+                Optional.of(BotAction.HELP),
+                codec.decodePayload(payload).map(BotCallbackPayload::action)
+        );
+    }
+
+    @Test
+    void decodesPageAndIds() {
+        JsonNode payload = objectMapper.readTree(
+                "{\"a\":\"toggle_participant\",\"eventId\":10,\"userId\":20,\"page\":2}"
+        );
+
+        BotCallbackPayload decoded = codec.decodePayload(payload).orElseThrow();
+
+        assertEquals(BotAction.TOGGLE_PARTICIPANT, decoded.action());
+        assertEquals(10L, decoded.eventId());
+        assertEquals(20L, decoded.userId());
+        assertEquals(2, decoded.page());
     }
 
     @Test
     void rejectsUnknownAction() {
         JsonNode payload = objectMapper.readTree("{\"a\":\"unknown\"}");
 
-        assertTrue(codec.decode(payload).isEmpty());
+        assertTrue(codec.decodePayload(payload).isEmpty());
     }
 
     @Test
     void rejectsInvalidJson() {
         JsonNode payload = objectMapper.valueToTree("not-json");
 
-        assertTrue(codec.decode(payload).isEmpty());
+        assertTrue(codec.decodePayload(payload).isEmpty());
     }
 
     @Test
     void rejectsMissingPayload() {
-        assertTrue(codec.decode(null).isEmpty());
+        assertTrue(codec.decodePayload(null).isEmpty());
     }
 }
