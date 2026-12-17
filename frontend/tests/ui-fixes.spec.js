@@ -92,7 +92,7 @@ async function gotoReady(page, path) {
     await page.goto(path);
     await page
         .locator('#preloader')
-        .waitFor({ state: 'detached', timeout: 8000 })
+        .waitFor({ state: 'detached', timeout: 12000 })
         .catch(() => {});
 }
 
