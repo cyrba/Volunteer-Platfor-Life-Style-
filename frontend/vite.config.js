@@ -91,10 +91,4 @@ export default defineConfig({
             },
         },
     },
-
-    base: './',
-
-    build: {
-        // твоя существующая конфигурация
-    },
 });
