@@ -8,7 +8,7 @@ const REMOVE_DELAY = 350;
 const MIN_DISPLAY_TIME = 200;
 const IMAGE_WAIT_TIMEOUT = 1500;
 // Должен совпадать с animation-duration у .preloader-slice в style.css
-const ANIMATION_CYCLE_DURATION = 4500;
+const ANIMATION_CYCLE_DURATION = 6000;
 
 let initialized = false;
 let preloader = null;
