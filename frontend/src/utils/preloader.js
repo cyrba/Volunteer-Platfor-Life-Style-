@@ -3,10 +3,11 @@ const PRELOADER_SELECTOR = '#preloader';
 const LOGO_SELECTOR = '.preloader-logo';
 const SLICE_SELECTOR = '.preloader-slice';
 
-const FINISH_DELAY = 300;
-const REMOVE_DELAY = 450;
+const FINISH_DELAY = 120;
+const REMOVE_DELAY = 350;
 const MIN_DISPLAY_TIME = 200;
 const IMAGE_WAIT_TIMEOUT = 1500;
+const ANIMATION_FALLBACK_TIMEOUT = 2000;
 
 let initialized = false;
 let preloader = null;
@@ -14,6 +15,7 @@ let logo = null;
 
 let isHidden = false;
 let baseReady = false;
+let animationDone = false;
 let finishRequested = false;
 let preloaderStartedAt = 0;
 let pendingTasks = 0;
@@ -131,6 +133,24 @@ function waitForPreloaderImages() {
 }
 
 /**
+ * Прячет заставку, когда загрузка и анимация логотипа завершены.
+ */
+function maybeHidePreloader() {
+    if (
+        !initialized ||
+        isHidden ||
+        !baseReady ||
+        !animationDone ||
+        !finishRequested ||
+        pendingTasks > 0
+    ) {
+        return;
+    }
+
+    hidePreloader();
+}
+
+/**
  * Проверяет, можно ли завершать заставку.
  */
 function tryFinishPreloader() {
@@ -158,13 +178,13 @@ function tryFinishPreloader() {
             pendingTasks === 0
         ) {
             finishRequested = true;
+            maybeHidePreloader();
         }
     }, Math.max(FINISH_DELAY, remainingTime));
 }
 
 /**
  * Скрывает заставку.
- * Вызывается на границе цикла анимации.
  */
 function hidePreloader() {
     if (isHidden || !preloader) {
@@ -186,6 +206,47 @@ function hidePreloader() {
         preloader = null;
         logo = null;
     }, REMOVE_DELAY);
+}
+
+/**
+ * Ждёт однократного проигрывания анимации сборки логотипа.
+ * Если один из срезов уже анимируется — дождётся всех.
+ */
+function waitForPreloaderAnimation() {
+    if (!preloader) {
+        animationDone = true;
+        maybeHidePreloader();
+        return;
+    }
+
+    const slices = Array.from(
+        preloader.querySelectorAll(SLICE_SELECTOR)
+    );
+    const animations = slices.flatMap(slice =>
+        typeof slice.getAnimations === 'function'
+            ? slice.getAnimations()
+            : []
+    );
+
+    if (!animations.length) {
+        animationDone = true;
+        maybeHidePreloader();
+        return;
+    }
+
+    Promise.race([
+        Promise.all(
+            animations.map(animation =>
+                animation.finished.catch(() => {})
+            )
+        ),
+        new Promise(resolve =>
+            window.setTimeout(resolve, ANIMATION_FALLBACK_TIMEOUT)
+        ),
+    ]).then(() => {
+        animationDone = true;
+        maybeHidePreloader();
+    });
 }
 
 /**
@@ -223,22 +284,15 @@ export function initPreloader() {
         return;
     }
 
-    // Проверяем завершение анимационного цикла.
-    logo.addEventListener('animationiteration', () => {
-        if (
-            finishRequested &&
-            baseReady &&
-            pendingTasks === 0
-        ) {
-            hidePreloader();
-        }
-    });
-
-    // Запускаем анимацию после подготовки изображений логотипа.
+    // Запускаем анимацию один раз после подготовки изображений логотипа.
     waitForPreloaderImages().then(() => {
-        if (!isHidden && preloader) {
-            preloader.classList.add('preloader-animate');
-        }
+        if (isHidden || !preloader) return;
+
+        preloader.classList.add('preloader-animate');
+
+        requestAnimationFrame(() => {
+            waitForPreloaderAnimation();
+        });
     });
 
     // Ожидаем загрузку шрифтов.

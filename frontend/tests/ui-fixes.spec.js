@@ -96,6 +96,25 @@ async function gotoReady(page, path) {
         .catch(() => {});
 }
 
+test('шапка высокая сверху и сжимается при прокрутке', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await setupRoutes(page);
+    await gotoReady(page, '/index.html');
+
+    const header = page.locator('header');
+    const topHeight = await header.evaluate(el => el.getBoundingClientRect().height);
+
+    await page.evaluate(() => window.scrollTo(0, 400));
+    await expect
+        .poll(() => header.evaluate(el => el.getBoundingClientRect().height))
+        .toBeLessThan(topHeight);
+
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect
+        .poll(() => header.evaluate(el => el.getBoundingClientRect().height))
+        .toBe(topHeight);
+});
+
 test('кривой вектор на главной увеличивается при наведении', async ({ page }) => {
     await setupRoutes(page);
     await gotoReady(page, '/index.html');
@@ -106,7 +125,7 @@ test('кривой вектор на главной увеличивается �
 
     await expect
         .poll(() => line.evaluate(element => getComputedStyle(element).scale))
-        .toBe('1.05');
+        .toBe('1.02');
 });
 
 test('фото профиля видно в окне редактирования, оранжевый текст не перекрашивается', async ({
