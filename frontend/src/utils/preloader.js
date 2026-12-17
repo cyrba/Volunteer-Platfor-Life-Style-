@@ -7,7 +7,7 @@ const FINISH_DELAY = 120;
 const REMOVE_DELAY = 350;
 const MIN_DISPLAY_TIME = 200;
 const IMAGE_WAIT_TIMEOUT = 1500;
-const ANIMATION_FALLBACK_TIMEOUT = 2000;
+const ANIMATION_FALLBACK_TIMEOUT = 5000;
 
 let initialized = false;
 let preloader = null;
