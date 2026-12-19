@@ -235,13 +235,6 @@ public class VkCallbackService {
             return;
         }
 
-        if (!isReplyFromCurrentChat(replied, peerId)) {
-            sendModerationMessage(
-                    peerId,
-                    "Можно удалить только сообщение из этой беседы."
-            );
-            return;
-        }
 
         try {
             vkApiService.deleteMessage(
@@ -267,13 +260,6 @@ public class VkCallbackService {
             return;
         }
 
-        if (!isReplyFromCurrentChat(replied, peerId)) {
-            sendModerationMessage(
-                    peerId,
-                    "Можно исключить только участника из этой беседы."
-            );
-            return;
-        }
 
         Long targetUserId = replied.getFromId();
 
