@@ -53,6 +53,11 @@ body {
     background-size: cover;
 }
 
+/* TEMP: анимация загрузки временно отключена */
+#preloader {
+    display: none !important;
+}
+
 /* Экран загрузки */
 .preloader {
     position: fixed;
