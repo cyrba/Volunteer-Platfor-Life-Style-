@@ -370,6 +370,7 @@ header.scrolled .VK-header {
     width: 100%;
     height: auto;
     display: block;
+    pointer-events: none;
 }
 .hero-plaque {
     position: absolute;
@@ -5341,11 +5342,6 @@ button:hover img {
     scale: 1;
 }
 
-/* Кривой вектор на главной увеличивается меньше, чем обычные картинки */
-.hero-line:hover {
-    scale: 1.02;
-}
-
 /* Плавное изменение цвета текста: чёрный светлеет, серый темнеет */
 :where(
     p,
@@ -5540,7 +5536,6 @@ header nav a,
     .recent-point-amount:hover,
     header nav a:hover,
     img:hover,
-    .hero-line:hover,
     .hero-plaque:hover,
     .TPU-text:hover,
     .photo-label:hover,

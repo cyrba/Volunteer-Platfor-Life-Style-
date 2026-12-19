@@ -115,17 +115,21 @@ test('шапка высокая сверху и сжимается при про
         .toBe(topHeight);
 });
 
-test('кривой вектор на главной увеличивается при наведении', async ({ page }) => {
+test('линия на главной не увеличивается при наведении', async ({ page }) => {
     await setupRoutes(page);
     await gotoReady(page, '/index.html');
 
     const line = page.locator('.hero-line');
     await expect(line).toBeVisible();
-    await line.hover();
+    await expect(line).toHaveCSS('pointer-events', 'none');
+
+    const box = await line.boundingBox();
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.waitForTimeout(300);
 
     await expect
         .poll(() => line.evaluate(element => getComputedStyle(element).scale))
-        .toBe('1.02');
+        .toBe('none');
 });
 
 test('фото профиля видно в окне редактирования, оранжевый текст не перекрашивается', async ({
