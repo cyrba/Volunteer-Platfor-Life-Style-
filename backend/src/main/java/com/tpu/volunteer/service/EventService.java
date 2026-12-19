@@ -182,11 +182,6 @@ public class EventService {
                         "Событие не найдено"
                 ));
 
-        if (event.getPointsAwardedAt() != null) {
-            throw new ResourceConflictException(
-                    "Нельзя удалить мероприятие: баллы уже начислены"
-            );
-        }
 
         List<PointsTransaction> transactions =
                 pointsTransactionRepository.findAllByEventId(id);
