@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 
 import { getCurrentProfile } from '../../api/authApi.js';
+import { showNotice } from '../../utils/notify.js';
 import { fetchEvents, joinEvent, leaveEvent } from '../../api/eventsApi.js';
 import EventDetailsModal from '../../components/events/EventDetailsModal.jsx';
 import {
@@ -173,17 +174,19 @@ function HomeEventCarousel({ authPromise }) {
         if (!selectedEvent || joining) return;
 
         if (!profile) {
-            alert('Для записи на мероприятие необходимо авторизоваться!');
-            window.location.href = LOGIN_URL;
+            showNotice({
+    text: 'Для записи на мероприятие необходимо авторизоваться!',
+    onClose: () => { window.location.href = LOGIN_URL; },
+});
             return;
         }
 
         if (selectedEventLocked) {
-            alert(
-                isJoined
+            showNotice({
+                text: isJoined
                     ? 'Нельзя отменить запись: мероприятие уже началось или завершилось.'
-                    : 'Мероприятие уже началось. Изменить запись больше нельзя.'
-            );
+                    : 'Мероприятие уже началось. Изменить запись больше нельзя.',
+            });
             return;
         }
 
@@ -225,14 +228,16 @@ function HomeEventCarousel({ authPromise }) {
                 ));
             }
 
-            alert(
-                isJoined
-                    ? 'Вы отменили запись на мероприятие.'
-                    : 'Вы успешно записались на мероприятие!'
-            );
+            showNotice({
+                text: isJoined
+                    ? 'Вы отменили запись на мероприятие:'
+                    : 'Вы успешно записались на мероприятие:',
+                eventTitle: selectedEvent.title,
+                timeLabel: isJoined ? 'Время отмены' : 'Время записи',
+            });
         } catch (error) {
             console.error('Ошибка записи на мероприятие:', error);
-            alert(error.message || 'Не удалось изменить запись.');
+            showNotice({ text: error.message || 'Не удалось изменить запись.' });
         } finally {
             setJoining(false);
         }
