@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-function EventCard({ event, onOpenDetails }) {
+function EventCard({ event, refreshing = false, onOpenDetails }) {
     const [loaded, setLoaded] = useState(false);
 
     const imageUrl = event.photoPath
@@ -68,12 +68,17 @@ function EventCard({ event, onOpenDetails }) {
                 </div>
             </div>
 
-            <div className={`my-event-status ${
-                status === 'ACTIVE' ? 'status-active' :
-                status === 'STARTED' ? 'status-started' :
-                status === 'COMPLETED' ? 'status-completed' : ''
-            }`}>
-                {statusLabels[status] || 'Статус не определён'}
+            <div
+                className={`my-event-status ${
+                    status === 'ACTIVE' ? 'status-active' :
+                    status === 'STARTED' ? 'status-started' :
+                    status === 'COMPLETED' ? 'status-completed' : ''
+                }${refreshing ? ' status-refreshing' : ''}`}
+                aria-busy={refreshing}
+            >
+                <span className="my-event-status-text">
+                    {statusLabels[status] || 'Статус не определён'}
+                </span>
             </div>
         </div>
     );

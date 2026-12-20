@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { showNotice } from './utils/notify.js';
 
 import { getCurrentProfile } from './api/authApi.js';
@@ -20,14 +20,109 @@ import EventDetailsModal from './components/events/EventDetailsModal.jsx';
 
 const LOGIN_URL = 'https://voltpu.ru/api/auth/tpu';
 
+// Бэкенд обновляет статусы мероприятий раз в минуту (EventStatusScheduler).
+// Опрашиваем профиль чуть чаще, чтобы изменения приходили без перезагрузки.
+const PROFILE_REFRESH_INTERVAL = 30_000;
+// Минимальная длительность анимации обновления, чтобы она не мелькала зря.
+const MIN_REFRESH_ANIMATION_DURATION = 700;
+
 function App() {
     const [profile, setProfile] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
     const [selectedEvent, setSelectedEvent] = useState(null);
     const [joining, setJoining] = useState(false);
+    const [refreshingProfile, setRefreshingProfile] = useState(false);
 
+    const joiningRef = useRef(false);
+    const hasProfile = Boolean(profile);
 
+    useEffect(() => {
+        joiningRef.current = joining;
+    }, [joining]);
+
+    // Статусы и состав мероприятий уже считает бэкенд.
+    // Просто периодически забираем актуальный профиль с сервера.
+    useEffect(() => {
+        if (!hasProfile) return undefined;
+
+        let cancelled = false;
+        let inFlight = false;
+
+        async function refreshProfile() {
+            if (
+                cancelled ||
+                inFlight ||
+                joiningRef.current ||
+                document.hidden
+            ) {
+                return;
+            }
+
+            inFlight = true;
+            const startedAt = Date.now();
+            setRefreshingProfile(true);
+
+            try {
+                const updatedProfile = await getCurrentProfile();
+
+                if (cancelled || !updatedProfile) return;
+
+                setProfile(updatedProfile);
+                setSelectedEvent(previous => {
+                    if (!previous) return previous;
+
+                    const freshEvent = updatedProfile.myEvents?.find(
+                        item => Number(item.id) === Number(previous.id)
+                    );
+
+                    return freshEvent || previous;
+                });
+            } catch (err) {
+                console.warn('Не удалось обновить профиль:', err);
+            } finally {
+                const remaining =
+                    MIN_REFRESH_ANIMATION_DURATION -
+                    (Date.now() - startedAt);
+
+                if (remaining > 0) {
+                    await new Promise(resolve => {
+                        window.setTimeout(resolve, remaining);
+                    });
+                }
+
+                if (!cancelled) {
+                    setRefreshingProfile(false);
+                }
+
+                inFlight = false;
+            }
+        }
+
+        const intervalId = window.setInterval(
+            refreshProfile,
+            PROFILE_REFRESH_INTERVAL
+        );
+
+        function handleVisibilityChange() {
+            if (!document.hidden) {
+                refreshProfile();
+            }
+        }
+
+        document.addEventListener('visibilitychange', handleVisibilityChange);
+        window.addEventListener('focus', refreshProfile);
+
+        return () => {
+            cancelled = true;
+            window.clearInterval(intervalId);
+            document.removeEventListener(
+                'visibilitychange',
+                handleVisibilityChange
+            );
+            window.removeEventListener('focus', refreshProfile);
+        };
+    }, [hasProfile]);
 
     useEffect(() => {
         let cancelled = false;
@@ -204,6 +299,7 @@ function handleOpenVkChat() {
                 />
                 <MyEvents
                     profile={profile}
+                    refreshing={refreshingProfile}
                     onOpenEvent={setSelectedEvent}
                 />
                 <h2 className="my-events-title2">Мои баллы</h2>

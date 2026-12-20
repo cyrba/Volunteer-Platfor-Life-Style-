@@ -8,7 +8,7 @@ function getCardsPerPage() {
     return window.matchMedia(MOBILE_QUERY).matches ? 2 : 4;
 }
 
-function MyEvents({ profile, onOpenEvent }) {
+function MyEvents({ profile, refreshing = false, onOpenEvent }) {
     const [page, setPage] = useState(0);
     const [cardsPerPage, setCardsPerPage] = useState(getCardsPerPage);
     const [offset, setOffset] = useState(0);
@@ -125,6 +125,7 @@ function MyEvents({ profile, onOpenEvent }) {
                                 <EventCard
                                     key={event.id}
                                     event={event}
+                                    refreshing={refreshing}
                                     onOpenDetails={onOpenEvent}
                                 />
                             ))
