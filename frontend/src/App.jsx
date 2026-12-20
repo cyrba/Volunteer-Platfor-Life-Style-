@@ -242,9 +242,6 @@ function App() {
         }
     }
 
-    
-
-
 function handleOpenVkChat() {
     if (!selectedEvent) return;
 
@@ -286,8 +283,6 @@ function handleOpenVkChat() {
         alert('Не удалось открыть VK-чат: ссылка некорректна.');
     }
 }
-
-
 
     return (
         <>

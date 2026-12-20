@@ -1,0 +1,50 @@
+
+name: Deploy Playwright report
+
+on:
+  push:
+    branches:
+      - frontend-code
+    paths:
+      - 'frontend/playwright-report-local/**'
+      - '.github/workflows/deploy-playwright-report.yml'
+
+concurrency:
+  group: playwright-report
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Prepare report
+        run: |
+          mkdir -p public
+          cp -r frontend/playwright-report-local/. public/
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

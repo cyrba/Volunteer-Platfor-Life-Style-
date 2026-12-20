@@ -1,4 +1,4 @@
-const EVENTS_API = 'https://voltpu.ru/api/events';
+import { EVENTS_API } from './apiConfig.js';
 
 async function changeParticipation(eventId, method) {
     const response = await fetch(`${EVENTS_API}/${eventId}/join`, {

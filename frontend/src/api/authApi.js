@@ -1,5 +1,5 @@
 
-const AUTH_API = 'https://voltpu.ru/api/auth';
+import { AUTH_API } from './apiConfig.js';
 
 export async function getCurrentProfile() {
     const response = await fetch(`${AUTH_API}/me`, {
