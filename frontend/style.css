@@ -5557,3 +5557,79 @@ header nav a,
     }
 }
 /*#endregion*/
+
+
+/* УВЕДОМЛЕНИЯ (запись / отмена записи) */
+.notice-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 100000;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    background: rgba(0, 0, 0, 0.25);
+    animation: notice-fade 0.2s ease;
+}
+
+.notice-card {
+    box-sizing: border-box;
+    width: min(520px, calc(100vw - 32px));
+    margin-top: 80px;
+    padding: 28px 24px 22px;
+    background: #FFFFFF;
+    border-radius: 20px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.18);
+    font-family: "ALS Sirius", sans-serif;
+    color: #222222;
+    animation: notice-slide 0.25s ease;
+}
+
+.notice-text {
+    margin: 0 0 22px;
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.35;
+    word-break: break-word;
+}
+
+.notice-footer {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.notice-ok {
+    min-width: 88px;
+    padding: 10px 24px;
+    border: none;
+    border-radius: 14px;
+    background: #FF7729;
+    color: #FFFFFF;
+    font-family: "ALS Sirius", sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.notice-ok:hover {
+    background: #FF9860;
+}
+
+.notice-time {
+    font-size: 14px;
+    font-weight: 700;
+    color: #222222;
+    white-space: nowrap;
+}
+
+@keyframes notice-fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes notice-slide {
+    from { transform: translateY(-20px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
