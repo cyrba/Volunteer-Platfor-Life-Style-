@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { showNotice } from './utils/notify.js';
 
 import { getCurrentProfile } from './api/authApi.js';
 import {
@@ -98,11 +99,11 @@ function App() {
         if (!selectedEvent || joining) return;
 
         if (selectedEventLocked) {
-            alert(
-                isJoined
-                    ? 'Нельзя отменить запись: мероприятие уже началось или завершилось.'
-                    : 'Мероприятие уже началось. Изменить запись больше нельзя.'
-            );
+            showNotice({
+    text: isJoined
+        ? 'Нельзя отменить запись: мероприятие уже началось или завершилось.'
+        : 'Мероприятие уже началось. Изменить запись больше нельзя.',
+});
             return;
         }
 
@@ -131,14 +132,16 @@ function App() {
                 setSelectedEvent(refreshedEvent);
             }
 
-            alert(
-                isJoined
-                    ? 'Вы отменили запись на мероприятие.'
-                    : 'Вы успешно записались на мероприятие!'
-            );
+            showNotice({
+    text: isJoined
+        ? 'Вы отменили запись на мероприятие:'
+        : 'Вы успешно записались на мероприятие:',
+    eventTitle: selectedEvent.title,
+    timeLabel: isJoined ? 'Время отмены' : 'Время записи',
+});
         } catch (err) {
             console.error('Ошибка записи на мероприятие:', err);
-            alert(err.message || 'Не удалось изменить запись на мероприятие.');
+            showNotice({ text: err.message || 'Не удалось изменить запись на мероприятие.' });
         } finally {
             setJoining(false);
         }
