@@ -2460,7 +2460,11 @@ select.study-input:disabled {
 
 /* Область содержимого */
 .my-events-track .card-content {
-    padding: 9px 13px 22px;
+    padding: 10px 13px 20px;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    box-sizing: border-box;
 }
 
 /* Разделительная линия */
@@ -2503,10 +2507,16 @@ select.study-input:disabled {
 
 /* Кнопка Подробнее */
 .my-events-track .card-btn {
-    width: 223px;
-    height: 37px;
-    font-size: 15px;
-    bottom: 15px;
+    width: calc(100% - 26px);
+    margin-left: 13px;
+    margin-right: 13px;
+    box-sizing: border-box;
+    display: block;
+    max-height: 38px;;
+    min-height: 38px;
+    padding: 6px 12px;
+    font-size: 16px;
+    line-height: 1.2;
 }
 
 /*#endregion*/
