@@ -1082,7 +1082,7 @@ html {
 .card-date2 {
     display: block;
     min-height: 16px;
-    margin: -3px 0 6px 7px;
+    margin: -3px 0 6px;
     font-size: 12px;
     font-weight: 400;
     color: #000000;
@@ -1127,19 +1127,19 @@ html {
     text-align: center;
     width: 100%;
     box-sizing: border-box;
-    padding-left: 7px;
-    padding-right: 7px;
 }
 
 #previewTitle,
 #viewPreviewTitle {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 1;
+    display: block;
+
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+
+    white-space: nowrap;
     overflow: hidden;
-    white-space: normal;
-    overflow-wrap: anywhere;
-    word-break: normal;
+    text-overflow: ellipsis;
     line-height: 1.2;
 }
 

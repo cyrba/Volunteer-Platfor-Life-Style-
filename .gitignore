@@ -18,6 +18,10 @@ node_modules/
 /frontend/dist/
 /frontend/.vite/
 
+# Playwright
+/frontend/playwright-report-staging/
+/frontend/test-results/
+
 # Логи
 npm-debug.log*
 yarn-debug.log*
