@@ -36,6 +36,15 @@ const page = lkRoot
             ? 'admin'
             : 'home';
 
+// Кэшируем загруженные фотографии между страницами и визитами
+if ('serviceWorker' in navigator) {
+    navigator.serviceWorker
+        .register('./sw.js')
+        .catch(error => {
+            console.warn('Не удалось зарегистрировать кэш фотографий:', error);
+        });
+}
+
 // Запускаем заставку до монтирования React-компонентов
 initPreloader({ page });
 

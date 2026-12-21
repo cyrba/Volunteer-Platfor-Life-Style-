@@ -62,6 +62,10 @@ export default defineConfig({
                     src: 'fonts',
                     dest: '.',
                 },
+                {
+                    src: 'sw.js',
+                    dest: '.',
+                },
             ],
         }),
         
