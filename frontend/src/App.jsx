@@ -242,6 +242,9 @@ function App() {
         }
     }
 
+    
+
+
 function handleOpenVkChat() {
     if (!selectedEvent) return;
 
@@ -254,7 +257,7 @@ function handleOpenVkChat() {
         eventFromProfile?.vkInviteLink;
 
     if (!inviteLink || typeof inviteLink !== 'string') {
-        alert('Ссылка на VK-чат не найдена. Попробуйте обновить страницу.');
+        showNotice({ text: 'Ссылка на VK-чат не найдена. Попробуйте обновить страницу.' });
         return;
     }
 
@@ -280,9 +283,11 @@ function handleOpenVkChat() {
         window.open(url.href, '_blank', 'noopener,noreferrer');
     } catch (error) {
         console.error('Некорректная ссылка на VK-чат:', inviteLink, error);
-        alert('Не удалось открыть VK-чат: ссылка некорректна.');
+        showNotice({ text: 'Не удалось открыть VK-чат: ссылка некорректна.' });
     }
 }
+
+
 
     return (
         <>

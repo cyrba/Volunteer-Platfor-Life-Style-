@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { logout } from '../../api/authApi.js';
+import { showConfirm, showNotice } from '../../utils/notify.js';
 
 function formatLkDate() {
     const now = new Date();
@@ -40,14 +41,16 @@ function LKBanner() {
     const [date] = useState(formatLkDate);
 
     async function handleLogout() {
-        if (!window.confirm('Выйти из аккаунта?')) return;
+        const confirmed = await showConfirm({ text: 'Выйти из аккаунта?' });
+
+        if (!confirmed) return;
 
         try {
             await logout();
             window.location.href = 'index.html';
         } catch (error) {
             console.error('Ошибка выхода:', error);
-            alert('Не удалось выйти из аккаунта. Попробуйте ещё раз.');
+            showNotice({ text: 'Не удалось выйти из аккаунта. Попробуйте ещё раз.' });
         }
     }
 

@@ -1,8 +1,8 @@
-
 import { useEffect, useState } from 'react';
 import ProfileEditModal from './ProfileEditModal.jsx';
 import { updateProfile } from '../../api/authApi.js';
 import { compressPhoto } from '../../utils/photoProcessing.js';
+import { showNotice } from '../../utils/notify.js';
 
 function formatDisplayDate(value) {
     if (!value) return '—';
@@ -65,7 +65,7 @@ function ProfileInfo({ profile, onProfileUpdated }) {
             setIsEditOpen(false);
         } catch (error) {
             console.error('Ошибка сохранения профиля:', error);
-            alert(error.message || 'Не удалось сохранить профиль');
+            showNotice({ text: error.message || 'Не удалось сохранить профиль' });
         }
     }
 

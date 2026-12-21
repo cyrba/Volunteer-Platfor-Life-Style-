@@ -5,6 +5,7 @@ import {
     removeEventParticipant,
 } from '../../api/eventsApi.js';
 import { formatRegistrationDate } from '../../utils/eventHelpers.js';
+import { showConfirm, showNotice } from '../../utils/notify.js';
 
 function AdminParticipants({
     event,
@@ -27,7 +28,7 @@ function AdminParticipants({
         } catch (error) {
             if (mountedRef.current) {
                 console.error('Ошибка загрузки участников:', error);
-                alert('Не удалось загрузить список участников');
+                showNotice({ text: 'Не удалось загрузить список участников' });
                 setLoaded(true);
             }
         }
@@ -43,7 +44,11 @@ function AdminParticipants({
     }, [event.id]);
 
     async function handleRemoveParticipant(userId) {
-        if (!confirm('Вы действительно хотите удалить участника из мероприятия?')) {
+        const confirmed = await showConfirm({
+            text: 'Вы действительно хотите удалить участника из мероприятия?',
+        });
+
+        if (!confirmed) {
             return;
         }
 
@@ -52,7 +57,7 @@ function AdminParticipants({
             await loadParticipants();
         } catch (error) {
             console.error('Ошибка удаления участника:', error);
-            alert('Не удалось удалить участника');
+            showNotice({ text: 'Не удалось удалить участника' });
         }
     }
 

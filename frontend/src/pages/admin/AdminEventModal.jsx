@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { showConfirm, showNotice } from '../../utils/notify.js';
 
 import {
     createEvent,
@@ -154,7 +155,7 @@ function AdminEventModal({
         if (!file) return;
 
         if (!ALLOWED_PHOTO_TYPES.includes(file.type)) {
-            alert('Можно загрузить только JPG, PNG или WEBP.');
+            showNotice({ text: 'Можно загрузить только JPG, PNG или WEBP.' });
             event.target.value = '';
             return;
         }
@@ -234,19 +235,19 @@ function AdminEventModal({
             duration < MIN_DURATION_HOURS ||
             duration > 24
         ) {
-            alert('Укажи длительность от 3 минут (0.05 ч) до 24 часов');
+            showNotice({ text: 'Укажи длительность от 3 минут (0.05 ч) до 24 часов' });
             durationInputRef.current?.focus();
             return;
         }
 
         if (!isEditing && !photoFile) {
-            alert('Пожалуйста, добавьте фотографию мероприятия!');
+            showNotice({ text: 'Пожалуйста, добавьте фотографию мероприятия!' });
             photoInputRef.current?.focus();
             return;
         }
 
         if (photoFile && !ALLOWED_PHOTO_TYPES.includes(photoFile.type)) {
-            alert('Можно загрузить только JPG, PNG или WEBP.');
+            showNotice({ text: 'Можно загрузить только JPG, PNG или WEBP.' });
             if (photoInputRef.current) {
                 photoInputRef.current.value = '';
             }
@@ -289,8 +290,10 @@ function AdminEventModal({
 
             if (!authResult?.profile) {
                 setSaving(false);
-                alert('Необходимо авторизоваться!');
-                window.location.href = LOGIN_URL;
+                showNotice({
+                    text: 'Необходимо авторизоваться!',
+                    onClose: () => { window.location.href = LOGIN_URL; },
+                });
                 return;
             }
 
@@ -305,25 +308,25 @@ function AdminEventModal({
             onSaved(savedEvent, isEditing ? event.id : null);
 
             if (isEditing) {
-                alert('Изменения успешно сохранены!');
+                showNotice({ text: 'Изменения успешно сохранены!' });
             } else {
-                alert('Мероприятие успешно создано!');
+                showNotice({ text: 'Мероприятие успешно создано!' });
             }
 
             onClose();
         } catch (error) {
             setSaving(false);
             console.error('Ошибка сохранения мероприятия:', error);
-            alert('Не удалось сохранить мероприятие. Проверь консоль.');
+            showNotice({ text: 'Не удалось сохранить мероприятие. Проверь консоль.' });
         }
     }
 
     async function handleDelete() {
         if (!isEditing) return;
 
-        const confirmed = confirm(
-            'Вы действительно хотите удалить это мероприятие?'
-        );
+        const confirmed = await showConfirm({
+            text: 'Вы действительно хотите удалить это мероприятие?',
+        });
 
         if (!confirmed) return;
 
@@ -334,8 +337,10 @@ function AdminEventModal({
 
             if (!authResult?.profile) {
                 setDeleting(false);
-                alert('Необходимо авторизоваться!');
-                window.location.href = LOGIN_URL;
+                showNotice({
+                    text: 'Необходимо авторизоваться!',
+                    onClose: () => { window.location.href = LOGIN_URL; },
+                });
                 return;
             }
 
@@ -343,11 +348,11 @@ function AdminEventModal({
 
             onDeleted(event.id);
             onClose();
-            alert('Мероприятие успешно удалено!');
+            showNotice({ text: 'Мероприятие успешно удалено!' });
         } catch (error) {
             setDeleting(false);
             console.error('Ошибка удаления:', error);
-            alert('Не удалось удалить мероприятие. Проверь консоль.');
+            showNotice({ text: 'Не удалось удалить мероприятие. Проверь консоль.' });
         }
     }
 
