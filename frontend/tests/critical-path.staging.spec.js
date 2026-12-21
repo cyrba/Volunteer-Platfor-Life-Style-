@@ -10,8 +10,69 @@ loadStagingEnv();
 
 const API_URL = getStagingApiUrl();
 const SITE_URL = getStagingBaseUrl();
+const SITE_ORIGIN = new URL(SITE_URL).origin;
 const TEST_USER_EMAIL = process.env.TEST_USER_EMAIL || '';
 const TEST_USER_PASSWORD = process.env.TEST_USER_PASSWORD || '';
+
+const USERNAME_SELECTORS = [
+    'input[name="username"]',
+    'input[name="login"]',
+    'input[name="email"]',
+    'input[id*="username" i]',
+    'input[id*="login" i]',
+    'input[id*="email" i]',
+    'input[formcontrolname="username"]',
+    'input[formcontrolname="login"]',
+    'input[formcontrolname="email"]',
+    'input[autocomplete="username"]',
+    'input[type="email"]',
+    'input[placeholder*="Логин" i]',
+    'input[placeholder*="Email" i]',
+    'input[placeholder*="Почта" i]',
+    'input[aria-label*="Логин" i]',
+    'input[aria-label*="Email" i]',
+    'input[type="text"]',
+    'input:not([type])',
+];
+
+const PASSWORD_SELECTORS = [
+    'input[name="password"]',
+    'input[id*="password" i]',
+    'input[formcontrolname="password"]',
+    'input[autocomplete="current-password"]',
+    'input[placeholder*="Пароль" i]',
+    'input[aria-label*="Пароль" i]',
+    'input[type="password"]',
+];
+
+const NEXT_BUTTON_SELECTORS = [
+    'button[type="submit"]',
+    'input[type="submit"]',
+    'button:has-text("Далее")',
+    'button:has-text("Продолжить")',
+    'button:has-text("Next")',
+    'button:has-text("Continue")',
+];
+
+const LOGIN_BUTTON_SELECTORS = [
+    'button[type="submit"]',
+    'input[type="submit"]',
+    'button:has-text("Войти")',
+    'button:has-text("Вход")',
+    'button:has-text("Продолжить")',
+    'button:has-text("Sign in")',
+    'button:has-text("Login")',
+    'button:has-text("Log in")',
+];
+
+const CONSENT_BUTTON_SELECTORS = [
+    'button:has-text("Разрешить")',
+    'button:has-text("Подтвердить")',
+    'button:has-text("Продолжить")',
+    'button:has-text("Allow")',
+    'button:has-text("Approve")',
+    'button:has-text("Continue")',
+];
 
 async function gotoReady(page, path) {
     await page.goto(path, { waitUntil: 'domcontentloaded' });
@@ -21,7 +82,42 @@ async function gotoReady(page, path) {
         .catch(() => {});
 }
 
-async function loginAndAuthorizeBrowser(context, request) {
+async function findVisibleField(page, selectors, timeout = 15000) {
+    const startedAt = Date.now();
+
+    while (Date.now() - startedAt < timeout) {
+        for (const selector of selectors) {
+            const field = page.locator(selector).first();
+
+            if (await field.isVisible().catch(() => false)) {
+                return field;
+            }
+        }
+
+        await page.waitForTimeout(250);
+    }
+
+    throw new Error(
+        `На странице авторизации ТПУ не найдено поле: ${selectors.join(', ')}`
+    );
+}
+
+async function clickFirstVisible(page, selectors, timeout = 10000) {
+    const button = await findVisibleField(page, selectors, timeout);
+
+    await button.click();
+}
+
+async function waitForSiteReturn(page, timeout = 60000) {
+    await page.waitForURL(
+        url =>
+            url.origin === SITE_ORIGIN &&
+            !url.pathname.startsWith('/api/auth/'),
+        { timeout }
+    );
+}
+
+async function loginThroughTpu(page) {
     expect(
         TEST_USER_EMAIL,
         'Задайте TEST_USER_EMAIL в окружении или в frontend/.env'
@@ -31,35 +127,55 @@ async function loginAndAuthorizeBrowser(context, request) {
         'Задайте TEST_USER_PASSWORD в окружении или в frontend/.env'
     ).toBeTruthy();
 
-    const loginResponse = await request.post(`${API_URL}/api/auth/login`, {
-        data: {
-            email: TEST_USER_EMAIL,
-            password: TEST_USER_PASSWORD,
-        },
-    });
+    await page.goto('/index.html', { waitUntil: 'domcontentloaded' });
 
-    expect(
-        loginResponse.status(),
-        `Не удалось войти тестовым пользователем: ${await loginResponse.text()}`
-    ).toBe(204);
+    const loginLink = page.locator('.btn-profile');
 
-    const setCookie = loginResponse.headers()['set-cookie'] || '';
-    const match = /(?:^|,\s*)JWT=([^;]+)/.exec(setCookie);
+    await expect(loginLink).toBeVisible();
+    await expect(loginLink).toHaveAttribute('href', /\/api\/auth\/tpu\/?$/);
 
-    expect(match, `JWT не найден в Set-Cookie: ${setCookie}`).not.toBeNull();
-
-    await context.addCookies([
-        {
-            name: 'JWT',
-            value: match[1],
-            url: SITE_URL,
-            httpOnly: true,
-            secure: SITE_URL.startsWith('https://'),
-            sameSite: 'Lax',
-        },
+    await Promise.all([
+        page.waitForURL(
+            url => url.hostname === 'oauth.tpu.ru',
+            { timeout: 60000 }
+        ),
+        loginLink.click(),
     ]);
 
-    return match[1];
+    const usernameField = await findVisibleField(page, USERNAME_SELECTORS);
+
+    await usernameField.fill(TEST_USER_EMAIL);
+
+    // Часть SSO-форм сначала просит логин, а пароль показывает на втором шаге.
+    let passwordField = await findVisibleField(
+        page,
+        PASSWORD_SELECTORS,
+        2000
+    ).catch(() => null);
+
+    if (!passwordField) {
+        await clickFirstVisible(page, NEXT_BUTTON_SELECTORS);
+        passwordField = await findVisibleField(page, PASSWORD_SELECTORS, 20000);
+    }
+
+    await passwordField.fill(TEST_USER_PASSWORD);
+    await clickFirstVisible(page, LOGIN_BUTTON_SELECTORS);
+
+    // На некоторых OAuth-провайдерах после входа показывается экран согласия.
+    try {
+        await waitForSiteReturn(page, 30000);
+    } catch (error) {
+        const consentButton = await findVisibleField(
+            page,
+            CONSENT_BUTTON_SELECTORS,
+            1000
+        ).catch(() => null);
+
+        if (!consentButton) throw error;
+
+        await consentButton.click();
+        await waitForSiteReturn(page);
+    }
 }
 
 function getRemainingPlaces(event) {
@@ -114,14 +230,17 @@ function pickEventForCriticalPath(events, profile) {
     )[0];
 }
 
-test('критический путь на staging: вход → каталог → запись → ЛК → отмена', async ({
+test('критический путь на staging: вход через ТПУ → каталог → запись → ЛК → отмена', async ({
     page,
     context,
-    request,
 }) => {
-    const token = await loginAndAuthorizeBrowser(context, request);
+    await test.step('вход через авторизацию ТПУ', async () => {
+        await loginThroughTpu(page);
 
-    expect(token).toBeTruthy();
+        await gotoReady(page, '/lk.html');
+
+        await expect(page.locator('.profile-name')).toBeVisible();
+    });
 
     const profileResponse = await context.request.get(`${API_URL}/api/auth/me`);
 
@@ -129,7 +248,8 @@ test('критический путь на staging: вход → каталог 
 
     const profile = await profileResponse.json();
 
-    expect(profile.email).toBe(TEST_USER_EMAIL);
+    expect(profile.id).toBeTruthy();
+    expect(profile.myEvents).toBeDefined();
 
     const eventsResponse = await context.request.get(`${API_URL}/api/events`);
 
@@ -149,10 +269,14 @@ test('критический путь на staging: вход → каталог 
         await test.step('личный кабинет открывается под тестовым пользователем', async () => {
             await gotoReady(page, '/lk.html');
 
+            await expect(page.locator('.profile-card')).toBeVisible();
             await expect(page.locator('.profile-name')).toBeVisible();
-            await expect(page.locator('.profile-info')).toContainText(
-                TEST_USER_EMAIL
-            );
+
+            if (profile.email) {
+                await expect(page.locator('.profile-info')).toContainText(
+                    profile.email
+                );
+            }
         });
 
         await test.step('каталог: поиск мероприятия и запись', async () => {

@@ -1,6 +1,12 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { parseTpuGroup } from '../../utils/groupValidation.js';
+import {
+    RU_PHONE_PLACEHOLDER,
+    formatRuPhone,
+    getRuPhoneDigits,
+    isValidRuPhone,
+} from '../../utils/phoneMask.js';
 
 const TEACHER_DEGREE = 'Преподаватель';
 const LOCKED_STUDY_DEGREES = new Set([
@@ -119,7 +125,7 @@ function ProfileEditModal({ profile, onClose, onSave }) {
             registeredDate: profile.registeredDate || '',
             birthDate: profile.birthDate || '',
             email: profile.email || '',
-            phoneNumber: profile.phoneNumber || '',
+            phoneNumber: formatRuPhone(profile.phoneNumber || ''),
             school: isStudyLocked
                 ? ''
                 : derivedSchool || profile.school || '',
@@ -150,6 +156,62 @@ function ProfileEditModal({ profile, onClose, onSave }) {
         setForm(prev => ({
             ...prev,
             [name]: value,
+        }));
+    }
+
+    function handlePhoneChange(event) {
+        const { value } = event.target;
+        const isForeignCountryCode =
+            /^\s*\+/.test(value) && !/^\s*\+7/.test(value);
+
+        setForm(prev => ({
+            ...prev,
+            phoneNumber: formatRuPhone(value, {
+                keepPrefix: !isForeignCountryCode,
+            }),
+        }));
+    }
+
+    function handlePhoneBlur(event) {
+        const digits = getRuPhoneDigits(event.target.value);
+
+        setForm(prev => ({
+            ...prev,
+            phoneNumber: digits ? formatRuPhone(digits) : '',
+        }));
+    }
+
+    function handlePhonePaste(event) {
+        const pasted = event.clipboardData.getData('text');
+
+        if (!pasted) return;
+
+        event.preventDefault();
+
+        const compact = pasted.trim().replace(/[\s()-]/g, '');
+        const pastedDigits = compact.replace(/\D/g, '');
+        const isForeignCountryCode =
+            compact.startsWith('+') && !compact.startsWith('+7');
+        const hasInvalidLength =
+            pastedDigits.length > 11 ||
+            (pastedDigits.length === 11 && !/^[78]/.test(pastedDigits));
+
+        if (!pastedDigits) return;
+
+        if (isForeignCountryCode || hasInvalidLength) {
+            alert(
+                'Можно ввести только российский номер в формате +7 XXX XXX-XX-XX'
+            );
+            return;
+        }
+
+        const digits = getRuPhoneDigits(pasted);
+
+        if (!digits) return;
+
+        setForm(prev => ({
+            ...prev,
+            phoneNumber: formatRuPhone(digits),
         }));
     }
 
@@ -189,9 +251,23 @@ function ProfileEditModal({ profile, onClose, onSave }) {
     }
 
     function handleSave() {
+        const phoneDigits = getRuPhoneDigits(form.phoneNumber);
+
+        if (phoneDigits && !isValidRuPhone(phoneDigits)) {
+            alert(
+                'Введите российский номер телефона в формате +7 XXX XXX-XX-XX'
+            );
+            return;
+        }
+
+        const normalizedForm = {
+            ...form,
+            phoneNumber: phoneDigits ? formatRuPhone(phoneDigits) : '',
+        };
+
         if (isStudyLocked) {
             const updatedForm = {
-                ...form,
+                ...normalizedForm,
                 school: '',
                 groupUser: '',
                 direction: '',
@@ -220,7 +296,7 @@ function ProfileEditModal({ profile, onClose, onSave }) {
         }
 
         const updatedForm = {
-            ...form,
+            ...normalizedForm,
             direction: group.direction,
         };
 
@@ -309,7 +385,12 @@ function ProfileEditModal({ profile, onClose, onSave }) {
                             id="pfPhone"
                             name="phoneNumber"
                             value={form.phoneNumber}
-                            onChange={handleChange}
+                            placeholder={RU_PHONE_PLACEHOLDER}
+                            inputMode="numeric"
+                            autoComplete="tel"
+                            onChange={handlePhoneChange}
+                            onBlur={handlePhoneBlur}
+                            onPaste={handlePhonePaste}
                         />
 
                         <input
