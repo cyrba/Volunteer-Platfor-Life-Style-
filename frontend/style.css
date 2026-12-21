@@ -5670,3 +5670,27 @@ header nav a,
     from { transform: translateY(-20px); opacity: 0; }
     to { transform: translateY(0); opacity: 1; }
 }
+
+.notice-buttons {
+    display: flex;
+    gap: 10px;
+}
+
+.notice-cancel {
+    min-width: 88px;
+    padding: 10px 24px;
+    border: 2px solid #FF7729;
+    border-radius: 14px;
+    background: #FFFFFF;
+    color: #FF7729;
+    font-family: "ALS Sirius", sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+.notice-cancel:hover {
+    background: #FF7729;
+    color: #FFFFFF;
+}
