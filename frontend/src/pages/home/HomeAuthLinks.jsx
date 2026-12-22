@@ -1,6 +1,8 @@
 import { useAuthState } from '../../utils/useAuthState.js';
-
-const LOGIN_URL = 'https://voltpu.ru/api/auth/tpu';
+import {
+    LOGIN_URL,
+    rememberLoginReturn,
+} from '../../utils/navigation.js';
 
 export function HomeEventsLink({ authPromise }) {
     const auth = useAuthState(authPromise);
@@ -27,7 +29,13 @@ export function HomeAdvantagesButton({ authPromise }) {
     const accountHref = isAuthenticated ? 'lk.html' : LOGIN_URL;
 
     return (
-        <a href={accountHref} className="advantages-button">
+        <a
+            href={accountHref}
+            className="advantages-button"
+            onClick={() => {
+                if (!isAuthenticated) rememberLoginReturn('lk.html');
+            }}
+        >
             {isAuthenticated
                 ? 'Перейти в профиль'
                 : 'Войти через ТПУ'}

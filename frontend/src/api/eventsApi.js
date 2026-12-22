@@ -1,5 +1,11 @@
 import { EVENTS_API } from './apiConfig.js';
 
+function createApiError(message, status) {
+    const error = new Error(message);
+    error.status = status;
+    return error;
+}
+
 async function changeParticipation(eventId, method) {
     const response = await fetch(`${EVENTS_API}/${eventId}/join`, {
         method,
@@ -9,13 +15,26 @@ async function changeParticipation(eventId, method) {
         },
     });
 
-    if (response.status === 401 || response.status === 403) {
-        throw new Error('Сессия истекла. Войдите в аккаунт заново.');
+    if (response.status === 401) {
+        throw createApiError(
+            'Сессия истекла. Войдите в аккаунт заново.',
+            401
+        );
+    }
+
+    if (response.status === 403) {
+        throw createApiError(
+            'Недостаточно прав для изменения записи на мероприятие.',
+            403
+        );
     }
 
     if (!response.ok) {
         const text = await response.text().catch(() => '');
-        throw new Error(text || 'Не удалось изменить запись на мероприятие');
+        throw createApiError(
+            text || 'Не удалось изменить запись на мероприятие',
+            response.status
+        );
     }
 
     if (method === 'DELETE') {
@@ -41,7 +60,7 @@ export async function fetchEvents() {
     });
 
     if (!response.ok) {
-        throw new Error('Не удалось загрузить мероприятия');
+        throw createApiError('Не удалось загрузить мероприятия', response.status);
     }
 
     return await response.json();
@@ -56,7 +75,10 @@ export async function createEvent(formData) {
 
     if (!response.ok) {
         const errorText = await response.text().catch(() => '');
-        throw new Error(errorText || 'Не удалось сохранить мероприятие');
+        throw createApiError(
+            errorText || 'Не удалось сохранить мероприятие',
+            response.status
+        );
     }
 
     return await response.json();
@@ -71,7 +93,10 @@ export async function updateEvent(eventId, formData) {
 
     if (!response.ok) {
         const errorText = await response.text().catch(() => '');
-        throw new Error(errorText || 'Не удалось сохранить мероприятие');
+        throw createApiError(
+            errorText || 'Не удалось сохранить мероприятие',
+            response.status
+        );
     }
 
     return await response.json();
@@ -84,7 +109,7 @@ export async function deleteEvent(eventId) {
     });
 
     if (!response.ok) {
-        throw new Error('Не удалось удалить мероприятие');
+        throw createApiError('Не удалось удалить мероприятие', response.status);
     }
 }
 
@@ -95,7 +120,7 @@ export async function fetchEventParticipants(eventId) {
     });
 
     if (!response.ok) {
-        throw new Error('Не удалось загрузить участников');
+        throw createApiError('Не удалось загрузить участников', response.status);
     }
 
     return await response.json();
@@ -117,6 +142,6 @@ export async function removeEventParticipant(eventId, userId) {
             response.status,
             errorText
         );
-        throw new Error('Не удалось удалить участника');
+        throw createApiError('Не удалось удалить участника', response.status);
     }
 }

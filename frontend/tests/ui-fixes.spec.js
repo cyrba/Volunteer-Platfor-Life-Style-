@@ -10,7 +10,7 @@ const PROFILE = {
     birthDate: '2004-01-01',
     school: 'ИШИТР (Инженерная школа информационных технологий и робототехники)',
     degree: 'Бакалавриат',
-    groupUser: '8В91',
+    groupUser: '8В61',
     direction: 'Информатика и вычислительная техника',
     totalPoints: 250,
     recentPointsTransactions: [],
@@ -21,7 +21,10 @@ const PROFILE = {
 const SVG =
     '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"><rect width="20" height="20" fill="#ff7729"/></svg>';
 
-async function setupRoutes(page, { isOrganizer = false } = {}) {
+async function setupRoutes(
+    page,
+    { isOrganizer = false, profilePatchStatus = 200 } = {}
+) {
     await page.route('https://voltpu.ru/**', async route => {
         const request = route.request();
         const url = new URL(request.url());
@@ -46,6 +49,17 @@ async function setupRoutes(page, { isOrganizer = false } = {}) {
         }
 
         if (url.pathname === '/api/auth/me') {
+            if (method === 'PATCH' && profilePatchStatus !== 200) {
+                return route.fulfill({
+                    status: profilePatchStatus,
+                    headers: cors,
+                    contentType: 'application/json; charset=utf-8',
+                    body: JSON.stringify({
+                        message: 'Не удалось сохранить профиль',
+                    }),
+                });
+            }
+
             return json(PROFILE);
         }
 
@@ -161,6 +175,47 @@ test('фото профиля видно в окне редактировани�
     await expect
         .poll(() => saveText.evaluate(element => getComputedStyle(element).color))
         .toBe('rgb(255, 119, 41)');
+});
+
+test('в ЛК при сохранении профиля показывается кастомное уведомление', async ({
+    page,
+}) => {
+    await setupRoutes(page);
+    await gotoReady(page, '/lk.html');
+
+    await page.locator('.profile-edit').click();
+    await page.locator('.profile-save-btn').click();
+
+    const notice = page.locator('.notice-card');
+    await expect(notice).toBeVisible();
+    await expect(notice.locator('.notice-text')).toHaveText(
+        'Изменения успешно сохранены!'
+    );
+    await expect(page.locator('.profile-modal')).toHaveCount(0);
+
+    await page.locator('.notice-ok').click();
+    await expect(notice).toHaveCount(0);
+});
+
+test('в ЛК ошибка сохранения профиля выводится кастомным уведомлением', async ({
+    page,
+}) => {
+    await setupRoutes(page, { profilePatchStatus: 400 });
+    await gotoReady(page, '/lk.html');
+
+    await page.locator('.profile-edit').click();
+    await page.locator('.profile-save-btn').click();
+
+    const notice = page.locator('.notice-card');
+    await expect(notice).toBeVisible();
+    await expect(notice.locator('.notice-text')).toHaveText(
+        'Не удалось сохранить профиль'
+    );
+    await expect(page.locator('.profile-modal')).toBeVisible();
+
+    await page.locator('.notice-ok').click();
+    await expect(notice).toHaveCount(0);
+    await expect(page.locator('.profile-modal')).toBeVisible();
 });
 
 test('оранжевый текст в админском окне не перекрашивается', async ({ page }) => {

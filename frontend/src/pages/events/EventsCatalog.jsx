@@ -9,6 +9,7 @@ import {
 } from '../../utils/preloader.js';
 import { getCurrentProfile } from '../../api/authApi.js';
 import { fetchEvents, joinEvent, leaveEvent } from '../../api/eventsApi.js';
+import { redirectToLogin } from '../../utils/navigation.js';
 import EventDetailsModal from '../../components/events/EventDetailsModal.jsx';
 import {
     eventMatchesSearch,
@@ -17,7 +18,6 @@ import {
 } from '../../utils/eventHelpers.js';
 
 const CARDS_PER_PAGE = 8;
-const LOGIN_URL = 'https://voltpu.ru/api/auth/tpu';
 
 function EventsCatalog({ authPromise }) {
     const [events, setEvents] = useState([]);
@@ -129,7 +129,9 @@ function EventsCatalog({ authPromise }) {
         if (!profile) {
             showNotice({
     text: 'Для записи на мероприятие необходимо авторизоваться!',
-    onClose: () => { window.location.href = LOGIN_URL; },
+    onClose: () => {
+        redirectToLogin({ returnTo: 'lk.html' });
+    },
 });
             return;
         }
@@ -155,7 +157,14 @@ function EventsCatalog({ authPromise }) {
             const updatedProfile = await getCurrentProfile();
 
             if (!updatedProfile) {
-                throw new Error('Сессия истекла. Войдите в аккаунт заново.');
+                setProfile(null);
+                showNotice({
+                    text: 'Сессия истекла. Войдите в аккаунт заново.',
+                    onClose: () => {
+                        redirectToLogin({ returnTo: 'lk.html' });
+                    },
+                });
+                return;
             }
 
             setProfile(updatedProfile);
@@ -190,6 +199,18 @@ function EventsCatalog({ authPromise }) {
 });
         } catch (error) {
             console.error('Ошибка записи на мероприятие:', error);
+
+            if (error?.status === 401) {
+                setProfile(null);
+                showNotice({
+                    text: error.message,
+                    onClose: () => {
+                        redirectToLogin({ returnTo: 'lk.html' });
+                    },
+                });
+                return;
+            }
+
             showNotice({ text: error.message || 'Не удалось изменить запись.' });
         } finally {
             setJoining(false);

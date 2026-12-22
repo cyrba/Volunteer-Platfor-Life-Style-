@@ -6,6 +6,7 @@ import {
 } from '../../api/eventsApi.js';
 import { formatRegistrationDate } from '../../utils/eventHelpers.js';
 import { showConfirm, showNotice } from '../../utils/notify.js';
+import { redirectToHome } from '../../utils/navigation.js';
 
 function AdminParticipants({
     event,
@@ -28,7 +29,17 @@ function AdminParticipants({
         } catch (error) {
             if (mountedRef.current) {
                 console.error('Ошибка загрузки участников:', error);
-                showNotice({ text: 'Не удалось загрузить список участников' });
+
+                if (error?.status === 401) {
+                    redirectToHome();
+                    return;
+                }
+
+                showNotice({
+                    text: error?.status === 403
+                        ? 'Недостаточно прав для просмотра участников.'
+                        : 'Не удалось загрузить список участников',
+                });
                 setLoaded(true);
             }
         }
@@ -57,7 +68,17 @@ function AdminParticipants({
             await loadParticipants();
         } catch (error) {
             console.error('Ошибка удаления участника:', error);
-            showNotice({ text: 'Не удалось удалить участника' });
+
+            if (error?.status === 401) {
+                redirectToHome();
+                return;
+            }
+
+            showNotice({
+                text: error?.status === 403
+                    ? 'Недостаточно прав для удаления участника.'
+                    : 'Не удалось удалить участника',
+            });
         }
     }
 

@@ -85,10 +85,9 @@ test('phone input mask behavior', async ({ page }) => {
     await expect(phone).toHaveValue('');
 
     await phone.fill('99912');
-    const dialogPromise = page.waitForEvent('dialog');
     await page.locator('.profile-save-btn').click();
-    const dialog = await dialogPromise;
-    expect(dialog.message()).toContain('+7 XXX XXX-XX-XX');
-    await dialog.dismiss();
+    const notice = page.locator('.notice-card .notice-text');
+    await expect(notice).toContainText('+7 XXX XXX-XX-XX');
+    await page.locator('.notice-ok').click();
     await expect(page.locator('.profile-modal')).toBeVisible();
 });

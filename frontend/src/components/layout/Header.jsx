@@ -2,8 +2,10 @@ import { useEffect, useRef } from 'react';
 
 import { initHeaderScroll } from '../../utils/pageScroll.js';
 import { useAuthState } from '../../utils/useAuthState.js';
-
-const LOGIN_URL = 'https://voltpu.ru/api/auth/tpu';
+import {
+    LOGIN_URL,
+    rememberLoginReturn,
+} from '../../utils/navigation.js';
 
 const HOME_LINKS = [
     { href: '#', label: 'Главная' },
@@ -60,6 +62,12 @@ function Header({ page = 'home', authPromise }) {
 
     const navLinks = NAV_LINKS[page] ?? HOME_LINKS;
 
+    function handleLoginLinkClick(event) {
+        if (event.currentTarget.getAttribute('href') === LOGIN_URL) {
+            rememberLoginReturn('lk.html');
+        }
+    }
+
     return (
         <header ref={headerRef}>
             <div className="header-vector"></div>
@@ -94,10 +102,18 @@ function Header({ page = 'home', authPromise }) {
                     ))}
                 </nav>
                 <div className="header-buttons">
-                    <a href={applicationsHref} className="btn-applications">
+                    <a
+                        href={applicationsHref}
+                        className="btn-applications"
+                        onClick={handleLoginLinkClick}
+                    >
                         Мои заявки
                     </a>
-                    <a href={profileHref} className="btn-profile">
+                    <a
+                        href={profileHref}
+                        className="btn-profile"
+                        onClick={handleLoginLinkClick}
+                    >
                         {profileLabel}
                     </a>
                 </div>

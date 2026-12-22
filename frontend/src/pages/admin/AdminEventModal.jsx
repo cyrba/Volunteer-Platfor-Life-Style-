@@ -16,8 +16,8 @@ import {
     cropPreviewPhoto,
 } from '../../utils/photoProcessing.js';
 import AdminParticipants from './AdminParticipants.jsx';
+import { redirectToHome } from '../../utils/navigation.js';
 
-const LOGIN_URL = 'https://voltpu.ru/api/auth/tpu';
 const ALLOWED_PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 // Временно: минимальная длительность мероприятия — 3 минуты (0.05 часа).
 const MIN_DURATION_HOURS = 0.05;
@@ -290,10 +290,7 @@ function AdminEventModal({
 
             if (!authResult?.profile) {
                 setSaving(false);
-                showNotice({
-                    text: 'Необходимо авторизоваться!',
-                    onClose: () => { window.location.href = LOGIN_URL; },
-                });
+                redirectToHome();
                 return;
             }
 
@@ -317,6 +314,17 @@ function AdminEventModal({
         } catch (error) {
             setSaving(false);
             console.error('Ошибка сохранения мероприятия:', error);
+
+            if (error?.status === 401) {
+                redirectToHome();
+                return;
+            }
+
+            if (error?.status === 403) {
+                showNotice({ text: 'Недостаточно прав для изменения мероприятия.' });
+                return;
+            }
+
             showNotice({ text: 'Не удалось сохранить мероприятие. Проверь консоль.' });
         }
     }
@@ -337,10 +345,7 @@ function AdminEventModal({
 
             if (!authResult?.profile) {
                 setDeleting(false);
-                showNotice({
-                    text: 'Необходимо авторизоваться!',
-                    onClose: () => { window.location.href = LOGIN_URL; },
-                });
+                redirectToHome();
                 return;
             }
 
@@ -352,6 +357,17 @@ function AdminEventModal({
         } catch (error) {
             setDeleting(false);
             console.error('Ошибка удаления:', error);
+
+            if (error?.status === 401) {
+                redirectToHome();
+                return;
+            }
+
+            if (error?.status === 403) {
+                showNotice({ text: 'Недостаточно прав для удаления мероприятия.' });
+                return;
+            }
+
             showNotice({ text: 'Не удалось удалить мероприятие. Проверь консоль.' });
         }
     }

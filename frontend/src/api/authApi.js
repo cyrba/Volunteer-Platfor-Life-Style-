@@ -1,6 +1,12 @@
 
 import { AUTH_API } from './apiConfig.js';
 
+function createApiError(message, status) {
+    const error = new Error(message);
+    error.status = status;
+    return error;
+}
+
 export async function getCurrentProfile() {
     const response = await fetch(`${AUTH_API}/me`, {
         method: 'GET',
@@ -12,7 +18,10 @@ export async function getCurrentProfile() {
     }
 
     if (!response.ok) {
-        throw new Error(`Ошибка проверки авторизации: ${response.status}`);
+        throw createApiError(
+            `Ошибка проверки авторизации: ${response.status}`,
+            response.status
+        );
     }
 
     return await response.json();
@@ -32,7 +41,10 @@ export async function getAdminAccess() {
         return false;
     }
 
-    throw new Error(`Ошибка проверки прав организатора: ${response.status}`);
+    throw createApiError(
+        `Ошибка проверки прав организатора: ${response.status}`,
+        response.status
+    );
 }
 
 export async function getAuthState() {
@@ -63,7 +75,10 @@ export async function logout() {
     });
 
     if (!response.ok) {
-        throw new Error(`Ошибка выхода: ${response.status}`);
+        throw createApiError(
+            `Ошибка выхода: ${response.status}`,
+            response.status
+        );
     }
 }
 
@@ -74,13 +89,23 @@ export async function updateProfile(formData) {
         body: formData,
     });
 
-    if (response.status === 401 || response.status === 403) {
-        throw new Error('Сессия истекла. Войдите в аккаунт заново.');
+    if (response.status === 401) {
+        throw createApiError(
+            'Сессия истекла. Войдите в аккаунт заново.',
+            401
+        );
+    }
+
+    if (response.status === 403) {
+        throw createApiError('Недостаточно прав для изменения профиля', 403);
     }
 
     if (!response.ok) {
         const error = await response.json().catch(() => null);
-        throw new Error(error?.message || 'Не удалось сохранить профиль');
+        throw createApiError(
+            error?.message || 'Не удалось сохранить профиль',
+            response.status
+        );
     }
 
     return await response.json();

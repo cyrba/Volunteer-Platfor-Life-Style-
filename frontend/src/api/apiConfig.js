@@ -1,4 +1,4 @@
-const configuredOrigin = import.meta.env.VITE_API_ORIGIN;
+const configuredOrigin = import.meta.env?.VITE_API_ORIGIN;
 
 export const API_ORIGIN = (
     configuredOrigin || 'https://voltpu.ru'

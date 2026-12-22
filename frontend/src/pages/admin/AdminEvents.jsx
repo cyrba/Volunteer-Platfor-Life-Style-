@@ -11,6 +11,7 @@ import {
     registerPreloaderTask,
     waitForPageImages,
 } from '../../utils/preloader.js';
+import { redirectToHome } from '../../utils/navigation.js';
 const CARDS_PER_PAGE = 8;
 
 function AdminEvents({ authPromise }) {
@@ -19,9 +20,39 @@ function AdminEvents({ authPromise }) {
     const [currentPage, setCurrentPage] = useState(1);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [editingEvent, setEditingEvent] = useState(null);
+    const [authStatus, setAuthStatus] = useState('checking');
 
     useEffect(() => {
         let cancelled = false;
+
+        Promise.resolve(authPromise)
+            .then(result => {
+                if (cancelled) return;
+
+                if (!result?.profile || !result?.isOrganizer) {
+                    redirectToHome();
+                    return;
+                }
+
+                setAuthStatus('allowed');
+            })
+            .catch(error => {
+                console.error('Ошибка проверки доступа в админку:', error);
+
+                if (!cancelled) {
+                    redirectToHome();
+                }
+            });
+
+        return () => {
+            cancelled = true;
+        };
+    }, [authPromise]);
+
+    useEffect(() => {
+        let cancelled = false;
+
+        if (authStatus !== 'allowed') return undefined;
 
         const task = (async () => {
             try {
@@ -52,7 +83,7 @@ function AdminEvents({ authPromise }) {
         return () => {
             cancelled = true;
         };
-    }, []);
+    }, [authStatus]);
 
     const filteredEvents = sortEventsByDateDesc(events).filter(event =>
         eventMatchesSearch(event, searchQuery)
@@ -75,6 +106,8 @@ function AdminEvents({ authPromise }) {
             setCurrentPage(totalPages);
         }
     }, [currentPage, totalPages]);
+
+    if (authStatus !== 'allowed') return null;
 
     function changePage(page) {
         if (page < 1 || page > totalPages) return;

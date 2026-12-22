@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { logout } from '../../api/authApi.js';
 import { showConfirm, showNotice } from '../../utils/notify.js';
+import { redirectToHome } from '../../utils/navigation.js';
 
 function formatLkDate() {
     const now = new Date();
@@ -47,7 +48,7 @@ function LKBanner() {
 
         try {
             await logout();
-            window.location.href = 'index.html';
+            redirectToHome();
         } catch (error) {
             console.error('Ошибка выхода:', error);
             showNotice({ text: 'Не удалось выйти из аккаунта. Попробуйте ещё раз.' });

@@ -17,8 +17,12 @@ import LKBanner from './pages/profile/LKBanner.jsx';
 import VolunteerPoints from './pages/profile/VolunteerPoints.jsx';
 import RecentPoints from './pages/profile/RecentPoints.jsx';
 import EventDetailsModal from './components/events/EventDetailsModal.jsx';
-
-const LOGIN_URL = 'https://voltpu.ru/api/auth/tpu';
+import {
+    hasActiveSession,
+    markActiveSession,
+    redirectToHome,
+    redirectToLogin,
+} from './utils/navigation.js';
 
 // Бэкенд обновляет статусы мероприятий раз в минуту (EventStatusScheduler).
 // Опрашиваем профиль чуть чаще, чтобы изменения приходили без перезагрузки.
@@ -66,7 +70,13 @@ function App() {
             try {
                 const updatedProfile = await getCurrentProfile();
 
-                if (cancelled || !updatedProfile) return;
+                if (cancelled) return;
+
+                if (!updatedProfile) {
+                    setProfile(null);
+                    redirectToHome();
+                    return;
+                }
 
                 setProfile(updatedProfile);
                 setSelectedEvent(previous => {
@@ -79,6 +89,14 @@ function App() {
                     return freshEvent || previous;
                 });
             } catch (err) {
+                if (err?.status === 401) {
+                    if (!cancelled) {
+                        setProfile(null);
+                        redirectToHome();
+                    }
+                    return;
+                }
+
                 console.warn('Не удалось обновить профиль:', err);
             } finally {
                 const remaining =
@@ -135,10 +153,15 @@ function App() {
                 if (cancelled) return;
 
                 if (!userProfile) {
-                    window.location.replace(LOGIN_URL);
+                    if (hasActiveSession()) {
+                        redirectToHome();
+                    } else {
+                        redirectToLogin({ returnTo: 'lk.html' });
+                    }
                     return;
                 }
 
+                markActiveSession();
                 setProfile(userProfile);
 
             } catch (err) {
@@ -214,7 +237,8 @@ function App() {
             const updatedProfile = await getCurrentProfile();
 
             if (!updatedProfile) {
-                throw new Error('Сессия истекла. Войдите в аккаунт заново.');
+                redirectToHome();
+                return;
             }
 
             setProfile(updatedProfile);
@@ -236,6 +260,12 @@ function App() {
 });
         } catch (err) {
             console.error('Ошибка записи на мероприятие:', err);
+
+            if (err?.status === 401) {
+                redirectToHome();
+                return;
+            }
+
             showNotice({ text: err.message || 'Не удалось изменить запись на мероприятие.' });
         } finally {
             setJoining(false);

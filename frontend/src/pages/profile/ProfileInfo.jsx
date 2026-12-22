@@ -3,6 +3,7 @@ import ProfileEditModal from './ProfileEditModal.jsx';
 import { updateProfile } from '../../api/authApi.js';
 import { compressPhoto } from '../../utils/photoProcessing.js';
 import { showNotice } from '../../utils/notify.js';
+import { redirectToHome } from '../../utils/navigation.js';
 
 function formatDisplayDate(value) {
     if (!value) return '—';
@@ -63,8 +64,15 @@ function ProfileInfo({ profile, onProfileUpdated }) {
 
             onProfileUpdated(updatedProfile);
             setIsEditOpen(false);
+            showNotice({ text: 'Изменения успешно сохранены!' });
         } catch (error) {
             console.error('Ошибка сохранения профиля:', error);
+
+            if (error?.status === 401) {
+                redirectToHome();
+                return;
+            }
+
             showNotice({ text: error.message || 'Не удалось сохранить профиль' });
         }
     }

@@ -1,6 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { parseTpuGroup } from '../../utils/groupValidation.js';
 import { showNotice } from '../../utils/notify.js';
+import {
+    RU_PHONE_PLACEHOLDER,
+    formatRuPhone,
+    getRuPhoneDigits,
+    isValidRuPhone,
+} from '../../utils/phoneMask.js';
 
 const TEACHER_DEGREE = 'Преподаватель';
 const LOCKED_STUDY_DEGREES = new Set([
@@ -74,24 +80,49 @@ function getSchoolLabel(schoolId) {
     );
 }
 
+function getFormFromProfile(profile) {
+    const isStudyLocked = LOCKED_STUDY_DEGREES.has(profile.degree);
+    const group = parseTpuGroup(profile.groupUser || '');
+    const derivedSchool = !isStudyLocked && group.valid
+        ? getSchoolLabel(group.schoolId)
+        : '';
+
+    return {
+        name: profile.name || '',
+        surname: profile.surname || '',
+        registeredDate: profile.registeredDate || '',
+        birthDate: profile.birthDate || '',
+        email: profile.email || '',
+        phoneNumber: formatRuPhone(profile.phoneNumber || ''),
+        school: isStudyLocked
+            ? ''
+            : derivedSchool || profile.school || '',
+        degree: profile.degree || '',
+        groupUser: isStudyLocked ? '' : profile.groupUser || '',
+        direction: isStudyLocked
+            ? ''
+            : group.valid
+                ? group.direction
+                : profile.direction || '',
+    };
+}
+
+function getPhotoPreviewFromProfile(profile) {
+    return profile.photoPath
+        ? `https://voltpu.ru/${profile.photoPath.replace(/^\//, '')}`
+        : '';
+}
+
 function ProfileEditModal({ profile, onClose, onSave }) {
-    const [form, setForm] = useState({
-        name: '',
-        surname: '',
-        registeredDate: '',
-        birthDate: '',
-        email: '',
-        phoneNumber: '',
-        school: '',
-        degree: '',
-        groupUser: '',
-        direction: '',
-    });
+    const [form, setForm] = useState(() => getFormFromProfile(profile));
 
     const [photo, setPhoto] = useState(null);
-    const [photoPreview, setPhotoPreview] = useState('');
+    const [photoPreview, setPhotoPreview] = useState(() =>
+        getPhotoPreviewFromProfile(profile)
+    );
     const [photoPreviewLoaded, setPhotoPreviewLoaded] = useState(false);
     const photoPreviewRef = useRef(null);
+    const initializedProfileIdRef = useRef(profile?.id);
 
     useEffect(() => {
         setPhotoPreviewLoaded(false);
@@ -107,37 +138,14 @@ function ProfileEditModal({ profile, onClose, onSave }) {
     useEffect(() => {
         if (!profile) return;
 
-        const isStudyLocked = LOCKED_STUDY_DEGREES.has(profile.degree);
-        const group = parseTpuGroup(profile.groupUser || '');
-        const derivedSchool = !isStudyLocked && group.valid
-            ? getSchoolLabel(group.schoolId)
-            : '';
+        // Автообновление профиля не должно сбрасывать введённые данные.
+        // Переинициализируем форму только при смене пользователя.
+        if (profile.id === initializedProfileIdRef.current) return;
 
-        setForm({
-            name: profile.name || '',
-            surname: profile.surname || '',
-            registeredDate: profile.registeredDate || '',
-            birthDate: profile.birthDate || '',
-            email: profile.email || '',
-            phoneNumber: profile.phoneNumber || '',
-            school: isStudyLocked
-                ? ''
-                : derivedSchool || profile.school || '',
-            degree: profile.degree || '',
-            groupUser: isStudyLocked ? '' : profile.groupUser || '',
-            direction: isStudyLocked
-                ? ''
-                : group.valid
-                    ? group.direction
-                    : profile.direction || '',
-        });
-
+        initializedProfileIdRef.current = profile.id;
+        setForm(getFormFromProfile(profile));
         setPhoto(null);
-        setPhotoPreview(
-            profile.photoPath
-                ? `https://voltpu.ru/${profile.photoPath.replace(/^\//, '')}`
-                : ''
-        );
+        setPhotoPreview(getPhotoPreviewFromProfile(profile));
     }, [profile]);
 
     if (!profile) return null;
@@ -150,6 +158,62 @@ function ProfileEditModal({ profile, onClose, onSave }) {
         setForm(prev => ({
             ...prev,
             [name]: value,
+        }));
+    }
+
+    function handlePhoneChange(event) {
+        const { value } = event.target;
+        const isForeignCountryCode =
+            /^\s*\+/.test(value) && !/^\s*\+7/.test(value);
+
+        setForm(prev => ({
+            ...prev,
+            phoneNumber: formatRuPhone(value, {
+                keepPrefix: !isForeignCountryCode,
+            }),
+        }));
+    }
+
+    function handlePhoneBlur(event) {
+        const digits = getRuPhoneDigits(event.target.value);
+
+        setForm(prev => ({
+            ...prev,
+            phoneNumber: digits ? formatRuPhone(digits) : '',
+        }));
+    }
+
+    function handlePhonePaste(event) {
+        const pasted = event.clipboardData.getData('text');
+
+        if (!pasted) return;
+
+        event.preventDefault();
+
+        const compact = pasted.trim().replace(/[\s()-]/g, '');
+        const pastedDigits = compact.replace(/\D/g, '');
+        const isForeignCountryCode =
+            compact.startsWith('+') && !compact.startsWith('+7');
+        const hasInvalidLength =
+            pastedDigits.length > 11 ||
+            (pastedDigits.length === 11 && !/^[78]/.test(pastedDigits));
+
+        if (!pastedDigits) return;
+
+        if (isForeignCountryCode || hasInvalidLength) {
+            showNotice({
+                text: 'Можно ввести только российский номер в формате +7 XXX XXX-XX-XX',
+            });
+            return;
+        }
+
+        const digits = getRuPhoneDigits(pasted);
+
+        if (!digits) return;
+
+        setForm(prev => ({
+            ...prev,
+            phoneNumber: formatRuPhone(digits),
         }));
     }
 
@@ -189,9 +253,23 @@ function ProfileEditModal({ profile, onClose, onSave }) {
     }
 
     function handleSave() {
+        const phoneDigits = getRuPhoneDigits(form.phoneNumber);
+
+        if (phoneDigits && !isValidRuPhone(phoneDigits)) {
+            showNotice({
+                text: 'Введите российский номер телефона в формате +7 XXX XXX-XX-XX',
+            });
+            return;
+        }
+
+        const normalizedForm = {
+            ...form,
+            phoneNumber: phoneDigits ? formatRuPhone(phoneDigits) : '',
+        };
+
         if (isStudyLocked) {
             const updatedForm = {
-                ...form,
+                ...normalizedForm,
                 school: '',
                 groupUser: '',
                 direction: '',
@@ -220,7 +298,7 @@ function ProfileEditModal({ profile, onClose, onSave }) {
         }
 
         const updatedForm = {
-            ...form,
+            ...normalizedForm,
             direction: group.direction,
         };
 
@@ -309,7 +387,12 @@ function ProfileEditModal({ profile, onClose, onSave }) {
                             id="pfPhone"
                             name="phoneNumber"
                             value={form.phoneNumber}
-                            onChange={handleChange}
+                            placeholder={RU_PHONE_PLACEHOLDER}
+                            inputMode="numeric"
+                            autoComplete="tel"
+                            onChange={handlePhoneChange}
+                            onBlur={handlePhoneBlur}
+                            onPaste={handlePhonePaste}
                         />
 
                         <input
