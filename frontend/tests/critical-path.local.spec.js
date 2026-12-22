@@ -125,13 +125,13 @@ test('критический путь: вход → каталог → запи�
 
     await loginInBrowser(context, user);
 
-    await page.goto('/lk.html', { waitUntil: 'domcontentloaded' });
+    await page.goto('/lk/', { waitUntil: 'domcontentloaded' });
 
     await expect(page.locator('.profile-name')).toBeVisible();
     await expect(page.locator('.profile-info')).toContainText(user.email);
     await expect(page.locator('.my-events-empty')).toBeVisible();
 
-    await page.goto('/events.html', { waitUntil: 'domcontentloaded' });
+    await page.goto('/events/', { waitUntil: 'domcontentloaded' });
 
     const catalogCard = page
         .locator('.event-card2', { hasText: event.title })
@@ -149,7 +149,7 @@ test('критический путь: вход → каталог → запи�
     await joinButton.click();
     await expect(joinButton).toContainText(/Отменить запись/, { timeout: 10000 });
 
-    await page.goto('/lk.html', { waitUntil: 'domcontentloaded' });
+    await page.goto('/lk/', { waitUntil: 'domcontentloaded' });
 
     const myCard = page
         .locator('.my-event-item', { hasText: event.title })
@@ -294,7 +294,7 @@ test('критический путь: гость — каталог и поис
 }) => {
     const event = seedEvent({ maxParticipants: 5 });
 
-    await page.goto('/events.html', { waitUntil: 'domcontentloaded' });
+    await page.goto('/events/', { waitUntil: 'domcontentloaded' });
 
     const searchInput = page.locator('#searchInput');
 
@@ -343,7 +343,7 @@ test('критический путь: гость — каталог и поис
         })
     );
 
-    await page.goto('/lk.html', { waitUntil: 'domcontentloaded' });
+    await page.goto('/lk/', { waitUntil: 'domcontentloaded' });
 
     await expect(page).toHaveURL('https://voltpu.ru/api/auth/tpu', {
         timeout: 15000,

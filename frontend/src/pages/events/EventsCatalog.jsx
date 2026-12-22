@@ -130,7 +130,7 @@ function EventsCatalog({ authPromise }) {
             showNotice({
     text: 'Для записи на мероприятие необходимо авторизоваться!',
     onClose: () => {
-        redirectToLogin({ returnTo: 'lk.html' });
+        redirectToLogin({ returnTo: '/lk/' });
     },
 });
             return;
@@ -161,7 +161,7 @@ function EventsCatalog({ authPromise }) {
                 showNotice({
                     text: 'Сессия истекла. Войдите в аккаунт заново.',
                     onClose: () => {
-                        redirectToLogin({ returnTo: 'lk.html' });
+                        redirectToLogin({ returnTo: '/lk/' });
                     },
                 });
                 return;
@@ -205,7 +205,7 @@ function EventsCatalog({ authPromise }) {
                 showNotice({
                     text: error.message,
                     onClose: () => {
-                        redirectToLogin({ returnTo: 'lk.html' });
+                        redirectToLogin({ returnTo: '/lk/' });
                     },
                 });
                 return;
@@ -226,7 +226,7 @@ function EventsCatalog({ authPromise }) {
         <>
             <div className="all-events">
                 <div className="main-events-return">
-                    <a className="main-return" href="index.html">
+                    <a className="main-return" href="/">
                         Главная
                     </a>
                     <img src="images/palka.svg" alt="Палка" />

@@ -1,12 +1,13 @@
 import { useAuthState } from '../../utils/useAuthState.js';
 import {
     LOGIN_URL,
+    PROFILE_URL,
     rememberLoginReturn,
 } from '../../utils/navigation.js';
 
 export function HomeEventsLink({ authPromise }) {
     const auth = useAuthState(authPromise);
-    const eventsHref = auth.isOrganizer ? 'admin.html' : 'events.html';
+    const eventsHref = auth.isOrganizer ? '/admin/' : '/events/';
 
     return (
         <a href={eventsHref} className="arrow-link">
@@ -26,14 +27,14 @@ export function HomeEventsLink({ authPromise }) {
 export function HomeAdvantagesButton({ authPromise }) {
     const auth = useAuthState(authPromise);
     const isAuthenticated = Boolean(auth.profile);
-    const accountHref = isAuthenticated ? 'lk.html' : LOGIN_URL;
+    const accountHref = isAuthenticated ? PROFILE_URL : LOGIN_URL;
 
     return (
         <a
             href={accountHref}
             className="advantages-button"
             onClick={() => {
-                if (!isAuthenticated) rememberLoginReturn('lk.html');
+                if (!isAuthenticated) rememberLoginReturn(PROFILE_URL);
             }}
         >
             {isAuthenticated

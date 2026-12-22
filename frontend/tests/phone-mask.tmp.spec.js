@@ -56,7 +56,7 @@ async function setupRoutes(page) {
 
 test('phone input mask behavior', async ({ page }) => {
     await setupRoutes(page);
-    await page.goto('/lk.html', { waitUntil: 'domcontentloaded' });
+    await page.goto('/lk/', { waitUntil: 'domcontentloaded' });
     await page.locator('.profile-edit').click();
 
     const phone = page.locator('#pfPhone');

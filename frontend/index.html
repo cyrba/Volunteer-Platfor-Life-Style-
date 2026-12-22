@@ -4,8 +4,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <base href="/">
     <title>Сайт волонтера</title>
-    <link rel="icon" type="image/png" href="images/Icon.png">
+    <link rel="icon" type="image/png" sizes="1074x1074" href="/images/Icon-2.png">
+    <link rel="apple-touch-icon" href="/images/Icon-2.png">
+    <link rel="canonical" href="https://voltpu.ru/">
     <link rel="preload" href="./fonts/ALS_Sirius_Regular_0.95.otf" as="font" type="font/otf" crossorigin>
     <link rel="preload" href="./fonts/ALS_Sirius_Bold_0.95.otf" as="font" type="font/otf" crossorigin>
     <link rel="preload" as="image" href="images/download.png" fetchpriority="high">
@@ -13,12 +16,33 @@
   <script>
     (function () {
       try {
+        var cleanPaths = {
+          '/index.html': '/',
+          '/events.html': '/events/',
+          '/lk.html': '/lk/',
+          '/admin.html': '/admin/'
+        };
+        var cleanPath = cleanPaths[window.location.pathname];
+        if (!cleanPath) return;
+        window.history.replaceState(
+          null,
+          '',
+          cleanPath + window.location.search + window.location.hash
+        );
+      } catch (error) {
+        // history API может быть недоступен.
+      }
+    })();
+  </script>
+  <script>
+    (function () {
+      try {
         var returnKey = 'returnAfterLogin';
         var target = window.sessionStorage.getItem(returnKey);
         if (!target) return;
         window.sessionStorage.removeItem(returnKey);
-        if (target === 'lk.html') {
-          window.location.replace(target);
+        if (target === '/lk/' || target === 'lk.html') {
+          window.location.replace('/lk/');
         }
       } catch (error) {
         // sessionStorage может быть недоступен.
@@ -69,7 +93,7 @@
                         Волонтерство — не просто <br>
                         помощь, это <span class="TPU-text">стиль жизни!</span>
                     </p>
-                    <a href="events.html" class="main-button">Записаться на мероприятие</a>
+                    <a href="/events/" class="main-button">Записаться на мероприятие</a>
                 </div>
                 <img src="images/orange.svg" alt="Апельсин" class="orange">
             </div>

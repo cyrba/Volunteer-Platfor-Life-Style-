@@ -127,7 +127,7 @@ async function loginThroughTpu(page) {
         'Задайте TEST_USER_PASSWORD в окружении или в frontend/.env'
     ).toBeTruthy();
 
-    await page.goto('/index.html', { waitUntil: 'domcontentloaded' });
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
 
     const loginLink = page.locator('.btn-profile');
 
@@ -237,7 +237,7 @@ test('критический путь на staging: вход через ТПУ �
     await test.step('вход через авторизацию ТПУ', async () => {
         await loginThroughTpu(page);
 
-        await gotoReady(page, '/lk.html');
+        await gotoReady(page, '/lk/');
 
         await expect(page.locator('.profile-name')).toBeVisible();
     });
@@ -267,7 +267,7 @@ test('критический путь на staging: вход через ТПУ �
 
     try {
         await test.step('личный кабинет открывается под тестовым пользователем', async () => {
-            await gotoReady(page, '/lk.html');
+            await gotoReady(page, '/lk/');
 
             await expect(page.locator('.profile-card')).toBeVisible();
             await expect(page.locator('.profile-name')).toBeVisible();
@@ -280,7 +280,7 @@ test('критический путь на staging: вход через ТПУ �
         });
 
         await test.step('каталог: поиск мероприятия и запись', async () => {
-            await gotoReady(page, '/events.html');
+            await gotoReady(page, '/events/');
 
             const searchInput = page.locator('#searchInput');
 
@@ -321,7 +321,7 @@ test('критический путь на staging: вход через ТПУ �
         });
 
         await test.step('личный кабинет: мероприятие появилось в «Моих мероприятиях»', async () => {
-            await gotoReady(page, '/lk.html');
+            await gotoReady(page, '/lk/');
 
             const myCard = page
                 .locator('.my-event-item', { hasText: event.title })

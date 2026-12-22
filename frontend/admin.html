@@ -4,8 +4,32 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <base href="/">
   <title>Панель админа</title>
-  <link rel="icon" type="image/png" href="images/Icon.png">
+  <link rel="icon" type="image/png" sizes="1074x1074" href="/images/Icon-2.png">
+  <link rel="apple-touch-icon" href="/images/Icon-2.png">
+  <link rel="canonical" href="https://voltpu.ru/admin/">
+  <script>
+    (function () {
+      try {
+        var cleanPaths = {
+          '/index.html': '/',
+          '/events.html': '/events/',
+          '/lk.html': '/lk/',
+          '/admin.html': '/admin/'
+        };
+        var cleanPath = cleanPaths[window.location.pathname];
+        if (!cleanPath) return;
+        window.history.replaceState(
+          null,
+          '',
+          cleanPath + window.location.search + window.location.hash
+        );
+      } catch (error) {
+        // history API может быть недоступен.
+      }
+    })();
+  </script>
   <link rel="preload" href="./fonts/ALS_Sirius_Regular_0.95.otf" as="font" type="font/otf" crossorigin>
   <link rel="preload" href="./fonts/ALS_Sirius_Bold_0.95.otf" as="font" type="font/otf" crossorigin>
   <link rel="preload" as="image" href="images/download.png" fetchpriority="high">

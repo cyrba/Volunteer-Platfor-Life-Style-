@@ -156,7 +156,7 @@ function App() {
                     if (hasActiveSession()) {
                         redirectToHome();
                     } else {
-                        redirectToLogin({ returnTo: 'lk.html' });
+                        redirectToLogin({ returnTo: '/lk/' });
                     }
                     return;
                 }

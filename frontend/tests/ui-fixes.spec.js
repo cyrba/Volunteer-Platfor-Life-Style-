@@ -113,7 +113,7 @@ async function gotoReady(page, path) {
 test('шапка высокая сверху и сжимается при прокрутке', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await setupRoutes(page);
-    await gotoReady(page, '/index.html');
+    await gotoReady(page, '/');
 
     const header = page.locator('header');
     const topHeight = await header.evaluate(el => el.getBoundingClientRect().height);
@@ -131,7 +131,7 @@ test('шапка высокая сверху и сжимается при про
 
 test('линия на главной не увеличивается при наведении', async ({ page }) => {
     await setupRoutes(page);
-    await gotoReady(page, '/index.html');
+    await gotoReady(page, '/');
 
     const line = page.locator('.hero-line');
     await expect(line).toBeVisible();
@@ -150,7 +150,7 @@ test('фото профиля видно в окне редактировани�
     page,
 }) => {
     await setupRoutes(page);
-    await gotoReady(page, '/lk.html');
+    await gotoReady(page, '/lk/');
 
     await expect(page.locator('.profile-avatar-image')).toHaveClass(/loaded/);
     await page.locator('.profile-edit').click();
@@ -181,7 +181,7 @@ test('в ЛК при сохранении профиля показываетс�
     page,
 }) => {
     await setupRoutes(page);
-    await gotoReady(page, '/lk.html');
+    await gotoReady(page, '/lk/');
 
     await page.locator('.profile-edit').click();
     await page.locator('.profile-save-btn').click();
@@ -201,7 +201,7 @@ test('в ЛК ошибка сохранения профиля выводитс�
     page,
 }) => {
     await setupRoutes(page, { profilePatchStatus: 400 });
-    await gotoReady(page, '/lk.html');
+    await gotoReady(page, '/lk/');
 
     await page.locator('.profile-edit').click();
     await page.locator('.profile-save-btn').click();
@@ -220,7 +220,7 @@ test('в ЛК ошибка сохранения профиля выводитс�
 
 test('оранжевый текст в админском окне не перекрашивается', async ({ page }) => {
     await setupRoutes(page, { isOrganizer: true });
-    await gotoReady(page, '/admin.html');
+    await gotoReady(page, '/admin/');
 
     await page.locator('.create-event-btn').click();
 

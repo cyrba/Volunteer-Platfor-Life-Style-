@@ -177,7 +177,7 @@ function HomeEventCarousel({ authPromise }) {
             showNotice({
     text: 'Для записи на мероприятие необходимо авторизоваться!',
     onClose: () => {
-        redirectToLogin({ returnTo: 'lk.html' });
+        redirectToLogin({ returnTo: '/lk/' });
     },
 });
             return;
@@ -208,7 +208,7 @@ function HomeEventCarousel({ authPromise }) {
                 showNotice({
                     text: 'Сессия истекла. Войдите в аккаунт заново.',
                     onClose: () => {
-                        redirectToLogin({ returnTo: 'lk.html' });
+                        redirectToLogin({ returnTo: '/lk/' });
                     },
                 });
                 return;
@@ -252,7 +252,7 @@ function HomeEventCarousel({ authPromise }) {
                 showNotice({
                     text: error.message,
                     onClose: () => {
-                        redirectToLogin({ returnTo: 'lk.html' });
+                        redirectToLogin({ returnTo: '/lk/' });
                     },
                 });
                 return;

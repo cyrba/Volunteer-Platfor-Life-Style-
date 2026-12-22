@@ -182,7 +182,7 @@ function AdminEvents({ authPromise }) {
         <>
             <div className="all-events">
                 <div className="main-events-return">
-                    <a className="main-return" href="index.html">
+                    <a className="main-return" href="/">
                         Главная
                     </a>
                     <img src="images/palka.svg" alt="Палка" />

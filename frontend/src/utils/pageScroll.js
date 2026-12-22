@@ -2,14 +2,24 @@ const HASH_TARGET_TIMEOUT = 4000;
 const HASH_SETTLE_TIMEOUT = 3000;
 const PRELOADER_TIMEOUT = 2500;
 
-function getHashTarget() {
-    if (!window.location.hash) return null;
+function getTargetForHash(hash) {
+    if (!hash) return null;
 
     try {
-        return document.querySelector(window.location.hash);
+        return document.querySelector(hash);
     } catch {
         return null;
     }
+}
+
+function hideHashFromAddressBar() {
+    if (!window.location.hash) return;
+
+    history.replaceState(
+        history.state,
+        '',
+        window.location.pathname + window.location.search
+    );
 }
 
 function getTargetTop(target) {
@@ -35,8 +45,8 @@ function waitForPreloader() {
     });
 }
 
-function scrollToHash(behavior = 'smooth') {
-    const target = getHashTarget();
+function scrollToHash(hash, behavior = 'smooth') {
+    const target = getTargetForHash(hash);
 
     if (!target) return false;
 
@@ -48,8 +58,8 @@ function scrollToHash(behavior = 'smooth') {
     return true;
 }
 
-function waitForHashTarget(token, getToken) {
-    if (getHashTarget()) return Promise.resolve(true);
+function waitForHashTarget(token, getToken, hash) {
+    if (getTargetForHash(hash)) return Promise.resolve(true);
 
     return new Promise(resolve => {
         let finished = false;
@@ -68,7 +78,7 @@ function waitForHashTarget(token, getToken) {
                 return;
             }
 
-            if (getHashTarget()) finish(true);
+            if (getTargetForHash(hash)) finish(true);
         }
 
         const observer = new MutationObserver(tryFindTarget);
@@ -115,10 +125,10 @@ export function initPageScroll() {
         stopLayoutWatch = null;
     }
 
-    function watchLayout(token) {
+    function watchLayout(token, hash) {
         stopWatching();
 
-        const target = getHashTarget();
+        const target = getTargetForHash(hash);
 
         if (!target) return;
 
@@ -141,7 +151,7 @@ export function initPageScroll() {
         function realign() {
             if (stopped || scrollToken !== token) return;
 
-            const currentTarget = getHashTarget();
+            const currentTarget = getTargetForHash(hash);
 
             if (!currentTarget) return;
 
@@ -173,15 +183,17 @@ export function initPageScroll() {
     function alignToHash() {
         stopWatching();
 
-        if (!window.location.hash) return;
+        const hash = window.location.hash;
+        if (!hash) return;
 
         const token = ++scrollToken;
 
-        waitForHashTarget(token, () => scrollToken).then(found => {
+        waitForHashTarget(token, () => scrollToken, hash).then(found => {
             if (!found || scrollToken !== token) return;
 
-            scrollToHash('smooth');
-            watchLayout(token);
+            scrollToHash(hash, 'smooth');
+            hideHashFromAddressBar();
+            watchLayout(token, hash);
         });
     }
 

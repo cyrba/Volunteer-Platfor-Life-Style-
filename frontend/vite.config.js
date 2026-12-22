@@ -1,7 +1,8 @@
+import { copyFileSync, mkdirSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { viteStaticCopy } from 'vite-plugin-static-copy';
-import { resolve } from 'path';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 
@@ -48,10 +49,55 @@ function prerenderLayout() {
     };
 }
 
+const CLEAN_PAGES = ['admin', 'events', 'lk'];
+
+function cleanUrls() {
+    const getPageMatch = url => {
+        const [pathname, query] = (url || '').split('?');
+        const match = /^\/?(admin|events|lk)\/?$/.exec(pathname || '');
+        return { match, query };
+    };
+
+    return {
+        name: 'clean-urls',
+        configureServer(server) {
+            server.middlewares.use((req, _res, next) => {
+                const { match, query } = getPageMatch(req.url);
+                if (match) {
+                    req.url = `/${match[1]}.html${query ? `?${query}` : ''}`;
+                }
+                next();
+            });
+        },
+        configurePreviewServer(server) {
+            server.middlewares.use((req, _res, next) => {
+                const { match, query } = getPageMatch(req.url);
+                if (match) {
+                    req.url = `/${match[1]}/index.html${query ? `?${query}` : ''}`;
+                }
+                next();
+            });
+        },
+        closeBundle() {
+            const distDir = resolve(import.meta.dirname, 'dist');
+
+            for (const page of CLEAN_PAGES) {
+                const pageDir = join(distDir, page);
+                mkdirSync(pageDir, { recursive: true });
+                copyFileSync(
+                    join(distDir, `${page}.html`),
+                    join(pageDir, 'index.html')
+                );
+            }
+        },
+    };
+}
+
 export default defineConfig({
     plugins: [
         react(),
         prerenderLayout(),
+        cleanUrls(),
         viteStaticCopy({
             targets: [
                 {

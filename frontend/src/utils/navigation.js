@@ -1,12 +1,17 @@
 import { API_ORIGIN } from '../api/apiConfig.js';
 
-export const HOME_URL = 'index.html';
+export const HOME_URL = '/';
+export const PROFILE_URL = '/lk/';
 export const LOGIN_URL = `${API_ORIGIN}/api/auth/tpu`;
 export const LOGIN_RETURN_KEY = 'returnAfterLogin';
 export const ACTIVE_SESSION_KEY = 'activeSession';
 
-const ALLOWED_LOGIN_RETURN_TARGETS = new Set(['lk.html']);
+const ALLOWED_LOGIN_RETURN_TARGETS = new Set([PROFILE_URL, 'lk.html']);
 let redirecting = false;
+
+function normalizeLoginReturnTarget(target) {
+    return target === 'lk.html' ? PROFILE_URL : target;
+}
 
 function withSessionStorage(action) {
     try {
@@ -34,11 +39,13 @@ function navigate(url) {
     window.location.replace(target);
 }
 
-export function rememberLoginReturn(target = 'lk.html') {
-    if (!ALLOWED_LOGIN_RETURN_TARGETS.has(target)) return;
+export function rememberLoginReturn(target = PROFILE_URL) {
+    const normalizedTarget = normalizeLoginReturnTarget(target);
+
+    if (!ALLOWED_LOGIN_RETURN_TARGETS.has(normalizedTarget)) return;
 
     withSessionStorage(storage => {
-        storage.setItem(LOGIN_RETURN_KEY, target);
+        storage.setItem(LOGIN_RETURN_KEY, normalizedTarget);
     });
 }
 
@@ -46,9 +53,10 @@ export function getLoginReturnTarget() {
     const target = withSessionStorage(storage =>
         storage.getItem(LOGIN_RETURN_KEY)
     );
+    const normalizedTarget = normalizeLoginReturnTarget(target);
 
-    if (ALLOWED_LOGIN_RETURN_TARGETS.has(target)) {
-        return target;
+    if (ALLOWED_LOGIN_RETURN_TARGETS.has(normalizedTarget)) {
+        return normalizedTarget;
     }
 
     if (target) {
@@ -98,7 +106,7 @@ export function redirectToHome() {
     navigate(HOME_URL);
 }
 
-export function redirectToLogin({ returnTo = 'lk.html' } = {}) {
+export function redirectToLogin({ returnTo = PROFILE_URL } = {}) {
     rememberLoginReturn(returnTo);
     navigate(LOGIN_URL);
 }

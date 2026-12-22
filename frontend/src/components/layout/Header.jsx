@@ -4,30 +4,31 @@ import { initHeaderScroll } from '../../utils/pageScroll.js';
 import { useAuthState } from '../../utils/useAuthState.js';
 import {
     LOGIN_URL,
+    PROFILE_URL,
     rememberLoginReturn,
 } from '../../utils/navigation.js';
 
 const HOME_LINKS = [
-    { href: '#', label: 'Главная' },
-    { href: '#event', label: 'Мероприятия' },
-    { href: '#about-us', label: 'О нас' },
-    { href: '#advantages', label: 'Преимущества' },
+    { href: '/', label: 'Главная' },
+    { href: '/#event', label: 'Мероприятия' },
+    { href: '/#about-us', label: 'О нас' },
+    { href: '/#advantages', label: 'Преимущества' },
 ];
 
 const INNER_PAGE_LINKS = [
-    { href: 'index.html', label: 'Главная' },
-    { href: 'index.html#event', label: 'Мероприятия' },
-    { href: 'index.html#about-us', label: 'О нас' },
-    { href: 'index.html#advantages', label: 'Преимущества' },
+    { href: '/', label: 'Главная' },
+    { href: '/#event', label: 'Мероприятия' },
+    { href: '/#about-us', label: 'О нас' },
+    { href: '/#advantages', label: 'Преимущества' },
 ];
 
 const NAV_LINKS = {
     home: HOME_LINKS,
     events: [
-        { href: 'index.html', label: 'Главная' },
-        { href: '#event-title', label: 'Мероприятия' },
-        { href: 'index.html#about-us', label: 'О нас' },
-        { href: 'index.html#advantages', label: 'Преимущества' },
+        { href: '/', label: 'Главная' },
+        { href: '/events/#event-title', label: 'Мероприятия' },
+        { href: '/#about-us', label: 'О нас' },
+        { href: '/#advantages', label: 'Преимущества' },
     ],
     admin: INNER_PAGE_LINKS,
     lk: INNER_PAGE_LINKS,
@@ -45,15 +46,15 @@ function Header({ page = 'home', authPromise }) {
     const isAuthenticated = Boolean(auth.profile);
 
     const applicationsHref = isProfilePage
-        ? '#my-applications'
+        ? `${PROFILE_URL}#my-applications`
         : isAuthenticated
-            ? 'lk.html#my-applications'
+            ? `${PROFILE_URL}#my-applications`
             : LOGIN_URL;
 
     const profileHref = isProfilePage
-        ? 'lk.html'
+        ? PROFILE_URL
         : isAuthenticated
-            ? 'lk.html'
+            ? PROFILE_URL
             : LOGIN_URL;
 
     const profileLabel = isProfilePage || isAuthenticated
@@ -64,7 +65,7 @@ function Header({ page = 'home', authPromise }) {
 
     function handleLoginLinkClick(event) {
         if (event.currentTarget.getAttribute('href') === LOGIN_URL) {
-            rememberLoginReturn('lk.html');
+            rememberLoginReturn(PROFILE_URL);
         }
     }
 
@@ -87,7 +88,7 @@ function Header({ page = 'home', authPromise }) {
                     </a>
                     <div className="logo-mini-group">
                         <h1>
-                            <a href="index.html" className="mobile-home-link">
+                            <a href="/" className="mobile-home-link">
                                 ВОЛОНТЕРЫ
                             </a>
                         </h1>
