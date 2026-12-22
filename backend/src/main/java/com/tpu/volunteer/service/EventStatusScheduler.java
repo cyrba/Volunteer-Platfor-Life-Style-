@@ -1,6 +1,7 @@
 
 package com.tpu.volunteer.service;
 
+import com.tpu.volunteer.cache.EventCacheService;
 import com.tpu.volunteer.entity.Event;
 import com.tpu.volunteer.repository.EventRepository;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -16,9 +17,11 @@ import java.util.List;
 public class EventStatusScheduler {
 
     private final EventRepository eventRepository;
+    private final EventCacheService eventCacheService;
 
-    public EventStatusScheduler(EventRepository eventRepository) {
+    public EventStatusScheduler(EventRepository eventRepository, EventCacheService eventCacheService) {
         this.eventRepository = eventRepository;
+        this.eventCacheService = eventCacheService;
     }
 
     @Scheduled(fixedRate = 60000)
@@ -27,6 +30,7 @@ public class EventStatusScheduler {
         LocalDateTime now = LocalDateTime.now(ZoneId.of("Asia/Tomsk"));
 
         List<Event> eventsToComplete = new ArrayList<>();
+        boolean changed = false;
 
         List<Event> activeEvents =
                 eventRepository.findAllByStatus(Event.EventStatus.ACTIVE);
@@ -39,6 +43,7 @@ public class EventStatusScheduler {
                 eventsToComplete.add(event);
             } else if (!now.isBefore(event.getDateTime())) {
                 event.setStatus(Event.EventStatus.STARTED);
+                changed = true;
             }
         }
 
@@ -54,7 +59,14 @@ public class EventStatusScheduler {
             }
         }
 
-        completeEvents(eventsToComplete);
+        if (!eventsToComplete.isEmpty()) {
+            completeEvents(eventsToComplete);
+            changed = true;
+        }
+
+        if (changed) {
+            eventCacheService.evictAfterCommit(null, true);
+        }
     }
 
     private void completeEvents(List<Event> events) {

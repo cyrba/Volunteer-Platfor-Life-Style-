@@ -2,6 +2,8 @@
 package com.tpu.volunteer.service;
 
 import com.tpu.volunteer.DTO.*;
+import com.tpu.volunteer.cache.CachedEventResponse;
+import com.tpu.volunteer.cache.EventCacheService;
 import com.tpu.volunteer.entity.Event;
 import com.tpu.volunteer.entity.EventParticipant;
 import com.tpu.volunteer.entity.PointsTransaction;
@@ -9,6 +11,7 @@ import com.tpu.volunteer.entity.User;
 import com.tpu.volunteer.exception.InvalidInputException;
 import com.tpu.volunteer.exception.ResourceConflictException;
 import com.tpu.volunteer.exception.ResourceNotFoundException;
+import com.tpu.volunteer.messaging.VkChatOutbox;
 import com.tpu.volunteer.repository.EventParticipantRepository;
 import com.tpu.volunteer.repository.EventReminderRepository;
 import com.tpu.volunteer.repository.EventRepository;
@@ -51,6 +54,8 @@ public class EventService {
     private final UserRepository userRepository;
     private final PointsTransactionRepository pointsTransactionRepository;
     private final VkBotClient vkBotClient;
+    private final EventCacheService eventCacheService;
+    private final VkChatOutbox vkChatOutbox;
 
     public EventService(
             EventRepository eventRepository,
@@ -58,7 +63,9 @@ public class EventService {
             EventParticipantRepository eventParticipantRepository,
             EventReminderRepository eventReminderRepository,
             UserRepository userRepository,
-            PointsTransactionRepository pointsTransactionRepository, VkBotClient vkBotClient
+            PointsTransactionRepository pointsTransactionRepository,
+            VkBotClient vkBotClient,
+            EventCacheService eventCacheService, VkChatOutbox vkChatOutbox
     ) {
         this.eventRepository = eventRepository;
         this.fileStorageService = fileStorageService;
@@ -67,10 +74,18 @@ public class EventService {
         this.userRepository = userRepository;
         this.pointsTransactionRepository = pointsTransactionRepository;
         this.vkBotClient = vkBotClient;
+        this.eventCacheService = eventCacheService;
+        this.vkChatOutbox = vkChatOutbox;
     }
 
     public List<EventResponse> getAllEvents() {
+        return eventCacheService.getEventsList(this::loadAllEventsFromDb)
+                .stream()
+                .map(EventResponse::new)
+                .toList();
+    }
 
+    private List<CachedEventResponse> loadAllEventsFromDb() {
         Map<Long, Long> participantCounts =
                 eventParticipantRepository.countParticipantsByEvents()
                         .stream()
@@ -80,9 +95,10 @@ public class EventService {
                         ));
 
         return eventRepository.findAllByOrderByDateTimeDesc()
-                .stream().map(event -> {
+                .stream()
+                .map(event -> {
                     long currentParticipants = participantCounts.getOrDefault(event.getId(), 0L);
-                    return new EventResponse(event, currentParticipants);
+                    return CachedEventResponse.from(event, currentParticipants);
                 })
                 .toList();
     }
@@ -100,6 +116,7 @@ public class EventService {
         return new EventResponse(event, currentParticipants);
     }
 
+    @Transactional
     public Event createEvent(CreateEventRequest request, MultipartFile photo) {
         String photoPath = fileStorageService.saveImage(photo);
 
@@ -113,14 +130,13 @@ public class EventService {
                 photoPath
         );
 
-        eventRepository.save(event);
-        VkChatCreationResponse chat = vkBotClient.createChat(event.getTitle());
+        event.setVkChatStatus(Event.VkChatStatus.PENDING);
+        Event saved = eventRepository.save(event);
 
-        event.setVkChatId(chat.getChatId());
-        event.setVkPeerId(chat.getPeerId());
-        event.setVkInviteLink(chat.getInviteLink());
+        vkChatOutbox.requestChat(saved);
+        eventCacheService.evictAfterCommit(saved.getId(), true);
 
-        return eventRepository.save(event);
+        return saved;
     }
 
     private User getCurrentUser() {
@@ -156,6 +172,7 @@ public class EventService {
         EventParticipant participant = new EventParticipant(event, user);
 
         eventParticipantRepository.save(participant);
+        eventCacheService.evictAfterCommit(eventId, true);
 
         return new JoinEventResponse(event.getVkInviteLink());
     }
@@ -173,6 +190,7 @@ public class EventService {
         }
         eventReminderRepository.deleteByEventIdAndUserId(eventId, user.getId());
         eventParticipantRepository.deleteByEventIdAndUserId(eventId, user.getId());
+        eventCacheService.evictAfterCommit(eventId, true);
     }
 
     @Transactional
@@ -212,6 +230,7 @@ public class EventService {
         );
 
         eventRepository.delete(event);
+        eventCacheService.evictAfterCommit(id, true);
     }
 
     @Transactional
@@ -286,6 +305,7 @@ public class EventService {
             event.setStatus(ACTIVE);
         }
 
+        eventCacheService.evictAfterCommit(id, true);
         return event;
     }
 
@@ -321,6 +341,7 @@ public class EventService {
         }
 
         eventParticipantRepository.deleteByEventIdAndUserId(eventId, userId);
+        eventCacheService.evictAfterCommit(eventId, true);
     }
 
     private void addPoints(Event event, User user, int amount) {

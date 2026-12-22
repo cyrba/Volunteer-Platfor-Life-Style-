@@ -68,6 +68,13 @@ public class Event {
     public void setVkPeerId(Long vkPeerId) {
         this.vkPeerId = vkPeerId;
     }
+    public VkChatStatus getVkChatStatus() {
+        return vkChatStatus;
+    }
+
+    public void setVkChatStatus(VkChatStatus vkChatStatus) {
+        this.vkChatStatus = vkChatStatus;
+    }
 
     public void setVkInviteLink(String vkInviteLink) {
         this.vkInviteLink = vkInviteLink;
@@ -93,6 +100,14 @@ public class Event {
     private LocalDateTime pointsAwardedAt;
     @Enumerated(EnumType.STRING)
     private EventStatus status = EventStatus.ACTIVE;
+    public enum VkChatStatus {
+        PENDING,
+        CREATED,
+        FAILED
+    }
+    @JsonIgnore
+    @Enumerated(EnumType.STRING)
+    private VkChatStatus vkChatStatus;
 
 
     @PrePersist

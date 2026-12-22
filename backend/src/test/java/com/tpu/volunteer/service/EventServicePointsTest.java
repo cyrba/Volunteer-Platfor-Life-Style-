@@ -1,9 +1,11 @@
 package com.tpu.volunteer.service;
 
+import com.tpu.volunteer.cache.EventCacheService;
 import com.tpu.volunteer.entity.Event;
 import com.tpu.volunteer.entity.EventParticipant;
 import com.tpu.volunteer.entity.User;
 import com.tpu.volunteer.exception.ResourceConflictException;
+import com.tpu.volunteer.messaging.VkChatOutbox;
 import com.tpu.volunteer.repository.EventParticipantRepository;
 import com.tpu.volunteer.repository.EventReminderRepository;
 import com.tpu.volunteer.repository.EventRepository;
@@ -39,6 +41,7 @@ class EventServicePointsTest {
     private PointsTransactionRepository pointsTransactionRepository;
     private VkBotClient vkBotClient;
     private EventService eventService;
+    private VkChatOutbox vkChatOutbox;
 
     @BeforeEach
     void setUp() {
@@ -46,6 +49,7 @@ class EventServicePointsTest {
         eventParticipantRepository = mock(EventParticipantRepository.class);
         pointsTransactionRepository = mock(PointsTransactionRepository.class);
         vkBotClient = mock(VkBotClient.class);
+        vkChatOutbox = mock(VkChatOutbox.class);
 
         eventService = new EventService(
                 eventRepository,
@@ -54,7 +58,9 @@ class EventServicePointsTest {
                 mock(EventReminderRepository.class),
                 mock(UserRepository.class),
                 pointsTransactionRepository,
-                vkBotClient
+                vkBotClient,
+                mock(EventCacheService.class),
+                vkChatOutbox
         );
 
         ReflectionTestUtils.setField(eventService, "pointsPerHour", 10);

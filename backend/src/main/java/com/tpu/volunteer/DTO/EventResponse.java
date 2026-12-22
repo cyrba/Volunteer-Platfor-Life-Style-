@@ -1,5 +1,6 @@
 package com.tpu.volunteer.DTO;
 
+import com.tpu.volunteer.cache.CachedEventResponse;
 import com.tpu.volunteer.entity.Event;
 import lombok.Getter;
 
@@ -21,6 +22,8 @@ public class EventResponse {
     private final LocalDateTime updatedAt;
     private final String photoPath;
     private final String status;
+    private final String vkChatStatus;
+    private final String vkInviteLink;
 
     public EventResponse(Event event, long currentParticipants) {
         this.id = event.getId();
@@ -38,5 +41,28 @@ public class EventResponse {
         this.createdAt = event.getCreatedAt();
         this.updatedAt = event.getUpdatedAt();
         this.photoPath = event.getPhotoPath();
+        this.vkChatStatus = event.getVkChatStatus() == null
+                ? null : event.getVkChatStatus().name();
+        this.vkInviteLink = event.getVkInviteLink();
+    }
+
+    public EventResponse(CachedEventResponse cached) {
+        this.id = cached.id();
+        this.title = cached.title();
+        this.description = cached.description();
+        this.dateTime = cached.dateTime();
+        this.location = cached.location();
+        this.status = cached.status();
+
+        this.maxParticipants = cached.maxParticipants();
+        this.currentParticipants = cached.currentParticipants();
+        this.remainingPlaces = cached.remainingPlaces();
+
+        this.durationHours = cached.durationHours();
+        this.createdAt = cached.createdAt();
+        this.updatedAt = cached.updatedAt();
+        this.photoPath = cached.photoPath();
+        this.vkChatStatus = cached.vkChatStatus();
+        this.vkInviteLink = cached.vkInviteLink();
     }
 }

@@ -41,9 +41,11 @@ public class EventsConroller {
                              @RequestParam("photo") MultipartFile photo){
         return eventService.createEvent(request, photo);
     }
+
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.OK)
     public void deleteEvent(@PathVariable Long id){eventService.deleteEvent(id);}
+
     @PatchMapping(value = "/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @ResponseStatus(HttpStatus.OK)
     public Event updateEvent(
@@ -57,6 +59,7 @@ public class EventsConroller {
     public JoinEventResponse joinEvent(@PathVariable Long id) {
         return eventService.joinEvent(id);
     }
+
     @DeleteMapping("/{id}/join")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void cancelJoinEvent(@PathVariable Long id) {
