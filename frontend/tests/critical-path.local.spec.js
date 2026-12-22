@@ -335,7 +335,7 @@ test('критический путь: гость — каталог и поис
 
     // Внешний TPU OAuth в локальном стенде недоступен — проверяем только
     // факт перенаправления гостя из ЛК на страницу авторизации.
-    await context.route('https://voltpu.ru/**', route =>
+    await context.route(`${API_URL}/api/auth/tpu`, route =>
         route.fulfill({
             status: 200,
             contentType: 'text/html; charset=utf-8',
@@ -345,7 +345,7 @@ test('критический путь: гость — каталог и поис
 
     await page.goto('/lk/', { waitUntil: 'domcontentloaded' });
 
-    await expect(page).toHaveURL('https://voltpu.ru/api/auth/tpu', {
+    await expect(page).toHaveURL(`${API_URL}/api/auth/tpu`, {
         timeout: 15000,
     });
 });
