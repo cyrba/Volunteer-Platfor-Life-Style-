@@ -916,9 +916,10 @@ html {
 
 /* Заголовок */
 .events-title {
-    width: min(1340px, calc(100% - 100px));
+    width: fit-content;
+    max-width: calc(100% - 100px);
     font-size: 60px;
-    margin: 11px auto 0;
+    margin: 11px 0 0 50px;
     padding: 0;
     box-sizing: border-box;
 }
@@ -965,6 +966,11 @@ html {
     border-radius: 5px;
     color: #7A7A7A;
     font-family: "ALS Sirius";
+    transition: scale 0.2s ease;
+}
+
+.events-search:hover {
+    scale: 1.03;
 }
 
 .search-icon {
@@ -989,6 +995,11 @@ html {
 .events-search input::placeholder {
     color: #7A7A7A;
     opacity: 1;
+    transition: opacity 0.2s ease;
+}
+
+.events-search input:focus::placeholder {
+    opacity: 0;
 }
 
 .search-submit-btn {
@@ -4000,7 +4011,8 @@ select.study-input:disabled {
 
     /* Заголовок */
     .events-title {
-        width: auto;
+        width: fit-content;
+        max-width: calc(100% - 24px);
         margin: 10px 12px 24px;
         padding: 0;
         font-size: 27px;
@@ -5476,11 +5488,15 @@ header p {
 
 /* Оранжевый текст не перекрашивается, а увеличивается как кнопки */
 .TPU-text,
-.points-scale-labels span.active,
-.points-scale-levels span.active,
 .submit-event-btn {
     --text-hover-color: #FF7729;
     transition: color 0.2s ease, scale 0.2s ease;
+}
+
+/* Уровни волонтёра при наведении только меняют цвет */
+.points-scale-labels span.active:hover,
+.points-scale-levels span.active:hover {
+    color: #FF8945;
 }
 
 /* Оранжевый текст в модальных окнах сохраняет свой цвет при наведении */
@@ -5502,9 +5518,7 @@ header p {
 }
 
 .TPU-text:hover,
-.photo-label:hover,
-.points-scale-labels span.active:hover,
-.points-scale-levels span.active:hover {
+.photo-label:hover {
     scale: 1.05;
 }
 
@@ -5543,6 +5557,7 @@ header nav a,
     .main-return,
     .arrow-link,
     .mobile-home-link,
+    .events-search,
     :where(
         p,
         h1,
@@ -5578,10 +5593,9 @@ header nav a,
     header nav a:hover,
     img:hover,
     .hero-plaque:hover,
+    .events-search:hover,
     .TPU-text:hover,
-    .photo-label:hover,
-    .points-scale-labels span.active:hover,
-    .points-scale-levels span.active:hover {
+    .photo-label:hover {
         scale: 1;
     }
 

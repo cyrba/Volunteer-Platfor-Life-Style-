@@ -220,13 +220,17 @@ function ProfileEditModal({ profile, onClose, onSave }) {
     function handleDegreeChange(event) {
         const { value } = event.target;
 
-        setForm(prev => ({
-            ...prev,
-            degree: value,
-            ...(LOCKED_STUDY_DEGREES.has(value)
-                ? { school: '', groupUser: '', direction: '' }
-                : {}),
-        }));
+        setForm(prev => {
+            if (prev.degree === value) return prev;
+
+            return {
+                ...prev,
+                degree: value,
+                school: '',
+                groupUser: '',
+                direction: '',
+            };
+        });
     }
 
     function handleGroupChange(event) {
@@ -476,7 +480,7 @@ function ProfileEditModal({ profile, onClose, onSave }) {
                             title={form.school}
                             disabled
                         >
-                            <option value="">Выберите школу</option>
+                            <option value=""></option>
                             {SCHOOL_LABELS.map(label => (
                                 <option key={label} value={label}>
                                     {label}
