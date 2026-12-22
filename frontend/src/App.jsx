@@ -20,6 +20,7 @@ import EventDetailsModal from './components/events/EventDetailsModal.jsx';
 import {
     hasActiveSession,
     markActiveSession,
+    redirectAfterLoginIfNeeded,
     redirectToHome,
     redirectToLogin,
 } from './utils/navigation.js';
@@ -156,12 +157,13 @@ function App() {
                     if (hasActiveSession()) {
                         redirectToHome();
                     } else {
-                        redirectToLogin({ returnTo: '/lk/' });
+                        redirectToLogin();
                     }
                     return;
                 }
 
                 markActiveSession();
+                if (redirectAfterLoginIfNeeded()) return;
                 setProfile(userProfile);
 
             } catch (err) {

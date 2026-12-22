@@ -34,7 +34,7 @@ export function HomeAdvantagesButton({ authPromise }) {
             href={accountHref}
             className="advantages-button"
             onClick={() => {
-                if (!isAuthenticated) rememberLoginReturn(PROFILE_URL);
+                if (!isAuthenticated) rememberLoginReturn();
             }}
         >
             {isAuthenticated

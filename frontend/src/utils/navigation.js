@@ -2,15 +2,51 @@ import { API_ORIGIN } from '../api/apiConfig.js';
 
 export const HOME_URL = '/';
 export const PROFILE_URL = '/lk/';
+export const EVENTS_URL = '/events/';
+export const ADMIN_URL = '/admin/';
 export const LOGIN_URL = `${API_ORIGIN}/api/auth/tpu`;
 export const LOGIN_RETURN_KEY = 'returnAfterLogin';
 export const ACTIVE_SESSION_KEY = 'activeSession';
 
-const ALLOWED_LOGIN_RETURN_TARGETS = new Set([PROFILE_URL, 'lk.html']);
+const ALLOWED_LOGIN_RETURN_PATHS = new Set([
+    HOME_URL,
+    PROFILE_URL,
+    EVENTS_URL,
+    ADMIN_URL,
+]);
+const LEGACY_LOGIN_RETURN_PATHS = {
+    '/index.html': HOME_URL,
+    '/lk.html': PROFILE_URL,
+    '/events.html': EVENTS_URL,
+    '/admin.html': ADMIN_URL,
+};
 let redirecting = false;
 
+function getCurrentPageTarget() {
+    return `${window.location.pathname}${window.location.search}${window.location.hash}`;
+}
+
 function normalizeLoginReturnTarget(target) {
-    return target === 'lk.html' ? PROFILE_URL : target;
+    if (typeof target !== 'string' || !target) return null;
+
+    try {
+        const url = new URL(target, window.location.origin);
+
+        if (url.origin !== window.location.origin) return null;
+
+        let pathname =
+            LEGACY_LOGIN_RETURN_PATHS[url.pathname] ?? url.pathname;
+
+        if (!pathname.endsWith('/')) {
+            pathname = `${pathname}/`;
+        }
+
+        if (!ALLOWED_LOGIN_RETURN_PATHS.has(pathname)) return null;
+
+        return `${pathname}${url.search}${url.hash}`;
+    } catch {
+        return null;
+    }
 }
 
 function withSessionStorage(action) {
@@ -39,10 +75,10 @@ function navigate(url) {
     window.location.replace(target);
 }
 
-export function rememberLoginReturn(target = PROFILE_URL) {
+export function rememberLoginReturn(target = getCurrentPageTarget()) {
     const normalizedTarget = normalizeLoginReturnTarget(target);
 
-    if (!ALLOWED_LOGIN_RETURN_TARGETS.has(normalizedTarget)) return;
+    if (!normalizedTarget) return;
 
     withSessionStorage(storage => {
         storage.setItem(LOGIN_RETURN_KEY, normalizedTarget);
@@ -55,7 +91,7 @@ export function getLoginReturnTarget() {
     );
     const normalizedTarget = normalizeLoginReturnTarget(target);
 
-    if (ALLOWED_LOGIN_RETURN_TARGETS.has(normalizedTarget)) {
+    if (normalizedTarget) {
         return normalizedTarget;
     }
 
@@ -82,6 +118,27 @@ export function consumeLoginReturnTarget() {
     return target;
 }
 
+export function redirectAfterLoginIfNeeded() {
+    const target = consumeLoginReturnTarget();
+
+    if (!target) return false;
+
+    let targetUrl = target;
+
+    try {
+        targetUrl = new URL(target, window.location.origin).href;
+    } catch {
+        return false;
+    }
+
+    if (targetUrl === window.location.href) {
+        return false;
+    }
+
+    navigate(target);
+    return true;
+}
+
 export function markActiveSession() {
     withSessionStorage(storage => {
         storage.setItem(ACTIVE_SESSION_KEY, '1');
@@ -106,7 +163,7 @@ export function redirectToHome() {
     navigate(HOME_URL);
 }
 
-export function redirectToLogin({ returnTo = PROFILE_URL } = {}) {
-    rememberLoginReturn(returnTo);
+export function redirectToLogin({ returnTo } = {}) {
+    rememberLoginReturn(returnTo ?? getCurrentPageTarget());
     navigate(LOGIN_URL);
 }

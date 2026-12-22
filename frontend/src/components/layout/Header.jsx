@@ -65,7 +65,7 @@ function Header({ page = 'home', authPromise }) {
 
     function handleLoginLinkClick(event) {
         if (event.currentTarget.getAttribute('href') === LOGIN_URL) {
-            rememberLoginReturn(PROFILE_URL);
+            rememberLoginReturn();
         }
     }
 
