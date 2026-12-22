@@ -26,7 +26,8 @@ function Footer() {
                                 на источник обязательна
                             </p>
                             <p>
-                                Нашли ошибку? Выделите ее и нажмите Ctrl+Enter
+                                Нашли ошибку? Напишите нам:{' '}
+                                <a href="mailto:kmt7@tpu.ru">kmt7@tpu.ru</a>
                             </p>
                         </div>
                     </div>
