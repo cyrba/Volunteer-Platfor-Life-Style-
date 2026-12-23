@@ -7,6 +7,7 @@ on:
       - frontend-code
     paths:
       - 'frontend/playwright-report-local/**'
+      - 'frontend/playwright-report-staging/**'
       - '.github/workflows/deploy-playwright-report.yml'
 
 concurrency:
@@ -25,8 +26,9 @@ jobs:
 
       - name: Prepare report
         run: |
-          mkdir -p public
+          mkdir -p public/staging
           cp -r frontend/playwright-report-local/. public/
+          cp -r frontend/playwright-report-staging/. public/staging/
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3

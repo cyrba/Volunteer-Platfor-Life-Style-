@@ -105,23 +105,11 @@
 | Организатор | Редактирование и удаление | изменение полей мероприятия через админку, проверка в каталоге и API, отмена и подтверждение удаления |
 | Организатор | Участники | просмотр записавшегося волонтёра в списке участников и снятие его записи через админку |
 
-Тесты находятся в `frontend/tests/user.staging.spec.js` и `frontend/tests/organizer.staging.spec.js`; общие шаги OAuth-входа, API-запросов, уведомлений и работы с мероприятиями вынесены в `frontend/tests/helpers/`.
+Тесты — `frontend/tests/user.staging.spec.js` и `frontend/tests/organizer.staging.spec.js`, общие хелперы — `frontend/tests/helpers/`.
 
-Для staging-тестов нужны две учётные записи ТПУ: волонтёра (`VOLUNTEER`) и организатора (`ORGANIZER`). Переменные задаются в окружении или в `frontend/.env` / `frontend/.env.staging` (шаблон — `frontend/.env.example`; `.env*` в `.gitignore`, кроме шаблона). Для совместимости также поддерживается имя `TEST_ORGANZATION_EMAIL`.
+Для запуска нужны аккаунты ТПУ волонтёра (`VOLUNTEER`) и организатора (`ORGANIZER`). Переменные `TEST_USER_EMAIL`, `TEST_USER_PASSWORD`, `TEST_ORGANIZATION_EMAIL`, `TEST_ORGANIZATION_PASSWORD` задаются в окружении или в `frontend/.env` / `frontend/.env.staging` (шаблон — `frontend/.env.example`); для совместимости поддерживается `TEST_ORGANZATION_EMAIL`.
 
-```dotenv
-TEST_USER_EMAIL=
-TEST_USER_PASSWORD=
-TEST_ORGANIZATION_EMAIL=
-TEST_ORGANIZATION_PASSWORD=
-```
-
-- адрес стенда по умолчанию — `https://voltpu.ru`, переопределяется через `STAGING_BASE_URL` или `STAGING_URL`;
-- адрес API по умолчанию совпадает с адресом стенда, переопределяется через `STAGING_API_URL`;
-- переменные процесса имеют приоритет над значениями из `.env` и `.env.staging`;
-- тесты запускаются последовательно (`workers: 1`), создают только мероприятия с уникальными названиями `E2E staging ...` и удаляют созданные мероприятия и записи участников в `finally`, даже при падении сценария;
-- для нестабильных ответов стенда включены один повтор теста и повтор сетевых запросов;
-- HTML-отчёт сохраняется в `frontend/playwright-report-staging/index.html`.
+Стенд по умолчанию — <https://voltpu.ru> (`STAGING_BASE_URL` / `STAGING_URL`), API — `STAGING_API_URL`. Тесты запускаются последовательно, создают мероприятия `E2E staging ...` и удаляют созданные данные в `finally`.
 
 ### Подготовка окружения
 
@@ -162,7 +150,8 @@ cd frontend && npm run test:staging                                    # staging
 
 ### Отчёты
 
-- HTML-отчёт — <https://cyrba.github.io/Volunteer-Platform-Life-Style/> (исходник для деплоя — `frontend/playwright-report-local/index.html`).
+- [HTML-отчёт локальных тестов](https://cyrba.github.io/Volunteer-Platform-Life-Style/) — исходник `frontend/playwright-report-local/index.html`.
+- [HTML-отчёт staging-тестов](https://cyrba.github.io/Volunteer-Platform-Life-Style/staging/) — исходник `frontend/playwright-report-staging/index.html`.
 
 ---
 

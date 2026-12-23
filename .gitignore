@@ -19,7 +19,6 @@ node_modules/
 /frontend/.vite/
 
 # Playwright
-/frontend/playwright-report-staging/
 /frontend/test-results/
 
 # Логи
