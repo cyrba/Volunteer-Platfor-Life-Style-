@@ -55,6 +55,12 @@
 
 ---
 
+## Презентация
+
+[Скачать презентацию проекта (PPTX, 30 МБ)](https://codelab.tpu.ru/dvz25/volunteer-platform/-/raw/main/docs/Sayt_volonterov_TPU_Zhulevich_D.pptx?inline=false)
+
+---
+
 ## Критический путь пользователя (волонтёра)
 
 Основной сценарий — запись волонтёра на мероприятие. Подробное описание — в `docs/critical-path.md`.
@@ -90,13 +96,26 @@
 | Ограничения записи | повторная запись, отсутствие мест, отмена незарегистрированным, прошедшее и несуществующее мероприятие |
 | Неавторизованный пользователь | просмотр и поиск мероприятий, запись без входа и перенаправление на страницу входа |
 
-### Staging-тест
+### Staging-тесты
 
-Конфигурация — `frontend/playwright.staging.config.js`.
+Конфигурация — `frontend/playwright.staging.config.js`. Тесты работают с реальным стендом <https://voltpu.ru>, входят через форму ТПУ OAuth и не используют локальную БД или подмену авторизации.
 
-| Сценарий | Что проверяет |
-| --- | --- |
-| Критический путь волонтёра | вход через OAuth ТПУ, каталог и выбор мероприятия, запись, проверка в личном кабинете, отмена записи и проверка через API на <https://voltpu.ru>; нужна учётная запись волонтёра (`VOLUNTEER`), учётные данные задаются через `TEST_USER_EMAIL` и `TEST_USER_PASSWORD` |
+| Роль | Сценарий | Что проверяет |
+| --- | --- | --- |
+| Волонтёр | Запись и отмена | вход через OAuth ТПУ, поиск мероприятия в каталоге, запись, отображение в личном кабинете, отмена записи и проверка через API |
+| Волонтёр | Каталог | пагинация, поиск, пустой результат, карточка мероприятия и запрет записи на завершённое мероприятие |
+| Волонтёр | Личный кабинет | профиль, баллы, список моих мероприятий, валидация редактирования телефона без сохранения, выход из аккаунта |
+| Волонтёр | Доступ к админке | обычный пользователь не получает доступ к `/admin/` и получает `403` от `/api/auth/admin-access` |
+| Организатор | Доступ к админке | вход через OAuth ТПУ, доступ к `/admin/`, поиск по мероприятиям |
+| Организатор | Создание мероприятия | создание мероприятия с фотографией через админку, проверка обязательного фото, появление в админке и публичном каталоге |
+| Организатор | Редактирование и удаление | изменение полей мероприятия через админку, проверка в каталоге и API, отмена и подтверждение удаления |
+| Организатор | Участники | просмотр записавшегося волонтёра в списке участников и снятие его записи через админку |
+
+Тесты — `frontend/tests/user.staging.spec.js` и `frontend/tests/organizer.staging.spec.js`, общие хелперы — `frontend/tests/helpers/`.
+
+Для запуска нужны аккаунты ТПУ волонтёра (`VOLUNTEER`) и организатора (`ORGANIZER`). Переменные `TEST_USER_EMAIL`, `TEST_USER_PASSWORD`, `TEST_ORGANIZATION_EMAIL`, `TEST_ORGANIZATION_PASSWORD` задаются в окружении или в `frontend/.env` / `frontend/.env.staging` (шаблон — `frontend/.env.example`); для совместимости поддерживается `TEST_ORGANZATION_EMAIL`.
+
+Стенд по умолчанию — <https://voltpu.ru> (`STAGING_BASE_URL` / `STAGING_URL`), API — `STAGING_API_URL`. Тесты запускаются последовательно, создают мероприятия `E2E staging ...` и удаляют созданные данные в `finally`.
 
 ### Подготовка окружения
 
@@ -133,11 +152,12 @@ cd frontend && npm run test:staging                                    # staging
 ```
 
 - адреса переопределяются через `LOCAL_FRONTEND_URL` и `LOCAL_API_URL`, параметры БД — через `PGHOST`, `PGPORT`, `PGUSER`, `PGPASSWORD`, `PGDATABASE` и `PSQL_BIN`;
-- staging-тест работает с <https://voltpu.ru> и требует `TEST_USER_EMAIL` и `TEST_USER_PASSWORD` от учётной записи волонтёра (`VOLUNTEER`) в окружении или в `frontend/.env`.
+- staging-тесты работают с <https://voltpu.ru> и требуют `TEST_USER_EMAIL` и `TEST_USER_PASSWORD` от учётной записи волонтёра (`VOLUNTEER`), а также `TEST_ORGANIZATION_EMAIL` и `TEST_ORGANIZATION_PASSWORD` от учётной записи организатора (`ORGANIZER`) в окружении или в `frontend/.env`.
 
 ### Отчёты
 
-- HTML-отчёт — <https://cyrba.github.io/Volunteer-Platform-Life-Style/> (исходник для деплоя — `frontend/playwright-report-local/index.html`).
+- [HTML-отчёт локальных тестов](https://cyrba.github.io/Volunteer-Platform-Life-Style/) — исходник `frontend/playwright-report-local/index.html`.
+- [HTML-отчёт staging-тестов](https://cyrba.github.io/Volunteer-Platform-Life-Style/staging/) — исходник `frontend/playwright-report-staging/index.html`.
 
 ---
 
