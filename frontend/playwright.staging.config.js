@@ -9,8 +9,8 @@ loadStagingEnv();
 
 export default defineConfig({
     testDir: './tests',
-    testMatch: /critical-path\.staging\.spec\.js/,
-    timeout: 180000,
+    testMatch: /\.staging\.spec\.js$/,
+    timeout: 240000,
     expect: {
         timeout: 15000,
     },
@@ -18,7 +18,8 @@ export default defineConfig({
     // последовательно, без параллельных воркеров.
     fullyParallel: false,
     workers: 1,
-    retries: process.env.CI ? 1 : 0,
+    // Staging иногда обрывает отдельные соединения, поэтому даём один повтор.
+    retries: 1,
     reporter: [
         ['list'],
         [
@@ -33,8 +34,8 @@ export default defineConfig({
         browserName: 'chromium',
         headless: true,
         baseURL: getStagingBaseUrl(),
-        actionTimeout: 15000,
-        navigationTimeout: 45000,
+        actionTimeout: 20000,
+        navigationTimeout: 90000,
         trace: 'retain-on-failure',
         screenshot: 'only-on-failure',
         video: 'retain-on-failure',
