@@ -137,7 +137,7 @@ cd frontend && npm run test:staging                                    # staging
 
 ### Отчёты
 
-- HTML-отчёт — <https://cyrba.github.io/Volunteer-Platfor-Life-Style-/> (исходник для деплоя — `frontend/playwright-report-local/index.html`).
+- HTML-отчёт — <https://cyrba.github.io/Volunteer-Platform-Life-Style/> (исходник для деплоя — `frontend/playwright-report-local/index.html`).
 
 ---
 
