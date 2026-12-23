@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react';
 import { initHeaderScroll } from '../../utils/pageScroll.js';
 import { useAuthState } from '../../utils/useAuthState.js';
 import {
+    HOME_URL,
     LOGIN_URL,
     PROFILE_URL,
     rememberLoginReturn,
@@ -69,6 +70,22 @@ function Header({ page = 'home', authPromise }) {
         }
     }
 
+    function handleHomeLinkClick(event) {
+        if (page !== 'home') return;
+
+        event.preventDefault();
+
+        if (window.location.hash) {
+            history.replaceState(
+                history.state,
+                '',
+                window.location.pathname + window.location.search
+            );
+        }
+
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
     return (
         <header ref={headerRef}>
             <div className="header-vector"></div>
@@ -97,7 +114,15 @@ function Header({ page = 'home', authPromise }) {
                 </div>
                 <nav>
                     {navLinks.map(link => (
-                        <a key={`${page}-${link.href}`} href={link.href}>
+                        <a
+                            key={`${page}-${link.href}`}
+                            href={link.href}
+                            onClick={
+                                link.href === HOME_URL
+                                    ? handleHomeLinkClick
+                                    : undefined
+                            }
+                        >
                             {link.label}
                         </a>
                     ))}
