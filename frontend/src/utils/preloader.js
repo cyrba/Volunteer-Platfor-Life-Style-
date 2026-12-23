@@ -3,9 +3,6 @@ const PRELOADER_SELECTOR = '#preloader';
 const LOGO_SELECTOR = '.preloader-logo';
 const SLICE_SELECTOR = '.preloader-slice';
 
-// TEMP: экран загрузки временно отключён. Вернуть true, чтобы включить снова.
-const PRELOADER_ENABLED = false;
-
 const FINISH_DELAY = 120;
 const REMOVE_DELAY = 350;
 const MIN_DISPLAY_TIME = 200;
@@ -317,13 +314,6 @@ function markBaseReady() {
  */
 export function initPreloader({ page = 'home' } = {}) {
     if (initialized) {
-        return;
-    }
-
-    if (!PRELOADER_ENABLED) {
-        document.querySelector(PRELOADER_SELECTOR)?.remove();
-        initialized = true;
-        isHidden = true;
         return;
     }
 
