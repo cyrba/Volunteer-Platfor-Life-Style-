@@ -1,0 +1,71 @@
+/* ГЛАВНАЯ СТРАНИЦА: О НАС */
+
+/*#region О НАС*/
+/* секция о нас */
+.about-us {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    position: relative;
+    width: 100%;
+    box-sizing: border-box;
+
+    min-height: 627px;
+    padding: 30px 70px 60px 0;
+}
+
+/* текстовая колонка */
+.about-us-column {
+    width: 727px;
+    flex-shrink: 0;
+    margin-left: 66px;
+    transform: translateY(-35px);
+}
+
+/* заголовок и описание */
+.about-title{
+    color: #000000;
+    font-size: 53px;
+    white-space: nowrap;
+    line-height: 1.2;
+}
+
+.about-text1{
+    color: #000000;
+    font-size: 32px;
+    margin-top: 40px;
+    white-space: nowrap;
+    font-size: 35px;
+}
+
+.about-text2{
+    margin-top: 35px;
+    font-size: 27px;
+}
+
+/* кнопка подробнее */
+.about-button{
+    display: inline-block;
+    padding: 15px 60px;
+    border-radius: 0.85px;
+    text-decoration: none;
+    background-color: #FF7729;
+    font-size: 21px;
+    font-weight: bold;
+    color: #FFFFFF;
+    margin-top: 50px;
+    white-space: nowrap;
+}
+
+/* фотография секции */
+.about-img {
+    position: static;
+    display: block;
+    width: 507px;
+    height: 507px;
+    flex-shrink: 0;
+    object-fit: cover;
+    border-radius: 20px;  
+}
+/*#endregion*/

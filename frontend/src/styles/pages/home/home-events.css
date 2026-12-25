@@ -1,0 +1,39 @@
+/* ГЛАВНАЯ СТРАНИЦА: БЛОК МЕРОПРИЯТИЙ */
+
+/*#region МЕРОПРИЯТИЯ*/
+/* заголовок раздела и стрелка */
+.event-title1 {
+    display: flex;
+    align-items: center;
+    margin: 93px 28px 45px 66px;
+}
+
+.event-title2 {
+    color: #000000;
+    margin: 0;
+    font-size: 53px;
+    white-space: nowrap;
+    line-height: 1.2;
+}
+
+.arrow {
+    width: 65px;
+    height: auto;
+    margin-left: 20px;
+    display: block;
+}
+
+/* горизонтальная лента мероприятий */
+.event-list {
+    display: flex;
+    gap: 18px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    margin: 0px 0px 120px;
+    padding: 0px;
+    scrollbar-width: none;
+    scroll-behavior: smooth;
+}
+.event-list::-webkit-scrollbar {
+    display: none;
+}

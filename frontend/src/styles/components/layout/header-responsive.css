@@ -1,0 +1,105 @@
+/* ШАПКА САЙТА: МОБИЛЬНАЯ АДАПТАЦИЯ */
+
+@media screen and (max-width: 600px) {
+
+    /* ШАПКА */
+
+    /* ссылка-логотип на главную */
+    .logo-mini-group h1 a.mobile-home-link,
+    .logo-mini-group h1 a.mobile-home-link:visited,
+    .logo-mini-group h1 a.mobile-home-link:hover,
+    .logo-mini-group h1 a.mobile-home-link:active {
+        color: inherit;
+        text-decoration: none;
+    }
+
+    /* шапка на мобильном */
+    header {
+        height: 67px;
+        width: 100%;
+        box-shadow: 0 1px 15px rgba(0, 0, 0, 0.12);
+    }
+
+    /* внутренний контейнер шапки */
+    .header-inner {
+        width: 100%;
+        height: 67px;
+        padding: 0 18px;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        transform: none;
+        box-sizing: border-box;
+    }
+
+    /* Скрываем ненужные на мобильном элементы */
+
+    .VK-header,
+    header nav,
+    .btn-applications {
+        display: none;
+    }
+
+    .header-vector {
+        display: none;
+    }
+
+    /* группа логотипа */
+    .logo-group {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .logo-group a {
+        display: flex;
+        align-items: center;
+    }
+
+    /* размер логотипа */
+    header img.header-logo {
+        width: 36px;
+        height: 36px;
+        object-fit: contain;
+        margin: 0;
+    }
+
+    /* подпись рядом с логотипом */
+    .logo-mini-group {
+        letter-spacing: 0.08em;
+    }
+
+    /* мобильная ссылка на главную */
+    .mobile-home-link {
+    color: inherit;
+    text-decoration: none;
+}
+
+    /* заголовок шапки */
+    header h1 {
+        font-size: 15px;
+        margin: 0 0 3px;
+        line-height: 1.1;
+    }
+
+    header p {
+        font-size: 6px;
+        margin: 0;
+    }
+
+    /* кнопки в шапке */
+    .header-buttons {
+        margin: 0;
+        gap: 0;
+    }
+
+    /* кнопка профиля */
+    .btn-profile {
+        display: inline-block;
+        padding: 6px 12px;
+        font-size: 11px;
+        border-radius: 2px;
+        white-space: nowrap;
+    }
+}

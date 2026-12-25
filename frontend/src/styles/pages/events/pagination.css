@@ -1,0 +1,79 @@
+/* СТРАНИЦА МЕРОПРИЯТИЙ: ПАГИНАЦИЯ */
+
+/*#region ПАГИНАЦИЯ*/
+
+/* контейнер пагинации */
+.pagination {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 1226px;
+    min-width: 1226px;
+    max-width: 1226px;
+    height: 58px;
+    box-sizing: border-box;
+    margin: 45px auto 60px;
+}
+
+/* группа кнопок по центру */
+.pagination-controls {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    z-index: 10;
+}
+
+/* Кнопки переключения */
+.page-arrow {
+    box-sizing: border-box;
+    width: 55.69px;
+    height: 55.69px;
+    background: #FFF5EC;
+    border: 1px solid #F29443;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    padding: 0;
+}
+
+/* стрелка внутри круглой кнопки */
+.page-arrow img {
+    width: auto;
+    height: 20px;
+}
+
+/* номер страницы */
+.page-number {
+    box-sizing: border-box;
+    width: 72.64px;
+    height: 58.11px;
+    background: #FFF5EC;
+    border: 1px solid #F29443;
+    border-radius: 60px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: #000;
+    cursor: pointer;
+    font-size: 24px;
+    font-family: 'ALS Sirius';
+}
+
+/* активная страница */
+.page-number.active {
+    background: linear-gradient(
+        52.43deg,
+        #FFF5EC -15.31%,
+        #FFCC96 95.29%
+    );
+}
+
+/*#endregion*/

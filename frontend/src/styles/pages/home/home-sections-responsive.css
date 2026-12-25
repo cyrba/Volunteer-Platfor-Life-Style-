@@ -1,0 +1,372 @@
+/* ГЛАВНАЯ СТРАНИЦА: МОБИЛЬНАЯ АДАПТАЦИЯ СЕКЦИЙ */
+
+/* МЕРОПРИЯТИЯ */
+
+@media screen and (max-width: 600px) {
+
+    /* отступ блока мероприятий */
+    .event {
+        width: 100%;
+        margin-top: 49px;
+    }
+
+    /* заголовок раздела и стрелка */
+    .event-title1 {
+        display: flex;
+        align-items: center;
+        margin: 0 18px 22px;
+        gap: 12px;
+    }
+
+    .event-title2 {
+        font-size: 30px;
+        line-height: 1.2;
+        white-space: nowrap;
+    }
+
+    .arrow {
+        width: 35px;
+        height: auto;
+        margin-left: 0;
+    }
+
+    /* лента мероприятий с затуханием краёв */
+    .event-wrapper {
+        position: relative;
+        min-height: 323px;
+        margin: 0 15px !important;
+        overflow: hidden;
+        -webkit-mask-image: linear-gradient(to right,
+                black 0,
+                black calc(100% - 25px),
+                transparent 100%);
+        mask-image: linear-gradient(to right,
+                black 0,
+                black calc(100% - 25px),
+                transparent 100%);
+    }
+
+    .event-wrapper.scrolled {
+        margin: 0 15px !important;
+        -webkit-mask-image: linear-gradient(to right,
+                transparent 0,
+                black 25px,
+                black calc(100% - 25px),
+                transparent 100%);
+        mask-image: linear-gradient(to right,
+                transparent 0,
+                black 25px,
+                black calc(100% - 25px),
+                transparent 100%);
+    }
+
+    .event-wrapper.scrolled.at-end {
+        margin: 0 15px !important;
+        -webkit-mask-image: linear-gradient(to right,
+                transparent 0,
+                black 25px,
+                black 100%);
+        mask-image: linear-gradient(to right,
+                transparent 0,
+                black 25px,
+                black 100%);
+    }
+
+    /* горизонтальная лента карточек */
+    .event-list,
+    #mainEventList {
+        padding: 8px 15px;
+        margin: 0px 0px 49px;
+    }
+
+    /* карточка мероприятия */
+    .event-card {
+        width: 194.95px;
+        min-width: 194.95px;
+        height: 258.15px;
+        border-radius: 9px;
+    }
+
+    .png1 {
+        height: 127px;
+        min-height: 127px;
+    }
+
+    /* содержимое карточки */
+    .event-info {
+        padding: 0 10px 10px;
+        display: block;
+    }
+
+    .event-date {
+        font-size: 8px;
+        margin: 7px 0 5px;
+    }
+
+    /* заголовок мероприятия */
+    .event-card h3 {
+        font-size: 11.6px;
+        margin-bottom: 7px;
+    }
+
+    /* описание мероприятия */
+    .event-description {
+        font-size: 8px;
+        line-height: 1.3;
+        height: 20px;
+        min-height: 20px;
+        margin-bottom: 9px;
+    }
+
+    /* адрес мероприятия */
+    .event-adress {
+        font-size: 8px;
+        margin: 0px;
+    }
+
+    .event-adress img {
+        width: 13px;
+        height: 13px;
+    }
+
+    /* разделитель */
+    .event-vector {
+        margin: 0;
+    }
+
+    /* кнопка Подробнее */
+    .event-button {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: 26px;
+        min-height: 28px;
+        box-sizing: border-box;
+
+        font-size: 12px;
+        line-height: 1;
+        text-align: center;
+
+        border-radius: 5.58px;
+        padding: 0;
+    }
+
+    /* О НАС */
+
+    /* секция о нас */
+    .about-us {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        justify-content: flex-start;
+        width: 100%;
+        min-height: 0;
+        padding: 0 18px;
+        box-sizing: border-box;
+    }
+
+    /* текстовая колонка */
+    .about-us-column {
+        width: 100%;
+        flex-shrink: 1;
+        margin: 0;
+        transform: none;
+        display: contents;
+    }
+
+    /* заголовок и описание */
+    .about-title {
+        font-size: 30px;
+        line-height: 1.2;
+        margin: 0 0 22px;
+        order: 1;
+    }
+
+    .about-text1 {
+        font-size: 17px;
+        line-height: 1.25;
+        margin: 0 0 12px;
+        white-space: normal;
+        order: 2;
+    }
+
+    .about-text2 {
+        font-size: 12.28px;
+        line-height: 1.5;
+        margin: 0 0 22px;
+        order: 3;
+    }
+
+    .about-text2 br {
+        display: none;
+    }
+
+    /* кнопка Подробнее */
+    .about-button {
+        display: none;
+    }
+
+    /* фотография секции */
+    .about-img {
+        display: block;
+        position: static;
+        width: 250px;
+        height: auto;
+        aspect-ratio: 1 / 1;
+        flex-shrink: 0;
+        object-fit: cover;
+        border-radius: 14px;
+        order: 4;
+        align-self: center;
+    }
+
+    /* ПРЕИМУЩЕСТВА */
+
+    /* секция преимуществ */
+    .advantages {
+        position: relative;
+        width: 100%;
+        min-height: 0;
+        box-sizing: border-box;
+        padding: 49px 12px 49px;
+    }
+
+    /* заголовок и вводный текст */
+    .advantages-title {
+        color: #000;
+        font-size: 23px;
+        font-weight: 700;
+        line-height: 1.2;
+        margin: 0 0 22px;
+    }
+
+    .advantages-text1 {
+        color: #000;
+        font-size: 17px;
+        font-weight: 700;
+        line-height: 1.2;
+        margin: 0 0 22px;
+    }
+
+    /* сетка преимуществ */
+    .advantages-grid {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        width: 100%;
+    }
+
+    /* строки преимуществ */
+    .advantages-row {
+        display: grid;
+        align-items: center;
+        gap: 2.5%;
+        width: 100%;
+    }
+
+    /* индивидуальные пропорции строк */
+    .row-1 {
+        grid-template-columns: 28% 1fr;
+    }
+
+    .row-2 {
+        grid-template-columns: 60% 1fr;
+    }
+
+    .row-3 {
+        grid-template-columns: 58% 1fr;
+    }
+
+    /* плашка преимущества */
+    .advantage-item {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-sizing: border-box;
+        width: 100%;
+        min-width: 0;
+        min-height: 26px;
+        padding: 5px 7px;
+        gap: 5px;
+        border-radius: 9px;
+        font-size: 10px;
+        line-height: 1.2;
+        color: #000;
+        text-align: center;
+        white-space: nowrap;
+    }
+
+    .advantage-item::before {
+        content: "";
+        width: 4px;
+        height: 4px;
+        min-width: 4px;
+        border-radius: 50%;
+    }
+
+    .row-1 .advantage-item:first-child::before,
+    .row-2 .advantage-item:last-child::before,
+    .row-3 .advantage-item:first-child::before {
+        background: #BE6838;
+    }
+
+    .row-1 .advantage-item:last-child::before,
+    .row-2 .advantage-item:first-child::before,
+    .row-3 .advantage-item:last-child::before {
+        background: #D9A670;
+    }
+
+    .row-1 .advantage-item:first-child,
+    .row-2 .advantage-item:last-child,
+    .row-3 .advantage-item:first-child {
+        background: #FF9860;
+    }
+
+    .row-1 .advantage-item:last-child,
+    .row-2 .advantage-item:first-child,
+    .row-3 .advantage-item:last-child {
+        background: #FFCC96;
+    }
+
+    /* нижний заголовок и кнопка */
+    .advantages-bottom-title {
+        color: #000;
+        font-size: 17px;
+        font-weight: 700;
+        line-height: 1.3;
+        margin: 22px 0 22px;
+    }
+
+    .advantages-button {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 140px;
+        height: 31px;
+        box-sizing: border-box;
+        padding: 0;
+        border-radius: 0.85px;
+        text-decoration: none;
+        background-color: #FF7729;
+        font-size: 12px;
+        font-weight: bold;
+        color: #FFFFFF;
+        white-space: nowrap;
+        margin: 0;
+    }
+
+    #advantages {
+        scroll-margin-top: 85px;
+    }
+
+    #my-applications {
+        /* 67px fixed mobile header + 30px gap */
+        scroll-margin-top: 97px;
+    }
+
+    .advantage-item::before {
+        display: none;
+        content: none;
+    }
+}

@@ -1,0 +1,477 @@
+/* ОКНО МЕРОПРИЯТИЯ: ФОРМА, ПРЕДПРОСМОТР И КАРТОЧКА */
+
+/*Окно создания мероприятия*/
+.event-modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);
+    z-index: 1000;
+    justify-content: center;
+    align-items: center;
+}
+
+.event-modal-overlay.active {
+    display: flex;
+}
+
+.event-modal {
+    display: none;
+    position: relative;
+    grid-template-columns: 1.44fr 1fr;
+    width: 715px;
+    height: 587px;
+    background: white;
+    border-radius: 11px;
+    overflow: hidden;
+}
+
+.event-modal.active {
+    display: grid;
+}
+
+/*левий столбец (ДОБАВИТЬ МЕРОПРИЯТИЕ)*/
+.modal-form {
+    position: relative;
+    padding: 47px 20px 0;
+}
+
+.event-chat-btn {
+    box-sizing: border-box;
+    position: absolute;
+    left: 20px;
+    bottom: 20px;
+    z-index: 5;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: none;
+    background: none;
+    cursor: pointer;
+    transition: opacity 0.2s ease, transform 0.2s ease, scale 0.2s ease;
+}
+
+.event-chat-btn:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+    filter: grayscale(1);
+    transform: none;
+}
+
+.event-chat-btn:hover {
+    opacity: 0.8;
+}
+
+.event-chat-btn:disabled:hover {
+    opacity: 0.65;
+}
+
+.event-chat-btn:disabled img {
+    pointer-events: none;
+}
+
+.event-chat-btn img {
+    display: block;
+    width: auto;
+    height: 28px;
+}
+
+/* Всплывающая подсказка справа от кнопки чата */
+.event-chat-tooltip {
+    box-sizing: border-box;
+    position: absolute;
+    left: 58px;
+    bottom: 13px;
+    z-index: 6;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px 8px 8px;
+    border: 1px solid #b9b9b9;
+    border-radius: 6px;
+    background: #fff;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.16);
+    color: #2b2b2b;
+    font-family: Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.2;
+    white-space: nowrap;
+    opacity: 0;
+    visibility: hidden;
+    transform-origin: left center;
+    pointer-events: none;
+    transition: opacity 0.3s ease, visibility 0s linear 0.3s;
+}
+
+.event-chat-tooltip-visible {
+    opacity: 1;
+    visibility: visible;
+    animation: event-chat-tooltip-pop 0.4s ease-out;
+    transition: opacity 0.3s ease, visibility 0s linear 0s;
+}
+
+@keyframes event-chat-tooltip-pop {
+    0% {
+        opacity: 0;
+        scale: 0.88;
+    }
+
+    60% {
+        opacity: 1;
+        scale: 1.06;
+    }
+
+    100% {
+        opacity: 1;
+        scale: 1;
+    }
+}
+
+.event-chat-tooltip::before,
+.event-chat-tooltip::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    border-style: solid;
+    border-color: transparent;
+}
+
+.event-chat-tooltip::before {
+    left: -7px;
+    border-width: 7px 7px 7px 0;
+    border-right-color: #b9b9b9;
+}
+
+.event-chat-tooltip::after {
+    left: -6px;
+    border-width: 6px 6px 6px 0;
+    border-right-color: #fff;
+}
+
+.event-chat-tooltip-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 24px;
+    height: 24px;
+    border-radius: 2px;
+    background: #f4731c;
+    color: #fff;
+    font-family: Arial, sans-serif;
+    font-size: 17px;
+    font-weight: bold;
+    line-height: 1;
+}
+
+.modal-form.modal-form-has-chat {
+    padding-bottom: 64px;
+}
+
+.modal-form h2{
+    margin: 0;
+    padding: 0;
+    line-height: 1;
+    font-size: 21px;
+    white-space: nowrap;
+}
+
+/*все поля для заполнения*/
+.modal-form form {
+    display: flex;
+    flex-direction: column;
+    margin-top: 15px;
+}
+
+.modal-form input{
+    width: 100%;
+    height: 35.72px;
+    box-sizing: border-box;
+    border: 0.71px solid #FF8945;
+    border-radius: 3.57px;
+    background: rgba(255, 235, 209, 0.15);
+    font-family: Arial, sans-serif;
+    padding: 10px;
+    font-size: 14px;
+}
+.modal-form textarea {
+    width: 100%;
+    height: 86.52px;
+    box-sizing: border-box;
+    border: 0.71px solid #FF8945;
+    border-radius: 3.57px;
+    background: rgba(255, 235, 209, 0.15);
+    font-family: Arial, sans-serif;
+    padding: 10px;
+    font-size: 14px;
+    resize: none;
+}
+
+/*все заголовки для заполнения*/
+.modal-form label {
+    font-size: 15.71px;
+    font-weight: bold;
+    margin-top: 10px;
+    margin-bottom: 9px;
+    padding: 0;
+    line-height: 1;
+}
+
+/*дата и время поля*/
+.form-row{
+    display: flex;
+    gap: 22.85px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+
+#durationHours {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* Убираем значок календаря */
+input[type="date"]::-webkit-calendar-picker-indicator {
+    display: none;
+}
+
+/* Убираем значок часов */
+input[type="time"]::-webkit-calendar-picker-indicator {
+    display: none;
+}
+
+/*поле для вставки фото*/
+.photo-input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.photo-label {
+    display: flex;
+    align-items: center;
+    gap: 0px;
+    color: #ff792e;
+    font-size: 16px;
+    font-weight: 600;
+    text-decoration: underline;
+    cursor: pointer;
+    padding: 0;
+    margin: 20px 0 0 !important;
+}
+.photo-label img {
+    width: 20px;
+    height: 20px;
+}
+
+/*правий столбец (ПРЕДПРОСМОТР)*/
+.modal-preview {
+    padding: 50px 20px 0;
+    background: #f5f5f5;
+    position: relative;
+    padding: 50px 20px 0;
+    background: #f5f5f5;
+}
+
+.modal-preview h4 {
+    margin: 0;
+    padding: 0;
+    line-height: 1;
+    color: #3E3E3E;
+    font-size: 19.28px;
+}
+
+.event-card3 {
+    transform: scale(0.9);
+    transform-origin: top center;
+    margin: 50px auto 0;
+    display: flex;
+    flex-direction: column;
+    background: #FFFFFF;
+    box-shadow: 0px 0px 2.9px rgba(0, 0, 0, 0.39);
+    border-radius: 12px;
+    overflow: hidden;
+    width: 290px;
+    min-width: 290px;
+    max-width: 290px;
+    height: 390px;
+    min-height: 390px;
+    max-height: 390px;
+    box-sizing: border-box;
+    flex-shrink: 0;
+}
+
+.submit-event-btn {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    gap: 5px;
+    width: 220px;
+    height: 38px;
+    margin: -9px auto 0;
+    background: rgba(255, 235, 209, 0.15);
+    border: 1px solid #FF7729;
+    border-radius: 30px;
+    font-family: 'ALS Sirius', sans-serif;
+    font-size: 14px;
+    font-weight: bold;
+    color: #FF7729;
+    cursor: pointer;
+}
+
+.plus-icon {
+    width: 2px;
+    height: 2px;
+}
+
+/*крестик*/
+.modal-close {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    border: none;
+    background: none;
+    font-size: 24px;
+    cursor: pointer;
+}
+
+/* Кнопка удаления мероприятия */
+.delete-event-btn {
+    display: none;
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    width: 30px;
+    height: 30px;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+}
+
+.delete-event-btn img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+/* Анимация загрузки фотографий */
+.fade-photo,
+.event-card .png1,
+.event-card2 .png2 {
+    opacity: 0;
+    transition: opacity 0.5s ease, scale 0.2s ease;
+}
+
+.fade-photo.loaded,
+.event-card .png1.loaded,
+.event-card2 .png2.loaded {
+    opacity: 1;
+}
+
+.event-card3 .card-text {
+    flex-shrink: 0;
+    width: 100%;
+    height: auto;
+    min-height: 30px;
+    margin: 5px 0 6px;
+}
+
+.event-card3 .png2 {
+    display: block;
+    width: 100%;
+    min-height: 0;
+    max-height: 100%;
+    object-fit: contain;
+    object-position: center;
+    height: 100%;
+}
+
+/* Перемещение фотографии в предпросмотре */ 
+/* Область фотографии */
+.modal-preview .event-card3 .card-image-wrap {
+    position: relative;
+    width: 100%;
+    height: 180px;
+    min-height: 180px;
+    max-height: 180px;
+    flex: 0 0 180px;
+    margin: 0;
+    padding: 0;
+    border: none;
+    box-sizing: border-box;
+    overflow: hidden;
+}
+
+/* Обычное отображение фотографии */
+.modal-preview #previewPhoto {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center;
+    user-select: none;
+    -webkit-user-drag: none;
+}
+
+/* Фото в предпросмотре не увеличивается при наведении — оно нужно для редактирования */
+.modal-preview #previewPhoto:hover {
+    scale: 1;
+}
+
+/* Фотография, которую можно перемещать */
+.modal-preview #previewPhoto.is-draggable {
+    position: absolute;
+    object-fit: contain;
+    left: 50%;
+    top: 50%;
+    width: auto;
+    height: auto;
+    max-width: none;
+    max-height: none;
+    pointer-events: auto;
+    cursor: grab;
+
+    transform: translate(
+        calc(-50% + var(--drag-x, 0px)),
+        calc(-50% + var(--drag-y, 0px))
+    );
+}
+
+.modal-preview #previewPhoto.is-draggable.dragging {
+    cursor: grabbing;
+}
+
+/* Фото на всю ширину карточки */
+/* Ровный разделитель в предпросмотре мероприятия */
+.event-card3 .card-content > .card-separator {
+    display: block;
+    flex: 0 0 1px;
+
+    width: 100%;
+    height: 1px;
+    min-height: 1px;
+    min-width: 0;
+
+    margin: 10px 0 12px;
+    padding: 0;
+
+    background-color: #E2E2E2;
+    border: none;
+    opacity: 1;
+
+    transform: none;
+    box-sizing: border-box;
+}
+/*#endregion*/

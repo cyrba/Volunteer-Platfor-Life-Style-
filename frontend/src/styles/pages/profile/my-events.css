@@ -1,0 +1,292 @@
+/* ЛИЧНЫЙ КАБИНЕТ: МОИ МЕРОПРИЯТИЯ */
+
+/* МОИ МЕРОПРИЯТИЯ */
+
+.my-events-wrapper {
+    position: relative;
+    width: 1070px;
+    height: 390px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    box-sizing: border-box;
+}
+
+.my-events-viewport {
+    flex: 0 0 1070px;
+    width: 1070px;
+    min-height: 390px;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    overflow: clip;
+    /* Запас под увеличение статусов при наведении, чтобы края не обрезались */
+    overflow-clip-margin: 8px;
+    box-sizing: border-box;
+}
+
+.my-events-empty {
+    width: 100%;
+    text-align: center;
+    font-size: 20px;
+    color: #888;
+}
+
+.my-events-arrow-hidden {
+    visibility: hidden;
+}
+
+/* Стрелки */
+.events-arrow {
+    position: absolute;
+    top: 50%;
+    z-index: 5;
+    width: 58px;
+    height: 58px;
+    flex: 0 0 58px;
+    box-sizing: border-box;
+    border-radius: 50%;
+    border: 0.834808px solid #F29443;
+    background: #FFF5EC;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    transform: translateY(-50%);
+    transition: background 0.2s, scale 0.2s ease;
+}
+
+.events-arrow-left {
+    left: -80px;
+}
+
+.events-arrow-right {
+    right: -80px;
+}
+
+.events-arrow:hover {
+    background: linear-gradient(246.4deg, #FCDAB6 -46.28%, #FDF6ED 155.63%);
+}
+
+.events-arrow img {
+    display: block;
+    width: 20px;
+    height: 20px;
+    object-fit: contain;
+    margin: 0;
+}
+
+.events-arrow:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+.participants-counter {
+    display: flex;
+    gap: 10px;
+    background: #fffdfb;
+    font-size: 14px;
+    width: 100%;
+    height: 35.72px;
+    box-sizing: border-box;
+    border: 0.71px solid #FF8945;
+    border-radius: 3.57px;
+    background: rgba(255, 235, 209, 0.15);
+    font-family: Arial, sans-serif;
+    padding: 10px;
+    font-size: 14px;
+}
+
+.participants-remaining {
+    color: #00a34a;
+}
+
+.participants-separator {
+    color: #000;
+}
+
+.participants-total {
+    color: #000;
+}
+
+/* Карточки мероприятий */
+.my-events-track {
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 10px;
+    width: max-content;
+    flex-shrink: 0;
+    transition: transform 0.4s ease;
+}
+
+.my-events-track .event-card2 {
+    width: 260px;
+    min-width: 260px;
+    max-width: 260px;
+    flex: 0 0 260px;
+    height: 352.5px;
+    min-height: 352.5px;
+    max-height: 352.5px;
+}
+
+/*#region УМЕНЬШЕННЫЕ ЭЛЕМЕНТЫ КАРТОЧЕК В ЛИЧНОМ КАБИНЕТЕ*/
+
+/* Фото */
+.my-events-track .card-image-wrap,
+.my-events-track .png2 {
+    height: 170px;
+    min-height: 170px;
+    max-height: 165px;
+}
+
+.my-events-track .png2 {
+    height: 165px;
+}
+
+/* Дата */
+.my-events-track .card-date2 {
+    font-size: 11px;
+    margin: 0px 0 5px;
+}
+
+/* Область содержимого */
+.my-events-track .card-content {
+    padding: 10px 13px 20px;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    box-sizing: border-box;
+}
+
+/* Разделительная линия */
+.my-events-track .card-separator {
+    width: 222px;
+    margin: 6px 8px 0px;
+}
+
+/* Заголовок */
+.my-events-track .card-title {
+    font-size: 15px;
+    margin-bottom: 4px;
+    padding-left: 6px;
+    padding-right: 6px;
+}
+
+/* Описание */
+.my-events-track .card-text {
+    font-size: 11px;
+    height: 27px;
+    line-height: 13px;
+    margin: 2px 0px 9px;
+    padding: 0px;
+}
+
+/* Адрес */
+.my-events-track .card-geo {
+    left: 16px;
+    right: 16px;
+    bottom: 63px;
+    gap: 5px;
+    font-size: 11.5px;
+}
+
+/* Иконка адреса */
+.my-events-track .card-geo .geo-icon {
+    width: 19px;
+    height: 19px;
+}
+
+/* Кнопка Подробнее */
+.my-events-track .card-btn {
+    width: calc(100% - 26px);
+    margin-left: 13px;
+    margin-right: 13px;
+    box-sizing: border-box;
+    display: block;
+    max-height: 38px;;
+    min-height: 38px;
+    padding: 6px 12px;
+    font-size: 16px;
+    line-height: 1.2;
+}
+
+/*#endregion*/
+
+/* Статусы мероприятий */
+.my-event-item {
+    width: 260px;
+    flex: 0 0 260px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.my-event-item .event-card2 {
+    width: 100%;
+}
+
+.my-event-status {
+    position: relative;
+    overflow: hidden;
+    width: 100%;
+    height: 30px;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.my-event-status-text {
+    position: relative;
+    z-index: 1;
+}
+
+.my-event-status.status-refreshing::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    background: linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, 0.65) 50%,
+        rgba(255, 255, 255, 0) 100%
+    );
+    transform: translateX(-100%);
+    animation: my-event-status-shimmer 1s ease-in-out infinite;
+    pointer-events: none;
+}
+
+@keyframes my-event-status-shimmer {
+    from {
+        transform: translateX(-100%);
+    }
+    to {
+        transform: translateX(100%);
+    }
+}
+
+.my-event-status.status-active {
+    color: #009b43;
+    background: #a8e5b1;
+    border: 1px solid #00a83f;
+}
+
+.my-event-status.status-started {
+    color: #9a6700;
+    background: #fff0bd;
+    border: 1px solid #e5b94c;
+}
+
+.my-event-status.status-completed {
+    color: #555;
+    background: #c9c6c3;
+    border: 1px solid #999;
+}

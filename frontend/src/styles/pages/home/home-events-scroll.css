@@ -1,0 +1,56 @@
+/* ГЛАВНАЯ СТРАНИЦА: ПРОКРУТКА ЛЕНТЫ МЕРОПРИЯТИЙ */
+
+/*#region прокрутка мероприятий с затуханием краёв*/
+/*градиент затухает только справа*/
+.event-wrapper {
+    position: relative;
+    min-height: 590px;
+    margin: 0 66px;
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(
+        to right,
+        black 0,
+        black calc(100% - 25px),
+        transparent 100%
+    );
+    mask-image: linear-gradient(
+        to right,
+        black 0,
+        black calc(100% - 25px),
+        transparent 100%
+    );
+}
+/*затухают оба края*/
+.event-wrapper.scrolled {
+    margin: 0 66px;
+    -webkit-mask-image: linear-gradient(
+        to right,
+        transparent 0,
+        black 25px,
+        black calc(100% - 25px),
+        transparent 100%
+    );
+    mask-image: linear-gradient(
+        to right,
+        transparent 0,
+        black 25px,
+        black calc(100% - 25px),
+        transparent 100%
+    );
+}
+/*слева затухание сохраняется, справа исчезает*/
+.event-wrapper.scrolled.at-end {
+    -webkit-mask-image: linear-gradient(
+        to right,
+        transparent 0,
+        black 25px,
+        black 100%
+    );
+    mask-image: linear-gradient(
+        to right,
+        transparent 0,
+        black 25px,
+        black 100%
+    );
+}
+/*#endregion*/

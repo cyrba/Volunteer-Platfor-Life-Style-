@@ -1,0 +1,30 @@
+/* СТРАНИЦА АДМИНИСТРАТОРА: КНОПКА СОЗДАНИЯ */
+
+/*#regionАДМИНСКАЯ ЧАСТЬ*/
+/*Кнопка создания мероприятия */
+.create-event-btn {
+    position: absolute;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    box-sizing: border-box;
+    display: flex;
+    gap: 5px;
+    justify-content: center;
+    align-items: center;
+    width: 350px;
+    height: 55px;
+    padding: 11px 22px;
+    background: linear-gradient(
+        91.2deg,
+        #FFF5EC -13.24%,
+        #F6BE83 116.9%
+    );
+    border: 1px solid #F29443;
+    border-radius: 54px;
+    font-family: 'ALS Sirius', sans-serif;
+    font-size: 17px;
+    font-weight: 550;
+    color: #000;
+    cursor: pointer;
+}

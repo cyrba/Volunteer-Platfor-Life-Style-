@@ -1,0 +1,30 @@
+/* ОБЩИЕ СТИЛИ СТРАНИЦЫ: ЯКОРНАЯ ПРОКРУТКА */
+
+/* отступы при переходе по якорям */
+#event,
+#about-us,
+#advantages {
+    scroll-margin-top: 190px;
+
+}
+
+#my-applications {
+    /* 112px fixed header after scroll + 30px gap */
+    scroll-margin-top: 142px;
+}
+
+/* плавная прокрутка по якорям */
+html {
+    scroll-behavior: smooth;
+}
+
+/* отступ для заголовка страницы мероприятий */
+#event-title {
+    scroll-margin-top: 250px !important;
+}
+
+/* отступ для блока моих заявок */
+#my-event {
+    scroll-margin-top: 130px;
+
+}

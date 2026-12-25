@@ -1,0 +1,25 @@
+/* КАРТОЧКИ МЕРОПРИЯТИЙ: ДОПОЛНИТЕЛЬНЫЕ СОСТОЯНИЯ */
+
+/* неактивная кнопка записи на мероприятие */
+#joinEventBtn:disabled {
+    background-color: #8C8C8C !important;
+    color: #fff !important;
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+/* принудительное отображение фото в карточке моего мероприятия */
+.my-event-item .card-image-wrap {
+    display: block !important;
+    height: 170px !important;
+    min-height: 170px !important;
+    overflow: visible !important;
+}
+
+.my-event-item .png2 {
+    display: block !important;
+    width: 100% !important;
+    height: 170px !important;
+    visibility: visible !important;
+    object-fit: cover !important;
+}

@@ -1,0 +1,16 @@
+/* ССЫЛКА-ЛОГОТИП В ШАПКЕ САЙТА */
+
+/* кликабельная ссылка логотипа */
+.logo-group a {
+    display: inline-block;
+    position: relative;
+    z-index: 10;
+    pointer-events: auto;
+    cursor: pointer;
+}
+
+/* само изображение логотипа */
+.header-logo {
+    display: block;
+    pointer-events: auto;
+}

@@ -1,0 +1,307 @@
+/* ЛИЧНЫЙ КАБИНЕТ: ОКНО РЕДАКТИРОВАНИЯ ПРОФИЛЯ */
+
+/* ОКНО РЕДАКТИРОВАНИЯ ПРОФИЛЯ */
+
+.profile-modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);
+    z-index: 1000;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+}
+
+.profile-modal-overlay.active {
+    display: flex;
+}
+
+.profile-modal {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1.44fr 1fr;
+    width: 714px;
+    min-width: 714px;
+    height: 612px;
+    flex-shrink: 0;
+    box-sizing: border-box;
+    background: #FFFFFF;
+    border-radius: 11px;
+    overflow: hidden;
+}
+
+/* Кнопка закрытия */
+
+.profile-modal-close {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    z-index: 2;
+}
+
+.profile-modal-close img {
+    display: block;
+    width: 24px;
+    height: 24px;
+}
+
+/* Левая и правая части */
+
+.profile-modal-left,
+.profile-modal-right {
+    min-width: 0;
+    min-height: 0;
+    box-sizing: border-box;
+    overflow: hidden;
+}
+
+.profile-modal-left {
+    padding: 47px 20px 24px;
+}
+
+.profile-modal-right {
+    padding: 36px 14px 20px;
+    background: #F5F5F5;
+}
+
+/* Заголовки */
+
+.profile-modal-title {
+    margin: 0 0 25px;
+    font-size: 22px;
+    line-height: 1;
+}
+
+.profile-modal-subtitle {
+    margin: 0 0 16px;
+    font-size: 19px;
+    font-weight: 700;
+    color: #3E3E3E;
+}
+
+/* Форма */
+
+.profile-form {
+    display: flex;
+    flex-direction: column;
+}
+
+.profile-form label {
+    margin: 10px 0 9px;
+    font-size: 15.71px;
+    font-weight: 700;
+    color: #111;
+}
+
+.profile-form input:not([hidden]) {
+    width: 100%;
+    height: 43px;
+    box-sizing: border-box;
+    padding: 0 10px;
+    border: 0.71px solid #FF8945;
+    border-radius: 4px;
+    background: rgba(255, 235, 209, 0.15);
+    font-family: Arial, sans-serif;
+    font-size: 15px;
+}
+
+.profile-form input:disabled {
+    color: #3E3E3E;
+    cursor: not-allowed;
+}
+
+.profile-form-row {
+    display: flex;
+    gap: 16px;
+}
+
+.profile-form-group {
+    flex: 1;
+}
+
+.profile-form-group label {
+    display: block;
+    margin-top: 0;
+}
+
+/* Смена фотографии */
+
+.profile-photo-link {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    align-self: flex-start;
+    margin: 18px 0 20px;
+    padding: 0;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font: inherit;
+    font-size: 16px;
+    font-weight: 700;
+    color: #FF8945;
+    text-decoration: underline;
+}
+
+.profile-photo-link img {
+    width: 22px;
+    height: 22px;
+}
+
+/* Аватар */
+
+.profile-modal-avatar {
+    width: 150px;
+    height: 150px;
+    margin: 0 auto 36px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: #E2E2E2 center / cover no-repeat;
+}
+
+/* Информация об обучении */
+
+.profile-study-box {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 12px 14px;
+    border: 1px solid #FF8945;
+    border-radius: 12px;
+    background: #FFF9F3;
+    flex-shrink: 0;
+}
+
+.study-label {
+    display: block;
+    margin: 10px 0 2px;
+    font-size: 15px;
+    font-weight: 700;
+    color: #111;
+}
+
+.study-label:first-child {
+    margin-top: 0;
+}
+
+.study-value {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.3;
+    color: #3E3E3E;
+    overflow-wrap: normal;
+    word-break: normal;
+}
+
+.study-input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 2px 0;
+    border: none;
+    border-bottom: 1px solid transparent;
+    background: transparent;
+    font-family: inherit;
+    font-size: 14px;
+    color: #3E3E3E;
+    outline: none;
+}
+
+.study-input:hover,
+.study-input:focus {
+    border-bottom-color: #FF8945;
+}
+
+.study-input:disabled {
+    color: #3E3E3E;
+    opacity: 1;
+    cursor: default;
+}
+
+.study-input:disabled:hover {
+    border-bottom-color: transparent;
+}
+
+select.study-input:disabled {
+    appearance: none;
+    -webkit-appearance: none;
+    padding-right: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Кнопка сохранения */
+
+.profile-save-btn {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    gap: 5px;
+    width: 220px;
+    height: 38px;
+    flex-shrink: 0;
+    margin: 20px auto 0;
+    background: rgba(255, 235, 209, 0.15);
+    border: 1px solid #FF7729;
+    border-radius: 30px;
+    font-family: 'ALS Sirius', sans-serif;
+    font-size: 14px;
+    font-weight: bold;
+    color: #FF7729;
+    cursor: pointer;
+}
+
+/* Иконки */
+
+.profile-modal-avatar,
+.profile-avatar {
+    background: #E2E2E2 center / cover no-repeat;
+}
+
+.profile-avatar-image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: inherit;
+    pointer-events: none;
+}
+
+.profile-avatar .profile-avatar-image:hover {
+    scale: 1;
+}
+
+.info-icon {
+    width: 21px;
+    height: 21px;
+    margin-right: 9px;
+    vertical-align: middle;
+    object-fit: contain;
+}
+
+/* Выход из профиля */
+
+.profile-logout {
+    position: absolute;
+    right: 15px;
+    bottom: 18px;
+    padding: 0;
+    background: none;
+    border: none;
+    cursor: pointer;
+}
+
+.profile-logout img {
+    display: block;
+    width: 24px;
+    height: 24px;
+}
+
+/* КОНЕЦ ОКНА РЕДАКТИРОВАНИЯ */

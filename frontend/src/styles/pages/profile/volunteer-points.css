@@ -1,0 +1,199 @@
+/* ЛИЧНЫЙ КАБИНЕТ: МОИ БАЛЛЫ И ШКАЛА УРОВНЯ */
+
+/* МОИ БАЛЛЫ */
+
+.volunteer-points-wrapper {
+    width: 1070px;
+    display: flex;
+    justify-content: flex-start;
+    align-items: stretch;
+    flex-wrap: nowrap;
+    gap: 30px;
+    margin: 20px auto;
+    box-sizing: border-box;
+}
+
+/* Внешний вид плашек */
+.volunteer-points,
+.last-points {
+    flex: 0 0 520px;
+    width: 520px;
+    height: 250px;
+    margin: 0;
+    background: #FFFFFF;
+    box-shadow: 0px 0px 5.6px rgba(0, 0, 0, 0.25);
+    border-radius: 25px;
+    box-sizing: border-box;
+}
+
+.my-events-points {
+    padding: 28px 21px 0;
+    margin: 0;
+    font-size: 24px;
+    font-weight: bold;
+}
+
+.my-point-text {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+    margin: 26px 21px 0;
+}
+
+.my-point-text p {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.5;
+    color: #8C8C8C;
+}
+
+.points-row {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.points-row p {
+    margin: 0;
+    font-size: 16px;
+    color: #8C8C8C;
+}
+
+.points-row span {
+    font-size: 16px;
+    font-weight: bold;
+}
+
+/* ШКАЛА УРОВНЯ ВОЛОНТЁРА */
+
+.points-scale {
+    width: 478px;
+    margin: 25px 21px 0;
+}
+
+.points-scale-labels,
+.points-scale-levels {
+    position: relative;
+    width: 100%;
+    height: 18px;
+    display: block;
+}
+
+.points-scale-labels span,
+.points-scale-levels span {
+    position: absolute;
+    white-space: nowrap;
+    transform: translateX(-50%);
+}
+
+/* 0 и Новичок */
+.points-scale-labels span:nth-child(1),
+.points-scale-levels span:nth-child(1) {
+    left: 0;
+    transform: none;
+}
+
+/* 200 и Активист */
+.points-scale-labels span:nth-child(2),
+.points-scale-levels span:nth-child(2) {
+    left: 33.333%;
+}
+
+/* 600 и Мастер */
+.points-scale-labels span:nth-child(3),
+.points-scale-levels span:nth-child(3) {
+    left: 66.666%;
+}
+
+/* 1200 и Эксперт */
+.points-scale-labels span:nth-child(4),
+.points-scale-levels span:nth-child(4) {
+    right: 0;
+    left: auto;
+    transform: none;
+}
+
+/* Числа */
+.points-scale-labels {
+    margin-bottom: 4px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+/* Названия уровней */
+.points-scale-levels {
+    margin-top: 3px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.points-scale-levels span,
+.points-scale-labels span {
+    color: #D9C8BE;
+    transition: color 0.3s ease;
+}
+
+.points-scale-levels span.active,
+.points-scale-labels span.active {
+    color: #FF7729;
+}
+
+.points-scale-track {
+    --marker-size: 26px;
+    position: relative;
+    width: 478px;
+    height: 13px;
+    background: #E8DAD1;
+    border-radius: 10px;
+}
+
+.points-scale-fill {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    width: calc(
+        var(--marker-size) / 2 +
+        (100% - var(--marker-size)) * var(--progress, 0)
+    );
+    background: #FF7729;
+    border-radius: 10px;
+    transition: width 0.3s ease;
+}
+
+.points-scale-marker {
+    position: absolute;
+    top: 50%;
+    left: calc(
+        var(--marker-size) / 2 +
+        (100% - var(--marker-size)) * var(--progress, 0)
+    );
+    margin: 0;
+    width: var(--marker-size);
+    height: var(--marker-size);
+    background: #FFFFFF;
+    border: 5.5px solid #FF7729;
+    border-radius: 50%;
+    box-sizing: border-box;
+    transform: translate(-50%, -50%);
+    transition: left 0.3s ease, transform 0.2s ease;
+    z-index: 2;
+}
+
+/* Разделители шкалы */
+.points-scale-divider {
+    position: absolute;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 3px;
+    height: 18px;
+    background: #FFFFFF;
+}
+
+.points-scale-divider-1 {
+    left: 33.333%;
+}
+
+.points-scale-divider-2 {
+    left: 66.666%;
+}

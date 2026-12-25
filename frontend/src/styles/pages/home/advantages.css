@@ -1,0 +1,129 @@
+/* ГЛАВНАЯ СТРАНИЦА: ПРЕИМУЩЕСТВА */
+
+/*#region ПРЕИМУЩЕСТВА*/
+/* секция преимуществ */
+.advantages {
+    position: relative;
+    width: 100%;
+    box-sizing: border-box;
+    min-height: 535px;
+    padding: 45px 4.2% 40px;
+}
+
+/* заголовок и вводный текст */
+.advantages-title {
+    color: #000;
+    font-size: 53px;
+    font-weight: 700;
+    margin: 0 0 40px;
+    line-height: 1.2;
+}
+
+.advantages-text1 {
+    color: #000;
+    font-size: 30px;
+    font-weight: 700;
+
+    margin: 0 0 40px;
+    line-height: 1.2;
+}
+
+/* Сетка преимуществ */
+.advantages-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    width: 100%;
+}
+
+/* Строки */
+.advantages-row {
+    display: grid;
+    align-items: center;
+    gap: 3.5%;
+    width: 100%;
+}
+
+/* Индивидуальные пропорции строк */
+.row-1 {
+    grid-template-columns: 28% 1fr;
+}
+
+.row-2 {
+    grid-template-columns: 60% 1fr;
+}
+
+.row-3 {
+    grid-template-columns: 58% 1fr;
+}
+
+.advantage-item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 60px;
+    padding: 8px 15px;
+    gap: 10px;
+    border-radius: 25px;
+    font-size: 23px;
+    color: #000;
+    text-align: center;
+    white-space: nowrap;
+}
+
+/* Точки перед текстом */
+.advantage-item::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    min-width: 8px;
+    border-radius: 50%;
+}
+
+.row-1 .advantage-item:first-child::before,
+.row-2 .advantage-item:last-child::before,
+.row-3 .advantage-item:first-child::before {
+    background: #BE6838;
+}
+
+.row-1 .advantage-item:last-child::before,
+.row-2 .advantage-item:first-child::before,
+.row-3 .advantage-item:last-child::before {
+    background: #D9A670;
+}
+
+.row-1 .advantage-item:first-child,
+.row-2 .advantage-item:last-child,
+.row-3 .advantage-item:first-child {
+    background: #FF9860;
+}
+
+.row-1 .advantage-item:last-child,
+.row-2 .advantage-item:first-child,
+.row-3 .advantage-item:last-child {
+    background: #FFCC96;
+}
+
+/* нижний заголовок и кнопка */
+.advantages-bottom-title {
+    color: #000;
+    font-size: 30px;
+    font-weight: bold;
+    margin: 40px 0 40px;
+}
+
+.advantages-button {
+    display: inline-block;
+    padding: 15px 60px;
+    border-radius: 0.85px;
+    text-decoration: none;
+    background-color: #FF7729;
+    font-size: 21px;
+    font-weight: bold;
+    color: #FFFFFF;
+    white-space: nowrap;
+    margin-bottom: 35px;
+}
+/*#endregion*/

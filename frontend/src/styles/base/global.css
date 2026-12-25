@@ -1,0 +1,26 @@
+/* ОБЩИЕ СТИЛИ СТРАНИЦЫ: КОНТЕЙНЕР И ФОН */
+
+/*ограничивает ширину содержимого до 1440px*/
+.container {
+    max-width: 1440px;
+    width: 100%;
+    margin: 0 auto;
+    box-sizing: border-box; /*включает внутренние отступы в заданные размеры элемента*/
+}
+/*общие настройки, фон текст и тд*/
+
+body {
+    position: relative;
+    min-height: 100vh; /*растягивает страницу минимум на высоту окна браузера*/
+    margin: 0;
+    font-family: "ALS Sirius";
+    background:
+        linear-gradient(202.44deg,
+            rgba(255, 210, 161, 0.2) 50.69%,
+            rgba(247, 126, 22, 0.2) 89.39%),
+        radial-gradient(69.6% 47.79% at 68.85% 2.89%,
+            #FFD2A1 0%,
+            #FDF6ED 100%);
+    background-repeat: no-repeat;
+    background-size: cover;
+}

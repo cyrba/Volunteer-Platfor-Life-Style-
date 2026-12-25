@@ -1,0 +1,192 @@
+/* ЛИЧНЫЙ КАБИНЕТ: ПЛАШКА, ИНФОРМАЦИЯ ПРОФИЛЯ */
+
+/*#region ЛИЧНЫЙ КАБИНЕТ*/
+html {
+    scrollbar-gutter: stable;
+} 
+
+html,
+body {
+    min-height: 100%;
+    margin: 0;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+#header-root,
+#footer-root {
+    display: contents;
+}
+
+/* Основной контейнер */
+.lk-container {
+    width: 100%;
+    max-width: 1440px;
+    min-width: 0;
+    margin: 0 auto;
+    padding: 25px 30px 60px;
+    box-sizing: border-box;
+    flex: 1 0 auto
+}
+
+/* Общие заголовки */
+.my-events-title1,
+.my-events-title2 {
+    width: 100%;
+    max-width: 1070px;
+    margin: 30px auto;
+    white-space: normal;
+    font-size: 35px;
+    box-sizing: border-box;
+    padding: 0;
+    line-height: 1.2;
+}
+
+.my-events-title1 h2,
+.my-events-title2 h2{
+    padding: 0;
+    line-height: 1;
+
+}
+
+/* оранжевая плашка личного кабинета */
+.lk-banner {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 1200px;
+    min-width: 1200px;
+    max-width: none;
+    min-height: 180px;
+    margin: 0 auto;
+    padding: 20px 60px;
+    box-sizing: border-box;
+    border-radius: 0 0 20px 20px;
+    background: linear-gradient(90deg, #FF8945 0%, #FF9860 100%);
+    color: #fff;
+}
+
+.lk-banner-title,
+.lk-banner-date,
+.lk-banner-exit {
+    position: absolute;
+    bottom: 30px;
+    transform: translateY(50%);
+}
+
+.lk-banner-title {
+    left: 60px;
+    font-size: 20px;
+    font-weight: 600;
+}
+
+.lk-banner-date {
+    right: 150px;
+    font-size: 11px;
+}
+
+.lk-banner-exit {
+    right: 70px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    background: none;
+    border: none;
+    cursor: pointer;
+}
+
+.lk-banner-exit img {
+    display: block;
+}
+
+.lk-banner-exit img{
+    width: 24px;
+    height: 24px;
+}
+
+/* белая карточка с информацией профиля */
+.profile-card {
+    position: relative;
+    display: flex;
+    align-items: center;
+
+    width: 1090px;
+    min-width: 1090px;
+    max-width: none;
+    height: 270px;
+
+    margin: 17px auto 0;
+    padding: 24px 32px;
+    box-sizing: border-box;
+
+    background: #FFFFFF;
+    border-radius: 15px;
+    box-shadow: 0px 0px 5.6px rgba(0, 0, 0, 0.25);
+}
+
+/* аватар профиля */
+.profile-avatar {
+    flex: 0 0 170px;
+    width: 170px;
+    height: 170px;
+    border-radius: 50%;
+    background: #E2E2E2;
+}
+
+/* имя и личная информация */
+.profile-name {
+    margin: 15px 20px 18px;
+    font-size: 24px;
+    color: #000000;
+}
+
+
+/* блок обучения */
+.profile-study {
+    flex: 1 1 0;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+.profile-info p,
+.profile-study p {
+    margin: 14px 20px;
+    font-size: 16px;
+    color: #303030;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    box-sizing: border-box;
+}
+
+.profile-info {
+    flex: 1 1 0;
+    min-width: 0;
+    margin-left: 25px;
+}
+
+/* вертикальный разделитель */
+.profile-divider {
+    flex: 0 0 1px;
+    align-self: stretch;
+    width: 1px;
+    margin: 0 45px;
+    background: #E2E2E2;
+}
+
+/* кнопка редактирования профиля */
+.profile-edit {
+    position: absolute;
+    top: 14px;
+    right: 11px;
+    background: none;
+    border: none;
+    cursor: pointer;
+}
+.profile-edit img { width: 24px; height: 24px; }
+

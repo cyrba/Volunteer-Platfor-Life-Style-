@@ -1,0 +1,125 @@
+/* СТРАНИЦА МЕРОПРИЯТИЙ: ЗАГОЛОВОК, ПОИСК, КОНТЕЙНЕР */
+
+/*#region ОТДЕЛЬНАЯ СТРАНИЦА МЕРОПРИЯТИЙ*/
+
+/* Фиксированная рабочая область только страницы мероприятий */
+.container:has(.all-events) {
+    display: flow-root;
+    width: 100%;
+    min-width: 0;
+    max-width: 1440px;
+    min-height: 100vh;
+    margin: 0 auto;
+    padding-top: 143px;
+    box-sizing: border-box;
+
+    background: transparent;
+}
+
+/* Основной блок */
+.all-events {
+    width: 100%;
+    margin-top: 0;
+    box-sizing: border-box;
+}
+
+/* Заголовок */
+.events-title {
+    width: fit-content;
+    max-width: calc(100% - 100px);
+    font-size: 60px;
+    margin: 11px 0 0 50px;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* Навигация назад */
+.main-events-return {
+    display: flex;
+    align-items: center;
+    width: min(1340px, calc(100% - 100px));
+    margin: 0 auto;
+    padding-top: 52px;
+    box-sizing: border-box;
+}
+
+.main-return {
+    text-decoration: none;
+    color: black;
+    white-space: nowrap;
+    margin: 0 10px 0 0;
+}
+
+.events-return {
+    margin: 0 0 0 10px;
+    padding: 0;
+}
+
+/*#region ПОИСК МЕРОПРИЯТИЙ*/
+
+/* Поиск */
+.events-search {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 10px;
+    gap: 10px;
+    width: min(1340px, calc(100% - 100px));
+    min-width: 0;
+    max-width: none;
+    box-sizing: border-box;
+    min-height: 30px;
+    margin: 45px auto;
+    background: linear-gradient(90deg, #FFF5EC 100%, #FFEBD1 100%);
+    border-radius: 5px;
+    color: #7A7A7A;
+    font-family: "ALS Sirius";
+    transition: scale 0.2s ease;
+}
+
+.events-search:hover {
+    scale: 1.03;
+}
+
+.search-icon {
+    width: 25px;
+    height: 25px;
+    object-fit: contain;
+    flex-shrink: 0;
+    margin-left: auto;
+}
+
+.events-search input {
+    flex-grow: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    font-family: inherit;
+    font-size: 16px;
+    color: inherit;
+    padding: 0;
+}
+
+.events-search input::placeholder {
+    color: #7A7A7A;
+    opacity: 1;
+    transition: opacity 0.2s ease;
+}
+
+.events-search input:focus::placeholder {
+    opacity: 0;
+}
+
+.search-submit-btn {
+    background: transparent;
+    border: none;
+    padding: 0;
+    margin: 0;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    margin-left: auto;
+}
+
+/*#endregion*/

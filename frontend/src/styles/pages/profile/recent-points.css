@@ -1,0 +1,72 @@
+/* ЛИЧНЫЙ КАБИНЕТ: ПОСЛЕДНИЕ НАЧИСЛЕНИЯ */
+
+/* ПОСЛЕДНИЕ НАЧИСЛЕНИЯ */
+
+/* список последних начислений */
+.recent-points-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    margin: 17px 21px 0;
+}
+
+.recent-points-list p {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.5;
+    color: #8C8C8C;
+}
+
+/* строка начисления */
+.recent-point-item {
+    display: grid;
+    grid-template-columns: 110px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px;
+    min-height: 38px;
+    border-bottom: 1px solid #E2E2E2;
+    font-size: 15px;
+    box-sizing: border-box;
+}
+
+.recent-point-item:last-child {
+    border-bottom: none;
+}
+
+.recent-point-date {
+    white-space: nowrap;
+    font-size: 16px;
+}
+
+.recent-point-title {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-size: 16px;
+    font-weight: bold;
+    max-width: 235px;
+}
+
+/* плашка с количеством баллов */
+.recent-point-amount {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    padding: 3px 5px;
+    background: #FFE0C2;
+    border-radius: 25px;
+    white-space: nowrap;
+    font-size: 16px;
+}
+
+.recent-point-star {
+    width: 15px;
+    height: 15px;
+    object-fit: contain;
+}
+
+/* пустое состояние */
+.no-points {
+    color: #8C8C8C;
+    font-size: 15px;
+}

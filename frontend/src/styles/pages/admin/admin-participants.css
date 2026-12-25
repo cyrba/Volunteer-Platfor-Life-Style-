@@ -1,0 +1,217 @@
+/* СТРАНИЦА АДМИНИСТРАТОРА: СПИСОК УЧАСТНИКОВ */
+
+/*#region ОКНО СПИСКА УЧАСТНИКОВ */
+
+/* кнопка открытия списка участников в карточке */
+.list-event-btn {
+    display: block;
+    position: absolute;
+    left: 10px;
+    bottom: 10px;
+    width: 40px;
+    height: 30px;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+}
+
+/* иконка кнопки списка участников */
+.list-event-btn img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+/* область списка участников */
+.participants-view {
+    display: none;
+    width: 100%;
+    min-height: 450px;
+    background: white;
+    flex-direction: column;
+    position: relative;
+    border-radius: 12px;
+    box-sizing: border-box;
+}
+
+/* скрываем форму и предпросмотр, когда открыт список участников */
+.event-modal.participants-open .modal-form,
+.event-modal.participants-open .modal-preview {
+    display: none;
+}
+
+/* показываем список участников на всю ширину окна */
+.event-modal.participants-open .participants-view {
+    display: flex;
+}
+
+.event-modal.participants-open .participants-view {
+    grid-column: 1 / -1;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+/* шапка списка участников */
+.participants-header {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    position: relative;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 47px 20px 18px;
+    white-space: nowrap;
+}
+
+/* заголовок списка */
+.participants-header h2 {
+    margin: 0;
+    padding: 0;
+    line-height: 1;
+    justify-self: start;
+}
+
+/* счётчик участников */
+.participants-count {
+    margin: 0;
+    justify-self: end;
+    text-align: right;
+    font-size: 15.71px;
+    font-weight: bold;
+    color: #000000;
+}
+
+/* крестик закрытия списка */
+.participants-close {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    border: none;
+    background: none;
+    font-size: 24px;
+    cursor: pointer;
+}
+
+/* кнопка возврата к мероприятию */
+.participants-back {
+    display: block;
+    position: absolute;
+    left: 10px;
+    bottom: 10px;
+    width: 40px;
+    height: 30px;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+}
+
+/* иконка кнопки возврата */
+.participants-back img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+/* прокручиваемая область таблицы */
+/*Таблицаа*/
+.participants-table-wrapper {
+    max-height: 450px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    border-bottom: 1px solid #dedede;
+}
+
+/* таблица участников */
+.participants-table {
+    width: 100%;
+    max-width: 100%;
+    table-layout: fixed;
+    font-size: 14px;
+    color: #000000;
+    border-spacing: 0;
+    border-collapse: collapse;
+}
+
+/* шапка таблицы */
+.participants-table th {
+    background: #dedede;
+    height: 50px;
+    box-sizing: border-box;
+    padding: 0;
+    text-align: center;
+    white-space: nowrap;
+}
+
+/* ячейки строк */
+.participants-table td {
+    height: 50px;
+    box-sizing: border-box;
+    padding: 0 4px;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Первый столбец */
+.participants-table th:first-child,
+.participants-table td:first-child {
+    text-align: left;
+    padding-left: 20px;
+}
+
+/* ширина столбца с именем участника */
+.participants-table col.participant-name {
+    width: 12%;
+}
+
+/* Последний столбец */
+.participants-table col.participant-actions {
+    width: 50px;
+}
+
+/* Чередование фона */
+.participants-table tbody tr:nth-child(odd) {
+    background: #f2f2f2;
+}
+
+.participants-table tbody tr:nth-child(even) {
+    background: #fff;
+}
+
+/* кнопка удаления участника */
+.participant-delete-btn{
+    background: transparent;
+    border: none;
+    width: auto;
+    cursor: pointer;
+}
+
+/* иконка удаления участника */
+.participant-delete-btn img {
+    width: auto;
+    height: 16px;
+    object-fit: contain;
+}
+
+/* пустое состояние списка участников */
+.participants-empty {
+    display: none;
+    width: 100%;
+    min-height: 52px;
+    background: #dedede;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-size: 15px;
+    color: #555;
+}
+
+/* по умолчанию таблица и пустое состояние скрыты */
+.participants-table,
+.participants-empty {
+    display: none;
+}

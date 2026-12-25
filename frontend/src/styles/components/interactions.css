@@ -1,0 +1,297 @@
+/* ИНТЕРАКТИВНОСТЬ: НАВЕДЕНИЕ, ПЕРЕХОДЫ, АНИМАЦИИ */
+
+/*#region интерактивность кнопок, плашек и изображений*/
+/* базовые переходы для интерактивных элементов */
+button,
+.main-button,
+.about-button,
+.advantages-button,
+.btn-profile,
+.btn-applications,
+.footer-button,
+.advantage-item,
+.my-event-status,
+.recent-point-amount,
+header nav a,
+img {
+    transition: scale 0.2s ease;
+}
+
+/* увеличение интерактивных элементов при наведении */
+button:not(:disabled):hover,
+.main-button:hover,
+.about-button:hover,
+.advantages-button:hover,
+.btn-profile:hover,
+.btn-applications:hover,
+.footer-button:hover,
+.advantage-item:hover,
+.my-event-status:hover,
+.recent-point-amount:hover,
+header nav a:hover,
+img:hover {
+    scale: 1.05;
+}
+
+.advantage-item:hover {
+    scale: 1.04;
+}
+
+.recent-point-amount:hover {
+    scale: 1.08;
+}
+
+button.profile-photo-link:hover {
+    scale: 1.02;
+}
+
+/* Звездочка увеличивается вместе с блоком баллов, без двойного масштаба */
+.recent-point-amount .recent-point-star:hover {
+    scale: 1;
+}
+
+/* Ползунок шкалы уровня центрируется через transform, поэтому масштаб добавляем в него */
+.points-scale-marker:hover {
+    transform: translate(-50%, -50%) scale(1.15);
+}
+
+/* Иконки внутри кнопок увеличиваются вместе с самой кнопкой */
+button img:hover,
+button:hover img {
+    scale: 1;
+}
+
+/* Плашки на главной заметнее остальных картинок */
+.hero-plaque:hover {
+    scale: 1.12;
+}
+
+/* Картинки прелоадера не увеличиваются */
+#preloader img:hover {
+    scale: 1;
+}
+
+/* Плавное изменение цвета текста: чёрный светлеет, серый темнеет */
+:where(
+    p,
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6,
+    li,
+    label,
+    blockquote,
+    figcaption,
+    dt,
+    dd,
+    th,
+    td,
+    span,
+    .advantage-item,
+    .my-event-status,
+    .recent-point-amount
+) {
+    transition: color 0.2s ease;
+}
+
+:root :where(
+    p,
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6,
+    li,
+    label,
+    blockquote,
+    figcaption,
+    dt,
+    dd,
+    th,
+    td,
+    span,
+    .advantage-item,
+    .my-event-status,
+    .recent-point-amount
+):hover {
+    color: var(--text-hover-color, #4a4a4a);
+}
+
+/* Тёмно-серый текст при наведении становится ещё темнее */
+.profile-info p,
+.profile-study p {
+    --text-hover-color: #1f1f1f;
+}
+
+.modal-preview h4,
+.profile-modal-subtitle,
+.study-value {
+    --text-hover-color: #2b2b2b;
+}
+
+/* Цветные статусы сохраняют оттенок, завершённый — темнеет */
+.my-event-status.status-active {
+    --text-hover-color: #009b43;
+}
+
+.my-event-status.status-started {
+    --text-hover-color: #9a6700;
+}
+
+.my-event-status.status-completed {
+    --text-hover-color: #333333;
+}
+
+/* Белый и зелёный текст не перекрашиваем */
+.footer-columns h3,
+.footer-columns span,
+.lk-banner-title,
+.lk-banner-date,
+.event-chat-tooltip-icon {
+    --text-hover-color: #ffffff;
+}
+
+header p {
+    --text-hover-color: #28BE46;
+}
+
+.participants-remaining {
+    --text-hover-color: #00a34a;
+}
+
+/* Оранжевый текст не перекрашивается, а увеличивается как кнопки */
+.TPU-text,
+.submit-event-btn {
+    --text-hover-color: #FF7729;
+    transition: color 0.2s ease, scale 0.2s ease;
+}
+
+/* Уровни волонтёра при наведении только меняют цвет */
+.points-scale-labels span.active:hover,
+.points-scale-levels span.active:hover {
+    color: #FF8945;
+}
+
+/* Оранжевый текст в модальных окнах сохраняет свой цвет при наведении */
+.profile-photo-link {
+    --text-hover-color: #FF8945;
+}
+
+.profile-save-btn {
+    --text-hover-color: #FF7729;
+}
+
+.TPU-text {
+    display: inline-block;
+}
+
+.photo-label {
+    --text-hover-color: #ff792e;
+    transition: color 0.2s ease, scale 0.2s ease;
+}
+
+.TPU-text:hover,
+.photo-label:hover {
+    scale: 1.05;
+}
+
+header nav a,
+.main-return,
+.arrow-link,
+.mobile-home-link {
+    transition: color 0.2s ease;
+}
+
+:root header nav a:hover,
+:root .main-return:hover,
+:root .arrow-link:hover,
+:root .mobile-home-link:hover {
+    color: var(--text-hover-color, #4a4a4a);
+}
+
+/* уменьшаем анимации для пользователей с соответствующей настройкой */
+@media (prefers-reduced-motion: reduce) {
+    button,
+    .main-button,
+    .about-button,
+    .advantages-button,
+    .btn-profile,
+    .btn-applications,
+    .footer-button,
+    .advantage-item,
+    .my-event-status,
+    .recent-point-amount,
+    .points-scale-marker,
+    .points-scale-fill,
+    .event-chat-tooltip,
+    .event-chat-tooltip-visible,
+    .TPU-text,
+    .photo-label,
+    header nav a,
+    .main-return,
+    .arrow-link,
+    .mobile-home-link,
+    .events-search,
+    :where(
+        p,
+        h1,
+        h2,
+        h3,
+        h4,
+        h5,
+        h6,
+        li,
+        label,
+        blockquote,
+        figcaption,
+        dt,
+        dd,
+        th,
+        td,
+        span
+    ),
+    img {
+        transition: none;
+    }
+
+    button:not(:disabled):hover,
+    .main-button:hover,
+    .about-button:hover,
+    .advantages-button:hover,
+    .btn-profile:hover,
+    .btn-applications:hover,
+    .footer-button:hover,
+    .advantage-item:hover,
+    .my-event-status:hover,
+    .recent-point-amount:hover,
+    header nav a:hover,
+    img:hover,
+    .hero-plaque:hover,
+    .events-search:hover,
+    .TPU-text:hover,
+    .photo-label:hover {
+        scale: 1;
+    }
+
+    .event-chat-tooltip-visible {
+        animation: none;
+    }
+
+    .points-scale-marker:hover {
+        transform: translate(-50%, -50%);
+    }
+
+    .hero-plaque-pulse {
+        animation: none;
+    }
+
+    .my-event-status.status-refreshing::after {
+        animation: none;
+        opacity: 0.45;
+        transform: none;
+    }
+}
+/*#endregion*/

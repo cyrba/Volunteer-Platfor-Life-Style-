@@ -1,0 +1,108 @@
+/* ГЛАВНАЯ СТРАНИЦА: ПЕРВЫЙ ЭКРАН */
+
+/*#region ГЛАВНАЯ СТРАНИЦА*/
+/* обёртка первого экрана */
+.main-content1{
+    display: flex;
+}
+
+/* отступ под фиксированную шапку */
+.main {
+    padding-top: 50px;
+}
+
+/* гирлянда с плашками */
+.hero-garland {
+    position: relative;
+    width: 100%;
+    max-width: 1450px;
+    aspect-ratio: 1450 / 231;
+}
+.hero-line {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: auto;
+    display: block;
+    pointer-events: none;
+}
+.hero-plaque {
+    position: absolute;
+    z-index: 2;
+    display: block;
+    height: auto;
+    transform-origin: 50% 45%;
+}
+.hero-plaque-1 {
+    left: 6.61%;
+    top: 80.43%;
+    width: 8.14%;
+}
+.hero-plaque-2 {
+    left: 30.98%;
+    top: 67.75%;
+    width: 9.24%;
+}
+.hero-plaque-3 {
+    left: 71.67%;
+    top: 77.41%;
+    width: 9.86%;
+}
+/* пульсация плашки при наведении */
+.hero-plaque-pulse {
+    animation: hero-plaque-pulse 0.5s ease-in-out;
+}
+@keyframes hero-plaque-pulse {
+    0% {
+        scale: 1;
+    }
+    45% {
+        scale: 1.22;
+    }
+    100% {
+        scale: 1;
+    }
+}
+/* декоративная картинка первого экрана */
+.orange {
+    width: 588px;
+    height: auto;
+    margin-left: 238px;
+    margin-top: 58.11px;
+}
+/* заголовок, текст и кнопка первого экрана */
+.main-title {
+    color: #000000;
+    font-size: 60px;
+    margin-top: 58.11px;
+    margin-left: 66px;
+    white-space: nowrap;
+}
+.main-text {
+    color: #000000;
+    font-size: 20.47px;
+    margin-top: 20px;
+    margin-left: 66px;
+    white-space: nowrap;
+}
+.main-button {
+    display: inline-block;
+    padding: 15px 60px;
+    border-radius: 0.85px;
+    text-decoration: none;
+    background-color: #FF7729;
+    font-size: 21px;
+    font-weight: bold;
+    color: #FFFFFF;
+    margin-left: 66px;
+    margin-top: 79px;
+    white-space: nowrap;
+}
+/* оранжевое выделение ТПУ */
+.TPU-text {
+    color: #FF7729;
+    font-weight: bold;
+    white-space: nowrap;
+}
+/*#endregion*/

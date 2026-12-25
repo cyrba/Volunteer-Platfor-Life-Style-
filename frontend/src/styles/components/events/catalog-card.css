@@ -1,0 +1,234 @@
+/* КАРТОЧКА МЕРОПРИЯТИЯ В КАТАЛОГЕ */
+
+/*#region СЕТКА КАРТОЧЕК*/
+
+/* Сетка из четырёх карточек */
+.events-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-rows: 390px;
+    column-gap: 22px;
+    row-gap: 22px;
+    width: min(1226px, calc(100% - 80px));
+    min-width: 0;
+    max-width: none;
+    margin: 42px auto 0;
+    box-sizing: border-box;
+}
+
+/* Карточка */
+.event-card2 {
+    display: flex;
+    flex-direction: column;
+    background: #FFFFFF;
+    box-shadow: 0px 0px 3.17px rgba(0, 0, 0, 0.25);
+    border-radius: 12px;
+    overflow: hidden;
+    width: 100%;
+    height: 390px;
+    min-width: 0;
+    max-width: 290px;
+    max-height: 390px;
+    box-sizing: border-box;
+    flex-shrink: 0;
+}
+
+.card-image-wrap {
+    position: relative;
+    width: 100%;
+    height: 190px;
+    min-height: 190px;
+    max-height: 190px;
+    flex-shrink: 0;
+    overflow: hidden;
+    padding: 0;
+    border: none;
+}
+
+.png2 {
+    width: 100%;
+    height: 190px;
+    object-fit: cover;
+    object-position: center;
+    display: block;
+}
+
+/* Кнопка редактирования */
+.card-edit-btn {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    width: 36px;
+    height: 36px;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.card-edit-btn img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+/* Дата */
+.card-date2 {
+    display: block;
+    min-height: 16px;
+    margin: 0px 0 6px;
+    font-size: 12px;
+    font-weight: 400;
+    color: #000000;
+    font-family: 'ALS Sirius', sans-serif;
+}
+
+/* Содержимое карточки */
+.card-content {
+    padding: 10px 15px 25px 15px;
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+    min-height: 0;
+    position: relative;
+    overflow: hidden;
+    box-sizing: border-box;
+}
+
+/* Разделительная линия */
+.card-separator {
+    display: block;
+    width: 246px;
+    min-width: 222px;
+    height: 0.5px;
+    min-height: 0.5px;
+    background-color: #E2E2E2;
+    flex-shrink: 0;
+    margin: 0px auto;
+    transform: translateY(0px);
+    box-sizing: border-box;
+}
+
+/* Заголовок карточки */
+.card-title {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-size: 17.5px;
+    font-weight: bold;
+    margin: 0px 0px 5px 0px;
+    color: #000;
+    text-align: center;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+#previewTitle,
+#viewPreviewTitle {
+    display: block;
+
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.2;
+}
+
+/* Описание */
+.card-text {
+    font-size: 12px;
+    height: 30px;
+    line-height: 15px;
+    margin: 2px 0 10px 0;
+    padding: 0px;
+    box-sizing: border-box;
+    width: 100%;
+    color: #9D9D9D;
+    overflow: hidden;
+    overflow-wrap: break-word;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+
+#previewDescription,
+#viewPreviewDescription {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: normal;
+    line-height: 1.4;
+}
+
+/* Адрес */
+.card-geo {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    position: absolute;
+    left: 18px;
+    right: 18px;
+    bottom: 70px;
+    width: auto;
+    min-width: 0;
+    font-size: 13px;
+    color: #0a0a0a;
+}
+
+.card-geo .geo-icon {
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+    object-fit: contain;
+}
+
+.card-geo span {
+    display: block;
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.geo-icon {
+    width: 22px;
+    height: 22px;
+    object-fit: contain;
+    flex-shrink: 0;
+    margin: 0px;
+}
+
+/* Кнопка Подробнее */
+.card-btn {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #FF7729;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    width: 256px;
+    height: 42px;
+    font-size: 17px;
+    font-weight: 550;
+    letter-spacing: 0.7px;
+    font-family: 'ALS Sirius', sans-serif;
+    margin: 0 auto;
+    position: absolute;
+    bottom: 18px;
+    left: 0;
+    right: 0;
+    transform: none;
+}
+
+/*#endregion*/

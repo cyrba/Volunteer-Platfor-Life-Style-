@@ -1,0 +1,23 @@
+/* ОБЩИЕ СТИЛИ: МОБИЛЬНАЯ АДАПТАЦИЯ */
+
+@media screen and (max-width: 600px) {
+
+    /* запрещаем горизонтальный скролл страницы */
+    html,
+    body {
+        width: 100%;
+        overflow-x: hidden;
+    }
+
+    /* на мобильном масштаб шапки фиксированный */
+    :root {
+        --header-scale: 1;
+    }
+
+    /* контейнер занимает всю ширину экрана */
+    .container {
+        width: 100%;
+        max-width: 100%;
+        overflow: hidden;
+    }
+}

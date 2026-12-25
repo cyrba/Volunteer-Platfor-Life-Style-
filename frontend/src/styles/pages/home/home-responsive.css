@@ -1,0 +1,95 @@
+/* ГЛАВНАЯ СТРАНИЦА: МОБИЛЬНАЯ АДАПТАЦИЯ */
+
+@media screen and (max-width: 600px) {
+
+    /* ГЛАВНЫЙ ЭКРАН */
+
+    /* отступ под мобильную шапку */
+    .main {
+        padding-top: 67px;
+    }
+
+    /* На мобильном плашки крупнее, чтобы текст читался */
+    .hero-plaque-1 {
+        top: 70.9%;
+        width: 16.28%;
+    }
+
+    .hero-plaque-2 {
+        top: 61.9%;
+        width: 18.48%;
+    }
+
+    .hero-plaque-3 {
+        top: 71.7%;
+        width: 19.72%;
+    }
+
+    /* расположение блоков первого экрана */
+    .main-content1 {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 210px;
+        align-items: center;
+        column-gap: 0;
+        margin: 0 12px;
+    }
+
+    .main-content2 {
+        display: contents;
+    }
+
+    /* заголовок первого экрана */
+    .main-title {
+        grid-column: 1 / -1;
+        grid-row: 1;
+        font-size: 30px;
+        line-height: 1.15;
+        margin: 49px 0 49px;
+        white-space: nowrap;
+    }
+
+    /* описание первого экрана */
+    .main-text {
+        grid-column: 1;
+        grid-row: 2;
+        align-self: center;
+        font-size: 14.28px;
+        line-height: 1.3;
+        margin: 0;
+        white-space: normal;
+    }
+
+    .main-text br {
+        display: none;
+    }
+
+    /* декоративная картинка */
+    .orange {
+        grid-column: 2;
+        grid-row: 2 / 4;
+        width: 210px;
+        max-width: 100%;
+        height: auto;
+        margin: 0;
+        justify-self: end;
+        transform: translateY(-30px);
+    }
+
+    /* кнопка Подробнее */
+    .main-button {
+        grid-column: 1;
+        grid-row: 3;
+
+        justify-self: start;
+        margin: 49px 0 0;
+
+        display: inline-block;
+        box-sizing: border-box;
+        padding: 8px 10px;
+        font-size: 11px;
+        text-align: center;
+        white-space: nowrap;
+        width: fit-content;
+    }
+
+}
